@@ -2613,3 +2613,27 @@ select.ds-box option {
 .ds-mermaid { margin: 28px 0; padding: 18px; display: flex; justify-content: center; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg, 16px); background: var(--card); min-height: 80px; }
 .ds-mermaid svg { max-width: 100%; height: auto; }
 .ds-mermaid-error { margin: 28px 0; padding: 14px; border: 1px dashed #d14343; border-radius: 12px; color: #d14343; white-space: pre-wrap; font: 500 12.5px/1.5 var(--font-jbmono); }
+
+/* live component blocks in the admin canvas: the real component, plus a control bar on hover */
+.ds-mdxlive { position: relative; margin: 6px -10px; padding: 4px 10px; border-radius: 14px; outline: 1px dashed transparent; transition: outline-color 0.15s; }
+.ds-mdxlive:hover, .ds-mdxlive:focus-within { outline-color: var(--line-strong); }
+.ds-mdxlive-inline { display: inline-block; margin: 0; padding: 0 2px; }
+.ds-mdxlive-bar {
+  position: absolute; z-index: 3; right: 8px; top: -14px; display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px;
+  border-radius: 999px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: var(--shadow-sm, 0 4px 14px rgba(0,0,0,.12));
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.ds-mdxlive:hover > .ds-mdxlive-bar, .ds-mdxlive:focus-within > .ds-mdxlive-bar { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .ds-mdxlive-bar { opacity: 1; pointer-events: auto; } }
+.ds-mdxlive-inline > .ds-mdxlive-bar { top: -30px; right: auto; left: 0; white-space: nowrap; }
+.ds-mdxlive-bar .ds-mdxblock-name { margin-right: 4px; }
+.ds-mdxlive-btn { padding: 4px 9px; border-radius: 999px; border: 0; background: transparent; color: var(--mute); font: 600 11px/1 var(--font-jbmono); cursor: pointer; white-space: nowrap; }
+.ds-mdxlive-btn:hover { background: var(--line); color: var(--ink); }
+.ds-mdxlive-danger:hover { background: #d14343; color: #fff; }
+.ds-mdxlive-settings { margin: 18px 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line-strong); font-size: 14px; }
+.ds-mdxlive-below { margin: -12px 0 18px; padding: 10px 14px; border: 1px dashed var(--line-strong); border-radius: 0 0 12px 12px; }
+.ds-mdxlive-below > span { display: block; margin-bottom: 4px; font: 600 10.5px/1 var(--font-jbmono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.ds-mdxlive-code { display: block; width: 100%; margin: -10px 0 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font: 500 13px/1.55 var(--font-jbmono); resize: vertical; }
+.ds-mdxlive-code:focus { outline: none; border-color: var(--acc); }
+/* text typed inside a live block sits on the component itself, not on the editor's nested-field patch */
+.ds-mdxlive [contenteditable="true"] { background: transparent; padding: 0; box-shadow: none; }
