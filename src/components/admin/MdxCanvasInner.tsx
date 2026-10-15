@@ -22,6 +22,7 @@ import {
 } from "@mdxeditor/editor";
 import { useMemo, useRef } from "react";
 import { CODE_LANGUAGES, MDX_BLOCKS, type MdxBlockSpec } from "@/lib/mdx-registry";
+import { MERMAID_DESCRIPTOR } from "./MermaidBlockEditor";
 import { MdxBlockEditor } from "./MdxBlockEditor";
 import type { MdxCanvasProps } from "./MdxCanvas";
 import { MdxFloatingTools } from "./MdxFloatingTools";
@@ -97,7 +98,7 @@ export default function MdxCanvasInner({ value, onChange, onUploadImage }: MdxCa
       imagePlugin({
         imageUploadHandler: onUploadImage ? (file: File) => onUploadImage(file) : undefined,
       }),
-      codeBlockPlugin({ defaultCodeBlockLanguage: "python" }),
+      codeBlockPlugin({ defaultCodeBlockLanguage: "python", codeBlockEditorDescriptors: [MERMAID_DESCRIPTOR] }),
       codeMirrorPlugin({ codeBlockLanguages: { ...CODE_BLOCK_LANGUAGES, mermaid: "Mermaid diagram", "": "Plain" } }),
       mathPlugin(),
       jsxPlugin({ jsxComponentDescriptors: descriptors }),

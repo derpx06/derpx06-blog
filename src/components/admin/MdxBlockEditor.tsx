@@ -2,7 +2,8 @@
 
 import { type JsxEditorProps, NestedLexicalEditor, useLexicalNodeRemove, useMdastNodeUpdater } from "@mdxeditor/editor";
 import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
+import { CHILDREN_BELOW, PREVIEWS } from "./block-previews";
 import { MDX_BLOCKS, type MdxBlockSpec, type MdxPropSpec } from "@/lib/mdx-registry";
 
 /**
@@ -128,6 +129,79 @@ export function MdxBlockEditor({ mdastNode, descriptor }: JsxEditorProps) {
       )}
     </label>
   );
+
+  const name = mdastNode.name ?? "";
+  const Preview = PREVIEWS[name];
+  const [open, setOpen] = useState(
+    () => !Preview || props.some((prop) => prop.required && !readAttribute(mdastNode, prop.name)),
+  );
+
+  const settings = (
+    <>
+      {primary.length > 0 && (
+        <div className="ds-mdxblock-props">
+          {[...inline, ...wide].map((prop) => field(prop, wide.includes(prop)))}
+        </div>
+      )}
+      {layout.length > 0 && (
+        <details className="ds-mdxblock-layout">
+          <summary>Spacing</summary>
+          <div className="ds-mdxblock-props">{layout.map((prop) => field(prop, false))}</div>
+        </details>
+      )}
+    </>
+  );
+
+  const nested = descriptor.hasChildren && (
+    <NestedLexicalEditor<MdxJsxFlowElement | MdxJsxTextElement>
+      block={mdastNode.type === "mdxJsxFlowElement"}
+      getContent={(node) => node.children}
+      getUpdatedMdastNode={(node, children) =>
+        ({ ...node, children }) as MdxJsxFlowElement | MdxJsxTextElement
+      }
+    />
+  );
+
+  // The live view: the real component as readers will see it, children typed straight into it.
+  if (Preview) {
+    const values: Record<string, unknown> = {};
+    for (const item of mdastNode.attributes) {
+      if (!isAttribute(item)) continue;
+      values[item.name] = item.value === null || item.value === undefined ? true : readAttribute(mdastNode, item.name);
+    }
+    const below = CHILDREN_BELOW[name];
+    return (
+      <div className={descriptor.kind === "text" ? "ds-mdxlive ds-mdxlive-inline" : "ds-mdxlive"}>
+        <div className="ds-mdxlive-bar" contentEditable={false}>
+          <span className="ds-mdxblock-name">{label}</span>
+          {props.length > 0 && (
+            <button type="button" className="ds-mdxlive-btn" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+              {open ? "Done" : "⚙ Settings"}
+            </button>
+          )}
+          <button type="button" className="ds-mdxlive-btn ds-mdxlive-danger" onClick={removeNode} title={`Remove this ${label}`} aria-label={`Remove ${label}`}>
+            ✕
+          </button>
+        </div>
+        {open && <div className="ds-mdxlive-settings" contentEditable={false}>{settings}</div>}
+        {below ? (
+          <>
+            <Preview {...values} />
+            {nested && (
+              <div className="ds-mdxlive-below">
+                <span>{below}</span>
+                {nested}
+              </div>
+            )}
+          </>
+        ) : nested ? (
+          <Preview {...values}>{nested}</Preview>
+        ) : (
+          <Preview {...values} />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={descriptor.kind === "text" ? "ds-mdxblock ds-mdxblock-inline" : "ds-mdxblock"}>
