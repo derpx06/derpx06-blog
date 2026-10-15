@@ -98,7 +98,7 @@ export default function MdxCanvasInner({ value, onChange, onUploadImage }: MdxCa
         imageUploadHandler: onUploadImage ? (file: File) => onUploadImage(file) : undefined,
       }),
       codeBlockPlugin({ defaultCodeBlockLanguage: "python" }),
-      codeMirrorPlugin({ codeBlockLanguages: { ...CODE_BLOCK_LANGUAGES, "": "Plain" } }),
+      codeMirrorPlugin({ codeBlockLanguages: { ...CODE_BLOCK_LANGUAGES, mermaid: "Mermaid diagram", "": "Plain" } }),
       mathPlugin(),
       jsxPlugin({ jsxComponentDescriptors: descriptors }),
       // After jsxPlugin, never before: the last to-markdown handler registered

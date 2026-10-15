@@ -296,8 +296,8 @@ export function CourseBuilder({
                   </span>
                 </span>
                 {missing && <span className="ds-badge ds-badge-archived">broken</span>}
-                <Link className="ds-mini" href={`/admin/content/learn/${link.postSlugs[0] ?? ""}`}>
-                  Edit
+                <Link className="ds-mini" href={`/admin/content/learn/${link.postSlugs[0] ?? link.slug}?title=${encodeURIComponent(link.title)}`}>
+                  {missing ? "Write" : "Edit"}
                 </Link>
                 <button
                   type="button"

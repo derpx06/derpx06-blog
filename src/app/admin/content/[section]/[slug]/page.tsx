@@ -1,18 +1,25 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ContentEditor, type EditorRecord } from "@/components/admin/ContentEditor";
 import { getContentForAdmin, SECTIONS } from "@/lib/admin/content-writes";
 import type { ContentSection } from "@/types/content.types";
 
 export default async function EditContentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ section: string; slug: string }>;
+  searchParams: Promise<{ title?: string }>;
 }) {
   const { section, slug } = await params;
   if (!SECTIONS.includes(section as ContentSection)) notFound();
 
   const record = await getContentForAdmin(section as ContentSection, slug);
-  if (!record) notFound();
+  // a course lesson nobody has written yet opens as a new document with its slug and title filled in
+  if (!record) {
+    if (!/^[a-z0-9-]+$/.test(slug)) notFound();
+    const { title = "" } = await searchParams;
+    redirect(`/admin/content/new?${new URLSearchParams({ section, slug, title })}`);
+  }
 
   const initial: EditorRecord = {
     section: record.section,

@@ -116,7 +116,53 @@ const EXTRAS: Record<string, Snippet[]> = {
       body: '<Media src="/images/diagrams/|.svg" alt="" />\n\n',
     },
   ],
-  Data: [{ label: "Table", hint: "markdown table", body: "| | |\n| --- | --- |\n| | |\n\n" }],
+  Data: [
+    { label: "Table", hint: "markdown table", body: "| | |\n| --- | --- |\n| | |\n\n" },
+    {
+      label: "Stats row, filled",
+      hint: "three coloured numbers",
+      body: '<Stats>\n  <Stat value="|3x" label="faster" tone="violet" />\n  <Stat value="40%" label="cheaper" tone="green" />\n  <Stat value="0" label="regressions" tone="blue" />\n</Stats>\n\n',
+    },
+  ],
+  Layout: [
+    {
+      label: "Pros and cons",
+      hint: "<Compare> with both boxes",
+      body: "<Compare>\n  <Pros>\n    - |\n  </Pros>\n  <Cons>\n    - \n  </Cons>\n</Compare>\n\n",
+    },
+  ],
+  Diagrams: [
+    {
+      label: "Flowchart",
+      hint: "```mermaid flowchart",
+      body: "```mermaid\nflowchart LR\n  A[Start|] --> B{Decision?}\n  B -- yes --> C[Do this]\n  B -- no --> D[Do that]\n  classDef hot fill:#f472b6,stroke:#be185d,color:#fff\n  class C hot\n```\n\n",
+    },
+    {
+      label: "Top-down flowchart",
+      hint: "```mermaid flowchart TD",
+      body: "```mermaid\nflowchart TD\n  A[Input|] --> B[Process]\n  B --> C[Output]\n```\n\n",
+    },
+    {
+      label: "Sequence diagram",
+      hint: "who talks to whom",
+      body: "```mermaid\nsequenceDiagram\n  participant U as User|\n  participant S as Server\n  U->>S: Request\n  S-->>U: Response\n```\n\n",
+    },
+    {
+      label: "Mind map",
+      hint: "```mermaid mindmap",
+      body: "```mermaid\nmindmap\n  root((Topic|))\n    Idea one\n    Idea two\n      Detail\n```\n\n",
+    },
+    {
+      label: "State diagram",
+      hint: "states and transitions",
+      body: "```mermaid\nstateDiagram-v2\n  [*] --> Idle|\n  Idle --> Running: start\n  Running --> Idle: stop\n```\n\n",
+    },
+    {
+      label: "Pie chart",
+      hint: "```mermaid pie",
+      body: '```mermaid\npie title Split|\n  "A" : 60\n  "B" : 40\n```\n\n',
+    },
+  ],
   Inline: [
     { label: "Link, markdown", hint: "[text](url)", body: "[|]()" },
     { label: "Bold", hint: "**text**", body: "**|**" },
@@ -128,7 +174,7 @@ const EXTRAS: Record<string, Snippet[]> = {
   ],
 };
 
-const GROUP_ORDER = ["Structure", "Callouts", "Code", "Layout", "Media", "Data", "Inline", "Maths"];
+const GROUP_ORDER = ["Structure", "Callouts", "Diagrams", "Code", "Layout", "Media", "Data", "Inline", "Maths"];
 
 export function buildPalette(): SnippetGroup[] {
   return GROUP_ORDER.map((group) => ({

@@ -1,0 +1,85 @@
+/* Premade MDX blocks. Colours come from theme tokens or color-mix so both themes work. */
+.violet { --tone: var(--acc); }
+.blue { --tone: oklch(0.62 0.15 250); }
+.green { --tone: oklch(0.62 0.14 155); }
+.amber { --tone: oklch(0.72 0.15 70); }
+.pink { --tone: oklch(0.65 0.18 350); }
+
+.kicker { display: block; margin-bottom: 8px; font: 600 10.5px/1 var(--font-jbmono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tone, var(--acc)); }
+
+.steps { margin: 24px 0; }
+/* doubled class beats `.ds-prose ol/li`, which would add its own numbers and indent */
+.steps.steps ol { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps.steps li {
+  counter-increment: step; position: relative; padding: 14px 16px 14px 56px; margin: 0;
+  border: 1px solid var(--line); border-radius: var(--r-md, 12px); background: var(--card);
+}
+.steps.steps li::marker { content: none; }
+.steps.steps li::before {
+  content: counter(step); position: absolute; left: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 13px/1 var(--font-jbmono); color: #fff; background: var(--acc);
+}
+
+.takeaways {
+  margin: 28px 0; padding: 18px 20px; border-radius: var(--r-lg, 16px);
+  background: var(--acc-soft); border: 1px solid color-mix(in oklch, var(--acc) 30%, transparent);
+}
+.takeaways ul, .takeaways ol { margin: 0; }
+
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 24px 0; }
+.pc { padding: 16px 18px; border-radius: var(--r-md, 12px); border: 1px solid color-mix(in oklch, var(--tone) 35%, transparent); background: color-mix(in oklch, var(--tone) 9%, var(--card)); }
+.pc ul { margin: 0; }
+.pros { --tone: oklch(0.62 0.14 155); }
+.cons { --tone: oklch(0.62 0.19 25); }
+
+.definition { margin: 24px 0; padding: 14px 18px; border-left: 3px solid var(--acc); background: var(--card); border-radius: 0 var(--r-md, 12px) var(--r-md, 12px) 0; }
+.definition dt { font: 700 16px/1.3 var(--font-archivo); color: var(--ink); }
+.definition dd { margin: 4px 0 0; color: var(--mute); }
+.definition dd > p { margin: 0; }
+
+.quote { margin: 32px 0; padding: 0 0 0 22px; border-left: 4px solid var(--acc); }
+/* doubled class beats `.ds-prose blockquote`, which adds its own bar and indent */
+.quote.quote blockquote { margin: 0; border: 0; padding: 0; background: none; font-style: normal; font: 600 clamp(20px, 2.2vw, 26px)/1.35 var(--font-archivo); letter-spacing: -0.02em; color: var(--ink); }
+.quote blockquote p { margin: 0; }
+.quote figcaption { margin-top: 10px; font: 500 12px/1 var(--font-jbmono); color: var(--faint); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 24px 0; }
+.stat { padding: 16px 18px; border-radius: var(--r-md, 12px); background: color-mix(in oklch, var(--tone, var(--acc)) 10%, var(--card)); border: 1px solid color-mix(in oklch, var(--tone, var(--acc)) 30%, transparent); }
+.stat b { display: block; font: 800 30px/1 var(--font-archivo); letter-spacing: -0.03em; color: var(--tone, var(--acc)); }
+.stat span { display: block; margin-top: 6px; font: 500 13px/1.3 var(--font-archivo); color: var(--mute); }
+
+.flowFig { margin: 28px 0; }
+.flowFig figcaption { margin-top: 8px; text-align: center; font: 500 12px/1.4 var(--font-jbmono); color: var(--faint); }
+.flow { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: 26px; }
+.flow > div {
+  position: relative; flex: 1 1 120px; margin: 0; padding: 14px 14px 12px; border-radius: var(--r-md, 12px);
+  font: 600 14px/1.3 var(--font-archivo); color: var(--ink);
+  background: color-mix(in oklch, var(--tone) 14%, var(--card)); border: 1px solid color-mix(in oklch, var(--tone) 45%, transparent);
+}
+.flow > div + div::before { content: "→"; position: absolute; left: -21px; top: 50%; transform: translateY(-50%); color: var(--faint); font-weight: 700; }
+.flowNo { display: block; margin-bottom: 6px; font: 700 11px/1 var(--font-jbmono); color: var(--tone); }
+
+.kbd { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--card); font: 600 0.85em/1.4 var(--font-jbmono); color: var(--ink); }
+
+.quiz { margin: 28px 0; padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: var(--r-lg, 16px); background: var(--card); min-width: 0; }
+.quizQ { display: block; margin-bottom: 2px; padding: 0; font: 700 17px/1.35 var(--font-archivo); color: var(--ink); }
+.quizOptions { display: grid; gap: 8px; margin-top: 14px; }
+.quizOption {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md, 12px); background: var(--bg); color: var(--ink); font: 500 15px/1.35 var(--font-archivo);
+  transition: border-color 0.15s, background 0.15s;
+}
+.quizOption:hover:not(:disabled) { border-color: var(--acc); background: var(--acc-soft); }
+.quizOption:disabled { cursor: default; }
+.quizLetter { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--font-jbmono); background: var(--line); color: var(--mute); }
+.quizRight { border-color: oklch(0.62 0.14 155); background: color-mix(in oklch, oklch(0.62 0.14 155) 14%, var(--card)); }
+.quizRight .quizLetter { background: oklch(0.62 0.14 155); color: #fff; }
+.quizWrong { border-color: oklch(0.62 0.19 25); background: color-mix(in oklch, oklch(0.62 0.19 25) 12%, var(--card)); }
+.quizWrong .quizLetter { background: oklch(0.62 0.19 25); color: #fff; }
+.quizDim { opacity: 0.55; }
+.quizResult { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--mute); }
+.quizResult > b { display: block; margin-bottom: 4px; }
+.quizResult p { margin: 4px 0; }
+.quizYes { color: oklch(0.55 0.14 155); }
+.quizNo { color: oklch(0.58 0.19 25); }
+.quizRetry { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--acc); font: 600 13px/1 var(--font-archivo); cursor: pointer; }
