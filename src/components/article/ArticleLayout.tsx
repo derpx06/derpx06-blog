@@ -62,8 +62,8 @@ export function ArticleLayout({ kind, path: sitePath, title, summary, publishedA
               <Link href={back.href} className={s.back}><Icon name="chevronLeft" size={14} />{back.label}</Link>
               {tag && <span className={s.tag}>{tag}</span>}
             </div>
-            <h1 className={s.h1}>{title}</h1>
-            {summary && <p className={s.summary}>{summary}</p>}
+            <h1 className={s.h1} data-edit="title">{title}</h1>
+            {summary && <p className={s.summary} data-edit="summary">{summary}</p>}
             <div className={s.byline}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className={s.avatar} src={person.avatar} alt="" width={34} height={34} />

@@ -8,7 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { connectToDatabase } from "@/lib/mongodb";
 import { slugify } from "@/lib/slug";
-import { SECTIONS, mongoEnabled, type Section, type Source } from "@/utils/utils";
+import { loadArticleSource, SECTIONS, mongoEnabled, type Section, type Source } from "@/utils/utils";
 
 const isSection = (s: unknown): s is Section => SECTIONS.includes(s as Section);
 const dirOf = (section: Section, kind: "drafts" | "posts") => path.join(process.cwd(), "src", "app", section, kind);
@@ -61,6 +61,8 @@ function parseSources(v: unknown): Source[] | string {
 }
 
 function revalidate(section: Section, slug: string) {
+  // a lesson's URL is /learn/<course>/<lesson>, not its content slug, so refresh all of /learn
+  if (section === "learn") revalidatePath("/learn", "layout");
   for (const p of ["/", `/${section}`, `/${section}/${slug}`, "/admin", "/sitemap.xml", "/api/rss"]) revalidatePath(p);
 }
 
@@ -86,26 +88,9 @@ export async function GET(req: NextRequest) {
   if ("error" in p) return p.error;
   const { slug, section } = p;
 
-  if (mongoEnabled()) {
-    try {
-      const { db } = await connectToDatabase();
-      const doc = await db.collection("articles").findOne({ slug, section });
-      if (doc) {
-        const { content, _id, ...meta } = doc;
-        return json({ source: "mongodb", content, meta });
-      }
-    } catch (e) {
-      console.error("MongoDB lookup failed:", e);
-    }
-  }
-
-  for (const kind of ["drafts", "posts"] as const) {
-    const file = path.join(dirOf(section, kind), `${slug}.mdx`);
-    if (!fs.existsSync(file)) continue;
-    const { data, content } = matter(fs.readFileSync(file, "utf8"));
-    return json({ source: "mdx", content, meta: { ...data, section, published: kind === "posts" } });
-  }
-  return json({ message: "Not found" }, 404);
+  const found = await loadArticleSource(section, slug);
+  if (!found) return json({ message: "Not found" }, 404);
+  return json({ source: found.storage, content: found.content, meta: found.meta });
 }
 
 export async function POST(req: NextRequest) {

@@ -1,7 +1,6 @@
 import { Meta } from "@once-ui-system/core";
 import { baseURL, learn } from "@/resources";
-import { courses } from "@/resources/courses";
-import { flatLessons, outlineOf } from "@/lib/courses";
+import { flatLessons, getCourses, outlineOf } from "@/lib/courses";
 import { LearnClient } from "@/components/learn/LearnClient";
 
 export async function generateMetadata() {
@@ -14,7 +13,7 @@ export async function generateMetadata() {
   });
 }
 
-export default function Learn() {
-  const data = courses.map((c) => ({ slug: c.slug, title: c.title, description: c.description, parts: outlineOf(c), total: flatLessons(c).length }));
+export default async function Learn() {
+  const data = (await getCourses()).map((c) => ({ slug: c.slug, title: c.title, description: c.description, parts: outlineOf(c), total: flatLessons(c).length }));
   return <LearnClient courses={data} />;
 }

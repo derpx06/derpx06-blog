@@ -24,8 +24,8 @@ type Metadata = {
 };
 
 export type Source = { title: string; url: string; authors?: string; year?: string };
-export type Section = "blog" | "explainers";
-export const SECTIONS: Section[] = ["blog", "explainers"];
+export type Section = "blog" | "explainers" | "learn";
+export const SECTIONS: Section[] = ["blog", "explainers", "learn"];
 
 export const mongoEnabled = () => ["1", "true"].includes((process.env.USE_MONGODB || "false").toLowerCase());
 
@@ -144,6 +144,7 @@ export async function getPostsHybrid(customPath: string[], section: Section) {
 export type AdminArticle = {
   slug: string; section: Section; title: string; published: boolean;
   storage: "mdx" | "mongodb"; publishedAt: string; updatedAt: string; sources: number;
+  href?: string;
 };
 
 /** Everything an admin can manage: MDX posts + drafts and all Mongo docs. Mongo wins on slug+section clash. */
@@ -166,7 +167,7 @@ export async function getAllArticlesForAdmin(): Promise<AdminArticle[]> {
     try {
       const { db } = await connectToDatabase();
       for (const d of await db.collection("articles").find({}, { projection: { content: 0 } }).toArray()) {
-        const section: Section = d.section === "explainers" ? "explainers" : "blog";
+        const section: Section = SECTIONS.includes(d.section) ? d.section : "blog";
         byKey.set(`${section}/${d.slug}`, {
           slug: d.slug, section, title: d.title || d.slug, published: !!d.published, storage: "mongodb",
           publishedAt: String(d.publishedAt ?? ""), updatedAt: String(d.updatedAt ?? d.createdAt ?? ""),
@@ -178,4 +179,30 @@ export async function getAllArticlesForAdmin(): Promise<AdminArticle[]> {
     }
   }
   return [...byKey.values()].sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+}
+
+export type LoadedArticle = { storage: "mongodb" | "mdx"; content: string; meta: Record<string, unknown> & { published: boolean } };
+
+/** One article for editing, any status: Mongo doc first, then MDX draft, then MDX post. */
+export async function loadArticleSource(section: Section, slug: string): Promise<LoadedArticle | null> {
+  if (mongoEnabled()) {
+    try {
+      const { db } = await connectToDatabase();
+      const doc = await db.collection("articles").findOne({ slug, section });
+      if (doc) {
+        const { content, _id, ...meta } = doc;
+        return { storage: "mongodb", content: content || "", meta: { ...meta, published: !!meta.published } };
+      }
+    } catch (e) {
+      console.error("MongoDB lookup failed:", e);
+    }
+  }
+  for (const kind of ["drafts", "posts"] as const) {
+    // lesson files sit in per-course subfolders
+    const file = getMDXFiles(path.join(process.cwd(), "src", "app", section, kind)).find((f) => path.basename(f, ".mdx") === slug);
+    if (!file) continue;
+    const { data, content } = matter(fs.readFileSync(file, "utf8"));
+    return { storage: "mdx", content, meta: { ...data, section, published: kind === "posts" } };
+  }
+  return null;
 }

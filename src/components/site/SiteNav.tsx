@@ -61,6 +61,17 @@ export function SiteNav() {
   // close on navigation
   useEffect(() => { setMenu(false); setUser(false); }, [pathname]);
 
+  // admins get a context action for the page they're on: edit it, add to it, or go to the dashboard
+  const art = pathname.match(/^\/(blog|explainers)(?:\/([a-z0-9-]+))?\/?$/);
+  const note = pathname.match(/^\/learn(?:\/([a-z0-9-]+))?(?:\/([a-z0-9-]+))?\/?$/);
+  const admin = !session?.user?.isAdmin ? null
+    : art?.[2] ? { href: `/admin/edit?slug=${art[2]}&section=${art[1]}`, label: "Edit" }
+    : art ? { href: `/admin/edit?section=${art[1]}`, label: "New" }
+    : note?.[2] ? { href: `/admin/edit?section=learn&lesson=${note[1]}/${note[2]}`, label: "Edit" }
+    : note?.[1] ? { href: `/admin/course?slug=${note[1]}`, label: "Edit course" }
+    : note ? { href: "/admin/course", label: "New course" }
+    : { href: "/admin", label: "Admin" };
+
   const current = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href)) ? "page" : undefined;
 
   return (
@@ -87,6 +98,7 @@ export function SiteNav() {
               <Icon name="bookmark" size={17} />
               {count > 0 && <span className={s.badge}>{count > 99 ? "99+" : count}</span>}
             </Link>
+            {admin && <Link href={admin.href} className={s.cta} title={admin.label === "Admin" ? "Dashboard" : admin.label}><span>{admin.label}</span><Icon name="list" size={13} /></Link>}
             <span className={s.sep} />
             {status === "authenticated" && session?.user ? (
               <button type="button" className={s.avatarBtn} onClick={() => { setUser((v) => !v); setMenu(false); }} aria-expanded={user} aria-haspopup="menu" aria-label="Account menu">

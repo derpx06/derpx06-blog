@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Meta, Schema } from "@once-ui-system/core";
 import { baseURL, home, about, person } from "@/resources";
-import { courses } from "@/resources/courses";
 import { getPostsHybrid, showableImage, type Section } from "@/utils/utils";
 import { formatShortDate, readingTime, tagOf } from "@/lib/article";
-import { partName } from "@/lib/courses";
+import { getCourses, partName } from "@/lib/courses";
 import { HeroFx } from "@/components/site/HeroFx";
 import { Icon } from "@/components/site/icons";
 import { SaveButton } from "@/components/article/ArticleReader";
@@ -142,7 +141,7 @@ export default async function Home() {
             <div className={s.headLinks}><Link href="/learn">All notebooks →</Link></div>
           </div>
           <div className={s.cards}>
-            {courses.map((c) => {
+            {(await getCourses()).map((c) => {
               const notes = c.topics.reduce((n, t) => n + t.links.length, 0);
               const parts = c.topics.map((t) => partName(t.title));
               return (

@@ -1,4 +1,4 @@
-import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
+import { MDXRemote, MDXRemoteProps, compileMDX } from "next-mdx-remote/rsc";
 import React, { ReactNode } from "react";
 import { slugify as slugifyText } from "@/lib/slug";
 import { HeadingLink } from "@/components/HeadingLink";
@@ -478,19 +478,30 @@ type CustomMDXProps = MDXRemoteProps & {
   components?: typeof components;
 };
 
+const MDX_OPTIONS = {
+  blockJS: false,
+  blockDangerousJS: true,
+  mdxOptions: {
+    remarkPlugins: [remarkGfm, remarkMath],
+    rehypePlugins: [rehypeKatex],
+  },
+};
+
+/** Component names an article can use, e.g. <Card>, <Feedback>. */
+export const MDX_COMPONENT_NAMES = Object.keys(components).filter((k) => /^[A-Z]/.test(k));
+
 export function CustomMDX(props: CustomMDXProps) {
-  return (
-    <MDXRemote
-      {...props}
-      components={{ ...components, ...(props.components || {}) }}
-      options={{
-        blockJS: false,
-        blockDangerousJS: true,
-        mdxOptions: {
-          remarkPlugins: [remarkGfm, remarkMath],
-          rehypePlugins: [rehypeKatex],
-        },
-      }}
-    />
-  );
+  return <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} options={MDX_OPTIONS} />;
+}
+
+/** Compiles up front so syntax errors and unknown components come back as a message instead of crashing the render. */
+export async function renderMDX(source: string): Promise<{ content: React.ReactElement } | { error: string }> {
+  const unknown = [...new Set([...source.matchAll(/<\/?([A-Z][\w.]*)/g)].map((m) => m[1]))].filter((n) => !MDX_COMPONENT_NAMES.includes(n));
+  if (unknown.length) return { error: `Unknown component${unknown.length > 1 ? "s" : ""}: ${unknown.map((n) => `<${n}>`).join(", ")}. Available: ${MDX_COMPONENT_NAMES.join(", ")}` };
+  try {
+    const { content } = await compileMDX({ source, components, options: MDX_OPTIONS });
+    return { content };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message.split("\n")[0] : "Could not render this MDX" };
+  }
 }

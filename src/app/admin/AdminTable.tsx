@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { AdminArticle } from "@/utils/utils";
 import styles from "./admin.module.scss";
 
-const SECTION_LABEL = { blog: "Writing", explainers: "Explainer" } as const;
+const SECTION_LABEL = { blog: "Writing", explainers: "Explainer", learn: "Note" } as const;
 type Status = "all" | "published" | "draft";
 const fmt = (iso: string) => {
   const d = new Date(iso);
@@ -64,6 +64,7 @@ export function AdminTable({ articles, initialStatus = "all" }: { articles: Admi
           <option value="all">All sections</option>
           <option value="blog">Writing</option>
           <option value="explainers">Explainers</option>
+          <option value="learn">Notes</option>
         </select>
         <select className={styles.select} value={status} onChange={(e) => setStatus(e.target.value as Status)} aria-label="Status">
           <option value="all">Any status</option>
@@ -77,8 +78,8 @@ export function AdminTable({ articles, initialStatus = "all" }: { articles: Admi
       <div className={styles.list}>
         {rows.map((a) => {
           const key = `${a.section}/${a.slug}`;
-          const href = `/${a.section}/${a.slug}`;
-          const edit = `/blog/editor?slug=${encodeURIComponent(a.slug)}&section=${a.section}`;
+          const href = a.href ?? `/${a.section}/${a.slug}`;
+          const edit = `/admin/edit?slug=${encodeURIComponent(a.slug)}&section=${a.section}`;
           const canDelete = a.storage === "mongodb" || !a.published;
           return (
             <div key={key} className={`card ${styles.row}`}>

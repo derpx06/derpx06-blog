@@ -1,6 +1,6 @@
 import { getPostsHybrid } from "@/utils/utils";
 import { baseURL, routes as routesConfig } from "@/resources";
-import { courses } from "@/resources/courses";
+import { getCourses } from "@/lib/courses";
 
 export default async function sitemap() {
   const blogPosts = await getPostsHybrid(["src", "app", "blog", "posts"], "blog");
@@ -23,6 +23,7 @@ export default async function sitemap() {
     lastModified: post.metadata.publishedAt || new Date().toISOString().split("T")[0],
   }));
 
+  const courses = await getCourses();
   const coursePages = courses.map((course) => ({
     url: `${baseURL}/learn/${course.slug}`,
     lastModified: new Date().toISOString().split("T")[0],

@@ -6,7 +6,7 @@ import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import { Icon } from "@/components/site/icons";
 
-export function SignInClient({ callbackUrl, configured }: { callbackUrl: string; configured: boolean }) {
+export function SignInClient({ callbackUrl, configured, devLogin = false }: { callbackUrl: string; configured: boolean; devLogin?: boolean }) {
   const { status } = useSession();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -34,6 +34,17 @@ export function SignInClient({ callbackUrl, configured }: { callbackUrl: string;
             </button>
           ) : (
             <p className="mono" style={{ margin: "8px 0 0", fontSize: 12, color: "#bab6b6" }}>Sign-in is temporarily unavailable.{process.env.NODE_ENV !== "production" && " (GOOGLE_CLIENT_ID missing)"}</p>
+          )}
+          {devLogin && (
+            <button
+              type="button"
+              className="btn"
+              disabled={busy || status === "loading"}
+              onClick={() => { setBusy(true); signIn("dev-admin", { callbackUrl }); }}
+              style={{ alignSelf: "flex-start", height: 44, padding: "0 20px", fontSize: 13, background: "transparent", color: "#fff", border: "1px dashed #8d8a87" }}
+            >
+              Dev login as admin (local only)
+            </button>
           )}
           <Link href={callbackUrl} style={{ alignSelf: "flex-start", marginTop: 6, display: "inline-flex", alignItems: "center", gap: 6, font: "600 13px/1 var(--font-archivo)", color: "#bab6b6" }}>
             <Icon name="chevronLeft" size={14} /> Back

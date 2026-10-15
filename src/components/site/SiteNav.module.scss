@@ -9,7 +9,10 @@
 .inner { position: relative; transition: padding 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), max-width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* at the top of the page: a full-width bar flush with the viewport */
 .bar { padding: 0; max-width: 100%; }
-.bar .nav { border-radius: 0; border: 0; box-shadow: none; height: 64px; padding-inline: var(--gutter); }
+.bar .nav { border-radius: 0; border: 0; box-shadow: none; height: 64px; padding-inline: var(--gutter); background: transparent; backdrop-filter: none; }
+/* transparent at the very top; the frosted band fades in once scrolled */
+.fixed::before { transition: opacity 0.2s; }
+.fixed:has(.bar)::before { opacity: 0; }
 .capsule .dropdown { right: 0; }
 .capsule .dropdown.full { left: 0; right: 0; }
 /* once scrolled: the floating capsule */
