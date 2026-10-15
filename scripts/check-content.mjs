@@ -198,7 +198,7 @@ export function checkDocument(document) {
   // --- code fences -------------------------------------------------------
   for (const [, lang] of body.matchAll(/^```([A-Za-z0-9+#_-]*)\s*$/gm)) {
     const resolved = ALIASES[lang.toLowerCase()] ?? lang.toLowerCase();
-    if (resolved !== "plaintext" && !LANGS.has(resolved)) {
+    if (resolved !== "plaintext" && resolved !== "mermaid" && !LANGS.has(resolved)) {
       fail("code", `language "${lang}" is not loaded in shiki — it will render unhighlighted`);
     }
   }

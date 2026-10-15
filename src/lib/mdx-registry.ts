@@ -29,7 +29,7 @@ export type MdxBlockSpec = {
   kind: "flow" | "text";
   hasChildren: boolean;
   props: readonly MdxPropSpec[];
-  group: "Structure" | "Callouts" | "Code" | "Layout" | "Media" | "Data" | "Inline";
+  group: "Structure" | "Callouts" | "Code" | "Layout" | "Media" | "Data" | "Diagrams" | "Inline";
   /** Props pre-filled when inserted from the menu. */
   defaults?: Readonly<Record<string, string>>;
   /** Renders, but must not be offered — see `Heading`. */
@@ -407,6 +407,19 @@ export const MDX_BLOCKS = [
       { name: "href", type: "string", required: true, hint: "external links open in a new tab" },
     ],
   },
+  /* ---------------------------------------------------------- premade blocks */
+  { name: "Steps", label: "Steps", hint: "<Steps> around a numbered list", kind: "flow", hasChildren: true, group: "Structure", props: [] },
+  { name: "Takeaways", label: "Key takeaways", hint: "<Takeaways> around a list", kind: "flow", hasChildren: true, group: "Callouts", defaults: { title: "Key takeaways" }, props: [{ name: "title", type: "string" }] },
+  { name: "Definition", label: "Definition", hint: "<Definition term>", kind: "flow", hasChildren: true, group: "Callouts", defaults: { term: "" }, props: [{ name: "term", type: "string", required: true }] },
+  { name: "PullQuote", label: "Pull quote", hint: "<PullQuote by>", kind: "flow", hasChildren: true, group: "Callouts", defaults: { by: "" }, props: [{ name: "by", type: "string" }] },
+  { name: "Compare", label: "Compare", hint: "<Compare> holding <Pros> and <Cons>", kind: "flow", hasChildren: true, group: "Layout", props: [] },
+  { name: "Pros", label: "Pros", hint: "<Pros title> green box", kind: "flow", hasChildren: true, group: "Callouts", defaults: { title: "Pros" }, props: [{ name: "title", type: "string" }] },
+  { name: "Cons", label: "Cons", hint: "<Cons title> red box", kind: "flow", hasChildren: true, group: "Callouts", defaults: { title: "Cons" }, props: [{ name: "title", type: "string" }] },
+  { name: "Stats", label: "Stats row", hint: "<Stats> holding <Stat>s", kind: "flow", hasChildren: true, group: "Data", props: [] },
+  { name: "Stat", label: "Stat", hint: "<Stat value label tone>", kind: "flow", hasChildren: false, group: "Data", defaults: { value: "", label: "" }, props: [{ name: "value", type: "string", required: true }, { name: "label", type: "string", required: true }, { name: "tone", type: "string", options: ["violet", "blue", "green", "amber", "pink"] }] },
+  { name: "Flow", label: "Flow", hint: "steps=\"A -> B -> C\" coloured pipeline", kind: "flow", hasChildren: false, group: "Diagrams", defaults: { steps: "" }, props: [{ name: "steps", type: "string", required: true, hint: "Input -> Embed -> Retrieve -> Answer" }, { name: "caption", type: "string" }] },
+  { name: "Quiz", label: "Quiz question (MCQ)", hint: "options=\"A | B | C\" answer=\"2\"", kind: "flow", hasChildren: true, group: "Callouts", defaults: { question: "", options: "First option | Second option | Third option", answer: "1" }, props: [{ name: "question", type: "string", required: true }, { name: "options", type: "string", required: true, hint: "separate with |" }, { name: "answer", type: "string", required: true, hint: "1-based, e.g. 2 or 1,3" }] },
+  { name: "Kbd", label: "Key", hint: "<Kbd>Ctrl</Kbd>", kind: "text", hasChildren: true, group: "Inline", props: [] },
 ] as const satisfies readonly MdxBlockSpec[];
 
 export type MdxBlockName = (typeof MDX_BLOCKS)[number]["name"];

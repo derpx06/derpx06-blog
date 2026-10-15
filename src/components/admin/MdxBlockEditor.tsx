@@ -1,6 +1,6 @@
 "use client";
 
-import { type JsxEditorProps, NestedLexicalEditor, useMdastNodeUpdater } from "@mdxeditor/editor";
+import { type JsxEditorProps, NestedLexicalEditor, useLexicalNodeRemove, useMdastNodeUpdater } from "@mdxeditor/editor";
 import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { useId, useMemo } from "react";
 import { MDX_BLOCKS, type MdxBlockSpec, type MdxPropSpec } from "@/lib/mdx-registry";
@@ -57,6 +57,7 @@ const LAYOUT_PROPS = new Set([
 
 export function MdxBlockEditor({ mdastNode, descriptor }: JsxEditorProps) {
   const updateMdastNode = useMdastNodeUpdater();
+  const removeNode = useLexicalNodeRemove();
   const fieldId = useId();
   const spec = useMemo(
     () => (MDX_BLOCKS as readonly MdxBlockSpec[]).find((block) => block.name === mdastNode.name),
@@ -133,6 +134,9 @@ export function MdxBlockEditor({ mdastNode, descriptor }: JsxEditorProps) {
       <div className="ds-mdxblock-head">
         <span className="ds-mdxblock-name">{label}</span>
         {spec?.hint && <span className="ds-mdxblock-hint">{spec.hint}</span>}
+        <button type="button" className="ds-mdxblock-remove" onClick={removeNode} title={`Remove this ${label}`} aria-label={`Remove ${label}`}>
+          ✕ Remove
+        </button>
       </div>
 
       {primary.length > 0 && (

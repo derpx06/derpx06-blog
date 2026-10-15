@@ -55,6 +55,16 @@ export function SiteNav() {
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   const count = signedIn ? saved.length : 0;
   const dark = mounted && theme === "dark";
+  // admins get one context action for the page they're on: edit it, add to it, or open the CMS
+  const art = pathname.match(/^\/(blog|explainers|work)(?:\/([a-z0-9-]+))?\/?$/);
+  const note = pathname.match(/^\/learn(?:\/([a-z0-9-]+))?(?:\/([a-z0-9-]+))?\/?$/);
+  const adminAction = !isAdmin ? null
+    : art?.[2] ? { href: `/admin/content/${art[1]}/${art[2]}`, label: "Edit" }
+    : art ? { href: `/admin/content/new?section=${art[1]}`, label: "New" }
+    : note?.[2] ? { href: `/admin/lesson/${note[1]}/${note[2]}`, label: "Edit" }
+    : note?.[1] ? { href: `/admin/courses/${note[1]}`, label: "Edit course" }
+    : note ? { href: "/admin/courses", label: "Courses" }
+    : { href: "/admin", label: "Admin" };
   const signOut = async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.assign("/"); };
 
   return (
@@ -83,6 +93,11 @@ export function SiteNav() {
               <Icon name="bookmark" size={17} />
               {count > 0 && <span className={s.badge}>{count > 99 ? "99+" : count}</span>}
             </Link>
+            {adminAction && (
+              <Link href={adminAction.href} className={s.cta} prefetch={false} title={adminAction.label === "Admin" ? "Admin dashboard" : adminAction.label}>
+                <span>{adminAction.label}</span><Icon name="arrowRight" size={13} strokeWidth={2.5} />
+              </Link>
+            )}
             <span className={s.sep} />
             {!ready ? (
               <span style={{ width: 42, height: 42 }} />

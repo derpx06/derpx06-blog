@@ -10,6 +10,9 @@ import remarkMath from "remark-math";
 import { HeadingLink } from "@/components/HeadingLink";
 import { JupyterCodeBlock } from "@/components/JupyterCodeBlock";
 import { SafeCodeBlock } from "@/components/SafeCodeBlock";
+import { Mermaid } from "@/components/site/Mermaid";
+import { Quiz } from "@/components/site/Quiz";
+import { Compare, Cons, Definition, Flow, Kbd, Pros, PullQuote, Stat, Stats, Steps, Takeaways } from "@/components/site/mdx-extras";
 import {
   Accordion,
   AccordionGroup,
@@ -228,6 +231,13 @@ function normalizeCodesInput(input: any) {
 function toSafeNotebookCode(input: any): string {
   if (Array.isArray(input)) return input.map((item) => extractText(item)).join("");
   return extractText(input);
+}
+
+/** A ```mermaid fence becomes a diagram; every other fence is a code block. */
+function Pre(props: any) {
+  const code = React.Children.toArray(props.children)[0] as any;
+  if (/\blanguage-mermaid\b/.test(code?.props?.className ?? "")) return <Mermaid chart={extractText(code.props.children)} />;
+  return <ServerCodeBlock {...props} />;
 }
 
 function ServerCodeBlock(props: any) {
@@ -471,7 +481,7 @@ const htmlComponents = {
   img: createImage as any,
   a: CustomLink as any,
   code: createInlineCode as any,
-  pre: ServerCodeBlock as any,
+  pre: Pre as any,
   ol: createOrderedList as any,
   ul: createUnorderedList as any,
   li: createListItem as any,
@@ -502,6 +512,18 @@ const customComponents: Record<MdxBlockName, React.ComponentType<any>> = {
   Icon,
   Media,
   SmartLink: CustomLink,
+  Steps,
+  Takeaways,
+  Definition,
+  PullQuote,
+  Compare,
+  Pros,
+  Cons,
+  Stats,
+  Stat,
+  Flow,
+  Kbd,
+  Quiz,
   Timeline,
   Line,
 };
