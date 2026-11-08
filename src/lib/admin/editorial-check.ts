@@ -25,7 +25,7 @@ export type EditorialProblem = {
  * Rules that block publishing: each is something that renders wrong on the live
  * site with no error anywhere, which is the whole reason the checker exists.
  */
-const BLOCKING = new Set(["dropcap", "headings", "image", "prose", "html"]);
+const BLOCKING = new Set(["dropcap", "headings", "image", "prose", "html", "components"]);
 
 /**
  * The `field` rule covers two different kinds of finding, so it cannot be

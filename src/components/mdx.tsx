@@ -12,7 +12,8 @@ import { JupyterCodeBlock } from "@/components/JupyterCodeBlock";
 import { SafeCodeBlock } from "@/components/SafeCodeBlock";
 import { Mermaid } from "@/components/site/Mermaid";
 import { Quiz } from "@/components/site/Quiz";
-import { Compare, Cons, Definition, Flow, Kbd, Pros, PullQuote, Stat, Stats, Steps, Takeaways } from "@/components/site/mdx-extras";
+import { Badge, Checklist, Compare, Cons, Definition, Flow, Gallery, Kbd, LinkCard, Pros, PullQuote, Sources, Stat, Stats, Steps, Takeaways, Video } from "@/components/site/mdx-extras";
+import { Tab, Tabs } from "@/components/site/Tabs";
 import {
   Accordion,
   AccordionGroup,
@@ -524,6 +525,14 @@ const customComponents: Record<MdxBlockName, React.ComponentType<any>> = {
   Flow,
   Kbd,
   Quiz,
+  Tabs,
+  Tab,
+  Video,
+  Gallery,
+  LinkCard,
+  Checklist,
+  Sources,
+  Badge,
   Timeline,
   Line,
 };

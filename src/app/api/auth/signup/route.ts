@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
-import { clientKey, rateLimit } from "@/lib/auth/rate-limit";
+import { clientKey, sharedRateLimit } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { createUser, isValidEmail, normalizeEmail } from "@/lib/auth/users";
 
 export async function POST(request: Request) {
-  if (!rateLimit(clientKey(request, "signup"), 10, 60 * 60 * 1000)) {
+  if (!(await sharedRateLimit(clientKey(request, "signup"), 10, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
   }
 

@@ -34,6 +34,8 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://res.cloudinary.com https://www.google.com",
   "media-src 'self'",
+  // <Video> frames only these two privacy-friendly players.
+  "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
   "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com",
   "form-action 'self' https://*.list-manage.com",
   "frame-ancestors 'none'",
@@ -102,6 +104,13 @@ const nextConfig = {
         pathname: "**",
       },
     ],
+  },
+  // The feed lives in an API route; /rss.xml (and the common /feed.xml) are the URLs readers expect.
+  async rewrites() {
+    return [
+      { source: "/rss.xml", destination: "/api/rss" },
+      { source: "/feed.xml", destination: "/api/rss" },
+    ];
   },
   async headers() {
     const previewHeaders = SECURITY_HEADERS.map((header) => {

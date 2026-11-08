@@ -14,6 +14,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { MongoClient } from "mongodb";
 import { slugify as transliterate } from "transliteration";
+import { MDX_BLOCK_NAMES } from "../src/lib/mdx-block-names.mjs";
 
 // Mirrors src/lib/highlight.ts. Anything outside this degrades to plaintext.
 const LANGS = new Set([
@@ -177,6 +178,14 @@ export function checkDocument(document) {
       fail("headings", `duplicate anchor "${id}" — “${seen.get(id)}” vs “${heading}”`);
     else seen.set(id, heading);
   }
+
+  // A name that is not in the registry compiles to nothing useful: MDX throws at build time.
+  const known = new Set(MDX_BLOCK_NAMES);
+  const unknown = new Set();
+  for (const [, tag] of prose.replace(/`[^`\n]*`/g, "").matchAll(/<([A-Z][A-Za-z0-9]*)\b/g)) {
+    if (!known.has(tag)) unknown.add(tag);
+  }
+  for (const tag of unknown) fail("components", `<${tag}> is not a known component — check the spelling`);
 
   if (/<Heading\b/.test(prose)) {
     fail("headings", "<Heading> JSX never reaches the contents rail — use ## instead");

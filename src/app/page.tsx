@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
 import { courseLessonCount, formatShortDate, getSiteSummary, type Piece } from "@/lib/site-data";
-import { about, baseURL, home, person, social } from "@/resources";
+import { about, baseURL, home, person, projects, social } from "@/resources";
 import { CopyEmail, HomeHero, LocalTime, type Rot } from "./HomeHero";
 import s from "./home.module.scss";
 
@@ -64,6 +64,32 @@ export default async function Home() {
   const socials = social.filter((item) => !item.link.startsWith("mailto:"));
   const github = social.find((item) => item.name === "GitHub")?.link;
 
+  const lessons = courses.reduce((total, c) => total + courseLessonCount(c), 0);
+  const stats = [
+    { n: writing.length, label: "essays" },
+    { n: explainers.length, label: "explainers" },
+    { n: courses.length, label: "notebooks" },
+    { n: lessons, label: "lessons" },
+  ];
+
+  // Topic chips: the most-used tags, each linking to the list that holds them.
+  const topics = new Map<string, { n: number; href: string }>();
+  for (const [list, base] of [[writing, "/blog"], [explainers, "/explainers"]] as const) {
+    for (const piece of list) {
+      if (!piece.tag) continue;
+      const entry = topics.get(piece.tag) ?? { n: 0, href: `${base}?tag=${encodeURIComponent(piece.tag)}` };
+      topics.set(piece.tag, { ...entry, n: entry.n + 1 });
+    }
+  }
+  const topicList = [...topics.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+
+  const explore = [
+    { href: "/blog", title: "Writing", n: writing.length, unit: "essays", blurb: "Long-form arguments about systems, models and mistakes." },
+    { href: "/explainers", title: "Explainers", n: explainers.length, unit: "explainers", blurb: "One paper or idea at a time, walked through slowly." },
+    { href: "/learn", title: "Notes", n: courses.length, unit: "notebooks", blurb: "Structured study notes, one topic per notebook." },
+    { href: "/about", title: "About", n: projects.length, unit: "projects", blurb: "Who I am, what I build and how to reach me." },
+  ];
+
   return (
     <main id="main">
       <JsonLd
@@ -83,10 +109,25 @@ export default async function Home() {
           <div className={s.dotsHot} />
         </div>
         <div className="heroFade" aria-hidden="true" />
-        <HomeHero rots={rots} newest={cover ? { href: cover.href, title: cover.title } : null} />
+        <HomeHero
+          rots={rots}
+          newest={cover ? { href: cover.href, title: cover.title } : null}
+          intro={`${person.name} · ${person.role} · ${person.location}`}
+          stats={stats}
+        />
       </HeroFx>
 
       <div className="wrap">
+        <nav className={s.explore} aria-label="Explore the site">
+          {explore.map((item) => (
+            <Link key={item.href} href={item.href} className={`card ${s.exploreCard}`}>
+              <span className="eyebrow">{item.n} {item.unit}</span>
+              <span className={s.exploreTitle}>{item.title}<span className={s.arrow}> →</span></span>
+              <span className={s.exploreBlurb}>{item.blurb}</span>
+            </Link>
+          ))}
+        </nav>
+
         <section className={s.section} aria-labelledby="latest">
           <div className={s.head}>
             <div className={s.headCopy}>
@@ -137,6 +178,14 @@ export default async function Home() {
               </div>
             ))}
           </div>
+          {topicList.length > 0 && (
+            <div className={s.topics}>
+              <span className="eyebrow">Browse by topic</span>
+              {topicList.map(([tag, { n, href }]) => (
+                <Link key={tag} href={href} className={s.topic}>{tag}<span className="mono">{n}</span></Link>
+              ))}
+            </div>
+          )}
         </section>
 
         {courses.length > 0 && (
@@ -155,6 +204,7 @@ export default async function Home() {
                 const parts = c.topics.map((t) => partName(t.title));
                 return (
                   <Link key={c.id} href={`/learn/${c.slug}`} className={`card ${s.course}`}>
+                    {resolveImage(c.image) && <span className={s.courseImg} style={{ backgroundImage: `url(${resolveImage(c.image)})` }} />}
                     <span className="eyebrow">{c.topics.length} parts · {notes} notes</span>
                     <span className={s.courseTitle}>{c.title}</span>
                     <span className={s.courseDesc}>{c.description}</span>
@@ -171,6 +221,26 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        <section className={s.section} aria-labelledby="projects">
+          <div className={s.head}>
+            <div className={s.headCopy}>
+              <span className="eyebrow">03 · Projects</span>
+              <h2 id="projects" className="h2">Built outside work</h2>
+              <p className="lede">Mostly local-first, mostly agents. Each one is open to read.</p>
+            </div>
+            <div className={s.headLinks}><Link href="/about#projects">All projects →</Link></div>
+          </div>
+          <div className={s.projects}>
+            {projects.slice(0, 3).map((p) => (
+              <a key={p.name} href={p.href} target="_blank" rel="noopener" className={`card ${s.project}`}>
+                <span className="eyebrow">{p.stack}</span>
+                <span className={s.courseTitle}>{p.name}<span className={s.arrow}> ↗</span></span>
+                <span className={s.courseDesc}>{p.description}</span>
+              </a>
+            ))}
+          </div>
+        </section>
 
         <section className={`darkCard ${s.contact}`} aria-labelledby="contact">
           <div className="glow" aria-hidden="true" />

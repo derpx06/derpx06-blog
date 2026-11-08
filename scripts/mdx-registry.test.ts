@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { buildPalette } from "@/components/admin/palette";
 import { normalizeLanguage } from "@/lib/highlight";
+import { MDX_BLOCK_NAMES } from "@/lib/mdx-block-names.mjs";
 import { MDX_BLOCKS, type MdxBlockSpec } from "@/lib/mdx-registry";
 
 const BLOCKS: readonly MdxBlockSpec[] = MDX_BLOCKS;
@@ -71,4 +72,8 @@ test("the palette carries every non-deprecated block", () => {
       `${block.name} should ${block.deprecated ? "not " : ""}be in the palette`,
     );
   }
+});
+
+test("the content checker's component list matches the registry", () => {
+  assert.deepEqual([...MDX_BLOCK_NAMES].sort(), MDX_BLOCKS.map((block) => block.name).sort());
 });

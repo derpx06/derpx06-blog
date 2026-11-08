@@ -161,6 +161,18 @@ export function ContentEditor({
     return () => clearInterval(timer);
   }, [save]);
 
+  // Ctrl/Cmd+S saves now instead of opening the browser's "save page" dialog.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void save();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [save]);
+
   // Closing with unsaved work should ask first.
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {

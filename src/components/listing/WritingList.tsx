@@ -61,9 +61,19 @@ export function GridCard({ it, foot }: { it: ListItem; foot: React.ReactNode }) 
   );
 }
 
+/** Opens the list on the topic named in `?tag=`, which is how the home page's topic chips arrive. */
+export function useTagFromUrl(items: ListItem[], setTag: (tag: string) => void) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once on arrival, not on every items change
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tag");
+    if (wanted && items.some((it) => it.tag === wanted)) setTag(wanted);
+  }, []);
+}
+
 export function WritingList({ items, adminHref }: { items: ListItem[]; adminHref?: string }) {
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("All");
+  useTagFromUrl(items, setTag);
   const [view, setView] = useState<"timeline" | "grid">("timeline");
   const input = useRef<HTMLInputElement>(null);
 
