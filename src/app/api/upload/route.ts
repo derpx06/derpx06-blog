@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { adminGuard } from "@/lib/auth/admin";
+import { clientKey, rateLimit } from "@/lib/auth/rate-limit";
 import { isLocalArticleEditorHost } from "@/lib/article-editor-access";
 import { headers } from "next/headers";
 
@@ -13,8 +14,18 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": ".webp",
   "image/gif": ".gif",
   "image/avif": ".avif",
-  "image/svg+xml": ".svg",
 };
+
+/** The file's own first bytes, since `file.type` is whatever the client chose to send. */
+function sniffImage(bytes: Uint8Array): string | null {
+  const at = (offset: number, text: string) => text.split("").every((c, i) => bytes[offset + i] === c.charCodeAt(0));
+  if (bytes[0] === 0x89 && at(1, "PNG")) return "image/png";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (at(0, "GIF87a") || at(0, "GIF89a")) return "image/gif";
+  if (at(0, "RIFF") && at(8, "WEBP")) return "image/webp";
+  if (at(4, "ftypavif") || at(4, "ftypavis")) return "image/avif";
+  return null;
+}
 
 function cloudinaryConfigured() {
   return Boolean(
@@ -57,6 +68,10 @@ async function uploadToDisk(file: File, extension: string): Promise<string> {
  * public/uploads directory — the editor is localhost-only either way.
  */
 export async function POST(request: Request) {
+  if (!rateLimit(clientKey(request, "upload"), 30, 15 * 60 * 1000)) {
+    return NextResponse.json({ message: "Too many uploads. Wait a few minutes." }, { status: 429 });
+  }
+
   // Either an authenticated admin, or the legacy localhost editor. Identity is
   // the real gate now; the host check stays so the local TipTap editor keeps
   // working without an account.
@@ -80,6 +95,10 @@ export async function POST(request: Request) {
   }
   if (file.size > MAX_BYTES) {
     return NextResponse.json({ message: "Image is larger than 8 MB" }, { status: 413 });
+  }
+  const sniffed = sniffImage(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (sniffed !== file.type) {
+    return NextResponse.json({ message: "That file is not the image type it claims to be" }, { status: 415 });
   }
 
   try {

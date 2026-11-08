@@ -130,6 +130,11 @@ const EXTRAS: Record<string, Snippet[]> = {
       hint: "<Compare> with both boxes",
       body: "<Compare>\n  <Pros>\n    - |\n  </Pros>\n  <Cons>\n    - \n  </Cons>\n</Compare>\n\n",
     },
+    {
+      label: "Tabs, two panels",
+      hint: "e.g. one tab per language",
+      body: '<Tabs>\n  <Tab label="|Python">\n    \n  </Tab>\n  <Tab label="TypeScript">\n    \n  </Tab>\n</Tabs>\n\n',
+    },
   ],
   Diagrams: [
     {

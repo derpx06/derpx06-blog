@@ -103,3 +103,85 @@ export function Flow({ steps, caption }: { steps: string; caption?: string }) {
 export function Kbd({ children }: Kids) {
   return <kbd className={s.kbd}>{children}</kbd>;
 }
+
+/** Link preview card: <LinkCard href title description />. */
+export function LinkCard({ href, title, description }: { href: string; title: string; description?: string }) {
+  let host = "";
+  try { host = new URL(href).hostname.replace(/^www\./, ""); } catch { /* relative link: no host line */ }
+  const external = /^https?:\/\//.test(href);
+  return (
+    <a className={s.linkCard} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      <span className={s.linkTitle}>{title}<span aria-hidden="true"> {external ? "↗" : "→"}</span></span>
+      {description && <span className={s.linkDesc}>{description}</span>}
+      {host && <span className={s.linkHost}>{host}</span>}
+    </a>
+  );
+}
+
+/** Ticked list: wrap an ordinary markdown bullet list. */
+export function Checklist({ children }: Kids) {
+  return <div className={s.checklist}>{children}</div>;
+}
+
+/** References: wrap a numbered list of links. */
+export function Sources({ title = "Sources", children }: Kids & { title?: string }) {
+  return (
+    <aside className={s.sources}>
+      <span className={s.kicker}>{title}</span>
+      {children}
+    </aside>
+  );
+}
+
+/** Small coloured label that sits inside a sentence. */
+export function Badge({ tone = "violet", children }: Kids & { tone?: Tone }) {
+  return <span className={`${s.badge} ${s[tone] ?? ""}`}>{children}</span>;
+}
+
+/** A grid of images from one string: images="/images/a.png | https://res.cloudinary.com/…". */
+export function Gallery({ images, caption }: { images: string; caption?: string }) {
+  const list = images.split("|").map((src) => src.trim()).filter(Boolean);
+  return (
+    <figure className={s.gallery}>
+      <div>
+        {list.map((src) => (
+          // biome-ignore lint/performance/noImgElement: sources are editor-supplied URLs, so next/image cannot know them ahead of time
+          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Video ids and hosts we will frame. Anything else falls back to a plain link. */
+function embedUrl(src: string): string | null {
+  try {
+    const url = new URL(src);
+    const host = url.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`;
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      const id = url.searchParams.get("v") ?? url.pathname.split("/").pop();
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const id = url.pathname.split("/").filter(Boolean).pop();
+      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}?dnt=1` : null;
+    }
+  } catch { /* not a URL */ }
+  return null;
+}
+
+export function Video({ src, title, caption }: { src: string; title: string; caption?: string }) {
+  const embed = embedUrl(src);
+  return (
+    <figure className={s.video}>
+      {embed ? (
+        <iframe src={embed} title={title} loading="lazy" allow="fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
+      ) : (
+        <a href={src} target="_blank" rel="noopener noreferrer">{title || src} ↗</a>
+      )}
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}

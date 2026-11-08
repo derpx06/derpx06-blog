@@ -44,7 +44,7 @@
 @media (max-width: 420px) { .about { grid-column: span 1; } }
 .brand { display: flex; align-items: center; gap: 9px; font: 800 16px/1 var(--font-archivo); letter-spacing: -0.035em; width: fit-content; transition: opacity 0.15s; }
 .brand:hover { opacity: 0.85; }
-.brand img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--f-line); }
+.brand svg { flex: none; border-radius: 8px; }
 .brand em { font-style: normal; color: var(--acc); }
 .blurb { font: 400 14px/1.6 var(--font-archivo); color: var(--f-mute); text-wrap: pretty; }
 .social { display: flex; gap: 6px; }

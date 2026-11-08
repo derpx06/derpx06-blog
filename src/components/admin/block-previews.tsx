@@ -2,7 +2,7 @@
 
 import type { ComponentType, ReactNode } from "react";
 import { Quiz } from "@/components/site/Quiz";
-import { Compare, Cons, Definition, Flow, Kbd, Pros, PullQuote, Stat, Stats, Steps, Takeaways } from "@/components/site/mdx-extras";
+import { Badge, Checklist, Compare, Cons, Definition, Flow, Gallery, Kbd, LinkCard, Pros, PullQuote, Sources, Stat, Stats, Steps, Takeaways, Video } from "@/components/site/mdx-extras";
 import { Button, Card, Column, Feedback, Grid, Icon, InlineCode, Line, Media, Row, Text } from "@/components/site/mdx-kit";
 
 /**
@@ -24,11 +24,22 @@ function OpenAccordion({ title, children }: { title?: ReactNode; children?: Reac
   );
 }
 
+/** In the editor a tab is shown as a labelled panel; the reader's tab strip needs real <Tab> children, which the canvas does not have. */
+function EditorTab({ label, children }: { label?: string; children?: ReactNode }) {
+  return (
+    <div className="ds-tab-preview">
+      <b>{label || "Tab"}</b>
+      {children}
+    </div>
+  );
+}
+
 export const PREVIEWS: Record<string, Any> = {
   Feedback, Card, Grid, Row, Column, Text, Button, Icon, InlineCode, Line, Media,
   Accordion: OpenAccordion,
   AccordionGroup: ({ children }: { children?: ReactNode }) => <div className="ds-accordion-group">{children}</div>,
   Steps, Takeaways, Definition, PullQuote, Compare, Pros, Cons, Stats, Stat, Flow, Kbd, Quiz,
+  Tab: EditorTab, Video, Gallery, LinkCard, Checklist, Sources, Badge,
 };
 
 /** Components whose children are not shown in place (Quiz reveals them after an answer), so the editor puts them below. */

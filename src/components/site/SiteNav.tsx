@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +7,7 @@ import { person, routes } from "@/resources";
 import { useReader } from "./ReaderProvider";
 import { useTheme } from "./theme";
 import { Icon } from "./icons";
+import { LogoMark } from "./Logo";
 import s from "./SiteNav.module.scss";
 
 const NAV = [
@@ -72,7 +72,7 @@ export function SiteNav() {
       <div className={`wrap ${s.inner} ${scrolled ? s.capsule : s.bar}`} ref={ref}>
         <nav className={s.nav} aria-label="Primary">
           <Link href="/" className={s.brand} aria-label={`${person.name} home`}>
-            <Image className={s.mark} src={person.avatar} alt="" width={38} height={38} priority />
+            <LogoMark className={s.mark} size={34} />
             <span>derpx06<em>.</em>dev</span>
           </Link>
 

@@ -19,7 +19,7 @@ const ROT_MS = 3200;
 
 /** "Figuring out <concept>." — the concept rotates on a progress-bar timer; each one links to the piece about it.
     Tiles around the headline highlight the matching piece and are always clickable. */
-export function HomeHero({ rots, newest }: { rots: Rot[]; newest: { href: string; title: string } | null }) {
+export function HomeHero({ rots, newest, intro, stats }: { rots: Rot[]; newest: { href: string; title: string } | null; intro: string; stats: { n: number; label: string }[] }) {
   const ROT = rots;
   const [rot, setRot] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
@@ -72,6 +72,7 @@ export function HomeHero({ rots, newest }: { rots: Rot[]; newest: { href: string
 
       <div className={`wrap ${styles.heroInner}`}>
         <span className={styles.status}><span className={styles.statusDot} />Learning systems &amp; AI in public</span>
+        <span className={styles.intro}>{intro}</span>
         <h1 className={styles.h1} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
           <span>Figuring out</span>
           {cur ? (
@@ -105,6 +106,11 @@ export function HomeHero({ rots, newest }: { rots: Rot[]; newest: { href: string
           <Link className="btnPrimary" href="/explainers">Start with an explainer <span className={styles.arrow}>→</span></Link>
           <Link className="btnGhost" href="/learn">Notes</Link>
         </div>
+        <ul className={styles.stats} aria-label="Site at a glance">
+          {stats.filter((x) => x.n > 0).map((x) => (
+            <li key={x.label}><b>{x.n}</b><span>{x.label}</span></li>
+          ))}
+        </ul>
         {cur?.img && (
           <Link href={cur.href} className={styles.mCard} aria-label={`${cur.label}: ${cur.text}`}>
             <span key={rot} className={classNames(styles.tileImg, !reduced && styles.wordIn)} style={{ backgroundImage: `url(${cur.img})`, height: 120 }} />

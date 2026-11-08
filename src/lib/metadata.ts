@@ -58,6 +58,8 @@ export function generateMeta({
     description,
     alternates: {
       canonical: url,
+      // Every page advertises the feed, so a reader app finds it from any URL.
+      types: { "application/rss+xml": absolute(baseURL, "/rss.xml") },
       languages: alternates?.length
         ? Object.fromEntries(alternates.map((item) => [item.hrefLang, item.href]))
         : undefined,

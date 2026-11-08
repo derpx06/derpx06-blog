@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CourseOrder } from "@/components/admin/CourseOrder";
 import { NewCourseButton } from "@/components/admin/NewCourseButton";
 import { listCoursesForAdmin, validateCourseReferences } from "@/lib/admin/course-writes";
 import { getContentList } from "@/lib/content-repository";
@@ -29,10 +30,11 @@ export default async function CoursesPage() {
             <th>Lessons</th>
             <th>Problems</th>
             <th>Edited</th>
+            <th>Order</th>
           </tr>
         </thead>
         <tbody>
-          {courses.map((course) => {
+          {courses.map((course, index) => {
             const problems = validateCourseReferences(course.topics, available);
             return (
               <tr key={course.slug}>
@@ -58,6 +60,9 @@ export default async function CoursesPage() {
                 </td>
                 <td className="ds-meta ds-meta-s">
                   {course.updatedAt ? course.updatedAt.slice(0, 10) : "—"}
+                </td>
+                <td>
+                  <CourseOrder slugs={courses.map((c) => c.slug)} index={index} />
                 </td>
               </tr>
             );

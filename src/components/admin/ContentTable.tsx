@@ -77,6 +77,40 @@ export function ContentTable({ rows }: { rows: Row[] }) {
       `${row.title} is now ${status}.`,
     );
 
+  /** A draft copy under a fresh slug, so it can never overwrite an existing piece. */
+  const duplicate = (row: Row) =>
+    act(
+      row,
+      async () => {
+        const source = await fetch(`/api/admin/content/${row.section}/${row.slug}`);
+        const data = await source.clone().json().catch(() => ({}));
+        const r = data.record;
+        if (!source.ok || !r) return source;
+        const m = r.metadata ?? {};
+        return fetch("/api/admin/content", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            section: r.section,
+            title: `${m.title} (copy)`,
+            slug: `${r.slug}-copy-${Date.now().toString(36).slice(-4)}`,
+            summary: m.summary,
+            body: r.content,
+            bodyFormat: r.bodyFormat,
+            tag: m.tag,
+            topics: m.topics,
+            image: m.image,
+            images: m.images,
+            link: m.link,
+            team: m.team,
+            status: "draft",
+            publishedAt: null,
+          }),
+        });
+      },
+      `${row.title} duplicated as a draft.`,
+    );
+
   const purge = (row: Row) => {
     if (
       !window.confirm(
@@ -170,6 +204,10 @@ export function ContentTable({ rows }: { rows: Row[] }) {
                       Archive
                     </button>
                   )}
+
+                  <button type="button" className="ds-mini" disabled={working} onClick={() => duplicate(row)}>
+                    Duplicate
+                  </button>
 
                   <button
                     type="button"

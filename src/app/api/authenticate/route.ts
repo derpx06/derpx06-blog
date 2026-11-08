@@ -1,6 +1,6 @@
 import * as cookie from "cookie";
 import { NextResponse } from "next/server";
-import { clientKey, rateLimit } from "@/lib/auth/rate-limit";
+import { clientKey, sharedRateLimit } from "@/lib/auth/rate-limit";
 import {
   issuePageAccessToken,
   PAGE_ACCESS_COOKIE,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/auth/page-access";
 
 export async function POST(request: Request) {
-  if (!rateLimit(clientKey(request, "page-access"), 20, 15 * 60 * 1000)) {
+  if (!(await sharedRateLimit(clientKey(request, "page-access"), 20, 15 * 60 * 1000))) {
     return NextResponse.json({ message: "Too many attempts. Try again later." }, { status: 429 });
   }
 

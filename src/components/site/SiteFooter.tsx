@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { editorial, mailchimp, person } from "@/resources";
 import { Icon } from "./icons";
+import { LogoMark } from "./Logo";
 import { FooterLetter, Wordmark } from "./SiteFooterClient";
 import s from "./SiteFooter.module.scss";
 
@@ -23,7 +23,7 @@ export function SiteFooter() {
 
         <div className={s.cols}>
           <div className={s.about}>
-            <Link href="/" className={s.brand}><Image src={person.avatar} alt="" width={28} height={28} /><span>derpx06<em>.</em>dev</span></Link>
+            <Link href="/" className={s.brand}><LogoMark size={28} /><span>derpx06<em>.</em>dev</span></Link>
             <span className={s.blurb}>{editorial.footerBlurb}</span>
             <div className={s.social}>
               <a href="https://github.com/derpx06" target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>

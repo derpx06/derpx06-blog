@@ -5,12 +5,13 @@ import { AdminEdit } from "@/components/site/AdminEdit";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { HeroFx } from "@/components/site/HeroFx";
 import { formatShortDate } from "@/lib/pieces";
-import { GridCard, type ListItem, monthKey, monthLabel, Tabs, tabsOf } from "./WritingList";
+import { GridCard, type ListItem, monthKey, monthLabel, Tabs, tabsOf, useTagFromUrl } from "./WritingList";
 import s from "./listing.module.scss";
 
 export function ExplainerList({ items, adminHref }: { items: ListItem[]; adminHref?: string }) {
   const [month, setMonth] = useState("All");
   const [tag, setTag] = useState("All");
+  useTagFromUrl(items, setTag);
 
   const months = useMemo(() => tabsOf(items, (it) => monthKey(it.publishedAt)), [items]);
   const tags = useMemo(() => tabsOf(items, (it) => it.tag), [items]);

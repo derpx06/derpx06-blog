@@ -53,7 +53,7 @@ const editorial: EditorialConfig = {
         { label: "Writing", href: "/blog" },
         { label: "Explainers", href: "/explainers" },
         { label: "Saved", href: "/saved" },
-        { label: "RSS", href: "/api/rss" },
+        { label: "RSS", href: "/rss.xml" },
       ],
     },
     {
