@@ -35,7 +35,7 @@ const display: DisplayConfig = {
 /* --------------------------------------------------------------- typography */
 
 const serif = DM_Serif_Display({ variable: "--font-serif", subsets: ["latin"], weight: "400", display: "swap" });
-const sans = Archivo({ variable: "--font-sans-ds", subsets: ["latin"], display: "swap" });
+const sans = Archivo({ variable: "--font-sans-ds", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 const mono = JetBrains_Mono({ variable: "--font-mono-ds", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 const pixel = VT323({ variable: "--font-pixel", subsets: ["latin"], weight: "400", display: "swap" });
 

@@ -35,7 +35,7 @@ export function NewCourseButton() {
   };
 
   return (
-    <button type="button" className="ds-box ds-dark" onClick={create} disabled={busy}>
+    <button type="button" className="ds-admin-btn is-ink" onClick={create} disabled={busy}>
       {busy ? "Creating…" : "New course"}
     </button>
   );

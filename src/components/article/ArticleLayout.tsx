@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminEdit } from "@/components/site/AdminEdit";
-import { Icon } from "@/components/site/icons";
 import type { ReaderTarget } from "@/components/site/ScrollProgress";
 import type { Heading } from "@/lib/headings";
 import { formatShortDate } from "@/lib/site-data";
 import { baseURL, editorial, learn, person } from "@/resources";
-import { LessonEnd, ShareRow } from "./ArticleEnd";
+import { SaveButton } from "@/components/site/SaveButton";
+import { CopyLinkButton, LessonEnd, ShareRow } from "./ArticleEnd";
 import { ArticleReader, type LessonOutline } from "./ArticleReader";
 import { LessonBar } from "./LessonBar";
 import s from "./article.module.scss";
@@ -60,100 +60,89 @@ export function ArticleLayout({
     .filter(Boolean)
     .join(" · ");
 
+  const relatedNav = related && related.length > 0 && (
+    <nav className={s.related} aria-label="Keep reading">
+      {related.map((r) => (
+        <Link key={r.href} href={r.href} className={s.relatedCard}>
+          <small>{r.meta}</small>
+          <b>{r.title}</b>
+        </Link>
+      ))}
+    </nav>
+  );
+
   return (
-    <div className={s.page}>
+    <div className={s.page} id="top">
       <div className="wrap">
         {lesson && <LessonCrumb lesson={lesson} />}
 
         <header className={s.header}>
-          <div className={s.headerGlow} aria-hidden="true" />
-          <div className={s.headerBody}>
-            <div className={s.chips}>
-              <Link href={back.href} className={s.back}>
-                <Icon name="chevronLeft" size={14} />
-                {back.label}
-              </Link>
-              {piece.tag && <span className={s.tag}>{piece.tag}</span>}
-              {editHref && <AdminEdit href={editHref} />}
-            </div>
-            <h1 className={s.h1}>{piece.title}</h1>
-            {summary && <p className={s.summary}>{summary}</p>}
-            <div className={s.byline}>
-              <Image
-                className={s.avatar}
-                src={person.avatar}
-                alt=""
-                width={34}
-                height={34}
-                sizes="34px"
-              />
-              <div className={s.bylineText}>
+          <nav aria-label="Breadcrumb" className={s.crumbs}>
+            <Link href={back.href}>{back.label}</Link>
+            {piece.tag && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span className={s.crumbTag}>{piece.tag}</span>
+              </>
+            )}
+          </nav>
+          <h1 className={s.h1}>{piece.title}</h1>
+          {summary && <p className={s.summary}>{summary}</p>}
+          {image && !lesson && (
+            <figure className={s.hero}>
+              <Image src={image} alt="" width={1200} height={630} priority sizes="(max-width: 760px) 100vw, 760px" />
+            </figure>
+          )}
+          <div className={s.meta}>
+            <span className={s.byline}>
+              <Image className={s.avatar} src={person.avatar} alt="" width={32} height={32} sizes="32px" />
+              <span className={s.bylineText}>
                 <b>{person.name}</b>
                 <span>{metaLine}</span>
-              </div>
-            </div>
+              </span>
+            </span>
+            <span className={s.actions}>
+              {editHref && <AdminEdit href={editHref} />}
+              <SaveButton piece={piece} />
+              <CopyLinkButton />
+            </span>
           </div>
-          {image && !lesson && (
-            <div className={s.figure}>
-              <Image
-                src={image}
-                alt=""
-                width={720}
-                height={390}
-                priority
-                sizes="(max-width: 760px) 100vw, 560px"
-              />
-            </div>
-          )}
         </header>
 
-        <ArticleReader toc={toc} piece={piece} lesson={lesson} extra={aside}>
-          {children}
-          {lesson ? (
-            <LessonEnd
-              course={lesson.course.slug}
-              slug={lesson.slug}
-              href={piece.href}
-              prev={lesson.prev}
-              next={lesson.next}
-            />
-          ) : (
-            <>
-              <ShareRow title={piece.title} url={url} />
-              <div className={s.author}>
-                <Image src={person.avatar} alt="" width={56} height={56} sizes="56px" />
-                <div className={s.authorText}>
-                  <b>Written by {person.name}</b>
-                  <span>
-                    {editorial.authorBlurb} Spotted a mistake?{" "}
-                    <a href={`mailto:${person.email}`}>Tell me</a> — corrections get credited.
-                  </span>
+        <ArticleReader
+          toc={toc}
+          piece={piece}
+          lesson={lesson}
+          extra={aside}
+          after={
+            lesson ? (
+              <LessonEnd
+                course={lesson.course.slug}
+                slug={lesson.slug}
+                href={piece.href}
+                prev={lesson.prev}
+                next={lesson.next}
+              />
+            ) : (
+              <>
+                <ShareRow title={piece.title} url={url} />
+                <div className={s.author}>
+                  <Image src={person.avatar} alt="" width={52} height={52} sizes="52px" />
+                  <div className={s.authorText}>
+                    <b>Written by {person.name}</b>
+                    <span>
+                      {editorial.authorBlurb} Spotted a mistake?{" "}
+                      <a href={`mailto:${person.email}`}>Tell me</a> — corrections get credited.
+                    </span>
+                  </div>
                 </div>
-                <Link href="/about" className="btnPrimary btnSm">
-                  About me <Icon name="arrowRight" size={13} />
-                </Link>
-              </div>
-            </>
-          )}
+                {relatedNav}
+              </>
+            )
+          }
+        >
+          {children}
         </ArticleReader>
-
-        {related && related.length > 0 && (
-          <section className={s.related} aria-label="Keep reading">
-            <div className={s.relatedHead}>
-              <b>Keep reading</b>
-              <Link href={back.href}>{back.label} →</Link>
-            </div>
-            <div className={s.relatedGrid}>
-              {related.map((r) => (
-                <Link key={r.href} href={r.href} className={`card ${s.relatedCard}`}>
-                  <small>{r.meta}</small>
-                  <b>{r.title}</b>
-                  <span>Read →</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );

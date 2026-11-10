@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminCrumb, AdminSidebar, AdminTabs } from "@/components/admin/AdminNav";
+import { countByStatus, SECTIONS } from "@/lib/admin/content-writes";
+import { listCoursesForAdmin } from "@/lib/admin/course-writes";
 import { requireAdmin } from "@/lib/auth/admin";
 
 /**
@@ -27,23 +29,41 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = await requireAdmin();
   if (!user) redirect("/signin?next=/admin");
 
+  // Counts are decoration: a failed read must not take the admin down.
+  const [counts, courses] = await Promise.all([
+    countByStatus().catch(() => ({}) as Awaited<ReturnType<typeof countByStatus>>),
+    listCoursesForAdmin().catch(() => []),
+  ]);
+  const total = (section: string) =>
+    Object.values(counts[section] ?? {}).reduce((sum, n) => sum + n, 0);
+  const sections = SECTIONS.map((name) => ({ name, count: total(name) }));
+  const all = sections.reduce((sum, s) => sum + s.count, 0);
+
   return (
     <div className="ds-admin">
-      <header className="ds-admin-bar">
-        <Link href="/admin" className="ds-admin-brand">
-          Admin
-        </Link>
-        <AdminNav />
-        <div className="ds-admin-who">
-          <Link href="/" className="ds-meta ds-meta-s">
-            View site ↗
+      <AdminSidebar
+        email={user.email}
+        counts={{ "/admin/content": all, "/admin/courses": courses.length }}
+        sections={sections}
+      />
+      <div className="ds-admin-col">
+        <header className="ds-admin-top">
+          <Link href="/admin" className="ds-admin-brand">
+            {/* biome-ignore lint/performance/noImgElement: 24px pixel icon */}
+            <img src="/icon.png" alt="" width={24} height={24} />
           </Link>
-          <span className="ds-meta ds-meta-s">{user.email}</span>
-        </div>
-      </header>
-      <main id="main" className="ds-admin-main">
-        {children}
-      </main>
+          <AdminCrumb />
+          <div className="ds-admin-top-actions">
+            <Link href="/admin/content/new" className="ds-admin-btn is-ink">
+              New piece
+            </Link>
+          </div>
+        </header>
+        <AdminTabs />
+        <main id="main" className="ds-admin-main">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

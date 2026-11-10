@@ -4,7 +4,6 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { Icon } from "@/components/site/icons";
 import { useReader } from "@/components/site/ReaderProvider";
-import { SaveButton } from "@/components/site/SaveButton";
 import {
   type ReaderTarget,
   ScrollProgress,
@@ -26,6 +25,8 @@ type Props = {
   lesson?: LessonOutline;
   /** Rendered in the right aside under the contents. */
   extra?: ReactNode;
+  /** Rendered under the prose, in the reading column. */
+  after?: ReactNode;
   children: ReactNode;
 };
 
@@ -33,10 +34,9 @@ type Props = {
 const SIZE_KEY = "derpx06.textsize";
 
 /** Client shell for the reading column: progress bar, asides (TOC, outline, tools) and the sized body. */
-export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
+export function ArticleReader({ toc, piece, lesson, extra, after, children }: Props) {
   const [size, setSize] = useState(0);
   const [active, setActive] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const percent = useScrollPercent();
 
   useEffect(() => {
@@ -73,13 +73,6 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
       localStorage.setItem(SIZE_KEY, String(i));
     } catch {}
   };
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-    } catch {}
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
   const minsLeft =
     percent >= 98
       ? "Finished — thanks for reading."
@@ -87,7 +80,7 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
 
   const tocList = toc.length > 0 && (
     <div>
-      <div className={s.asideH}>On this page</div>
+      <div className={s.asideH}>Contents</div>
       <nav className={s.toc} aria-label="On this page">
         {toc.map((t) => (
           <a
@@ -106,7 +99,7 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
   const tools = (
     <>
       <fieldset className={s.seg} aria-label="Text size">
-        {["Small", "Medium", "Large"].map((label, i) => (
+        {["Default", "Large", "Larger"].map((label, i) => (
           <button
             key={label}
             type="button"
@@ -118,11 +111,6 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
           </button>
         ))}
       </fieldset>
-      <SaveButton piece={piece} />
-      <button type="button" className={s.tool} onClick={copyLink}>
-        <Icon name={copied ? "check" : "link"} size={14} />
-        {copied ? "Link copied" : "Copy link"}
-      </button>
     </>
   );
 
@@ -130,8 +118,15 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
     <>
       <ScrollProgress piece={piece} />
       <div className={s.grid}>
-        <aside className={`${s.aside} ${s.asideL}`} aria-label="Course outline">
+        <aside className={`${s.aside}`} aria-label="Contents">
           {lesson && <Outline lesson={lesson} />}
+          {tocList}
+          <div className={s.readout}>
+            <span aria-live="polite">
+              {percent}% read · {minsLeft}
+            </span>
+            <a href="#top">Back to top ↑</a>
+          </div>
         </aside>
 
         <div className={s.content}>
@@ -139,6 +134,7 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
             <details className={s.mobileToc}>
               <summary>
                 {lesson ? "Course outline & contents" : "On this page"}
+                <span>{percent}%</span>
                 <Icon name="chevronDown" size={16} />
               </summary>
               {lesson && (
@@ -150,19 +146,14 @@ export function ArticleReader({ toc, piece, lesson, extra, children }: Props) {
               <div className={s.mobileTools}>{tools}</div>
             </details>
           )}
-          <div className={`ds-prose ds-prose-dropcap ${s.body}`} data-size={size}>
+          <div className={`ds-prose ${s.body}`} data-size={size}>
             {children}
           </div>
+          {after}
         </div>
 
-        <aside className={`${s.aside} ${s.asideR}`} aria-label="On this page">
-          {tocList}
-          <div className={s.tools}>
-            {tools}
-            <span className={s.left} aria-live="polite">
-              {minsLeft}
-            </span>
-          </div>
+        <aside className={`${s.aside}`} aria-label="Reading options">
+          <div className={s.tools}>{tools}</div>
           {extra}
         </aside>
       </div>

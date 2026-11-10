@@ -17,26 +17,32 @@ export default async function DraftsPage() {
   return (
     <>
       <div className="ds-admin-head">
-        <h1 className="ds-t-page">Drafts</h1>
-        <Link href="/admin/content/new" className="ds-box ds-dark">
+        <div>
+          <h1 className="ds-admin-h1">Drafts</h1>
+          <span className="ds-admin-sub" style={{ maxWidth: "60ch" }}>
+            Nothing here is on the site. Publishing runs the editorial checks first and refuses if
+            anything would render wrong.
+          </span>
+        </div>
+        <Link href="/admin/content/new" className="ds-admin-btn is-ink">
           New piece
         </Link>
       </div>
 
-      <p className="ds-dek" style={{ marginBottom: 22, maxWidth: "60ch" }}>
-        Nothing here is on the site. Publishing runs the editorial checks first and refuses if
-        anything would render wrong.
-      </p>
-
       <ContentTable rows={drafts.items} />
 
       {archived.items.length > 0 && (
-        <section style={{ marginTop: 44 }}>
-          <span className="ds-kickq" style={{ marginBottom: 12 }}>
-            Archived — off the site, still recoverable
-          </span>
+        <>
+          <div className="ds-admin-head">
+            <div>
+              <h2 className="ds-admin-h1" style={{ fontSize: 18 }}>
+                Archived
+              </h2>
+              <span className="ds-admin-sub">Off the site, still recoverable.</span>
+            </div>
+          </div>
           <ContentTable rows={archived.items} />
-        </section>
+        </>
       )}
     </>
   );

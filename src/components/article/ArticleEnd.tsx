@@ -47,6 +47,35 @@ export function ShareRow({ title, url }: { title: string; url: string }) {
   );
 }
 
+/** Header icon button: copies the page URL and flashes a "Link copied" pill. */
+export function CopyLinkButton() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={`${s.iconBtn} ${copied ? s.ok : ""}`}
+        onClick={copy}
+        aria-label={copied ? "Link copied" : "Copy link"}
+      >
+        <Icon name={copied ? "check" : "link"} size={15} />
+      </button>
+      {copied && (
+        <span className={s.toast} role="status">
+          Link copied
+        </span>
+      )}
+    </>
+  );
+}
+
 type Nav = { href: string; title: string } | null;
 
 export function LessonEnd({
@@ -89,7 +118,7 @@ export function LessonEnd({
               className="btn"
               style={
                 done
-                  ? { background: "rgba(255,255,255,.18)", color: "#fff" }
+                  ? { background: "var(--acc)", color: "#fff", opacity: 0.7 }
                   : { background: "var(--acc)", color: "#fff" }
               }
               onClick={complete}
@@ -117,7 +146,7 @@ export function LessonEnd({
             <Link
               href={next.href}
               className="btn"
-              style={{ background: "#fff", color: "#201e1d" }}
+              style={{ background: "var(--ink)", color: "var(--bg)" }}
               onClick={() => {
                 if (signedIn && !done) complete();
               }}

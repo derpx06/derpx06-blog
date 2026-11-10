@@ -11,64 +11,74 @@ export default async function CoursesPage() {
   return (
     <>
       <div className="ds-admin-head">
-        <h1 className="ds-t-page">Courses</h1>
+        <div>
+          <h1 className="ds-admin-h1">Courses</h1>
+          <span className="ds-admin-sub" style={{ maxWidth: "62ch" }}>
+            A lesson points at a piece in the <strong>learn</strong> section by slug. Write the
+            lesson body under Content, then attach it here.
+          </span>
+        </div>
         <NewCourseButton />
       </div>
 
-      <p className="ds-dek" style={{ marginBottom: 22, maxWidth: "62ch" }}>
-        A lesson points at a piece in the <strong>learn</strong> section by slug. Write the lesson
-        body under Content, then attach it here.
-      </p>
-
-      {courses.length === 0 && <p className="ds-meta">No courses yet.</p>}
-
-      <table className="ds-admin-table">
-        <thead>
-          <tr>
-            <th>Course</th>
-            <th>Status</th>
-            <th>Lessons</th>
-            <th>Problems</th>
-            <th>Edited</th>
-            <th>Order</th>
-          </tr>
-        </thead>
-        <tbody>
-          {courses.map((course, index) => {
-            const problems = validateCourseReferences(course.topics, available);
-            return (
-              <tr key={course.slug}>
-                <td>
-                  <Link href={`/admin/courses/${course.slug}`}>{course.title}</Link>
-                  <span className="ds-meta ds-meta-s" style={{ display: "block" }}>
-                    /learn/{course.slug}
-                  </span>
-                </td>
-                <td>
-                  <span className={`ds-badge ds-badge-${course.status}`}>{course.status}</span>
-                </td>
-                <td className="ds-meta ds-meta-s">
-                  {course.lessonCount} in {course.topics.length} topic
-                  {course.topics.length === 1 ? "" : "s"}
-                </td>
-                <td className="ds-meta ds-meta-s">
-                  {problems.length === 0 ? (
-                    "—"
-                  ) : (
-                    <span style={{ color: "var(--acc)" }}>{problems.length}</span>
-                  )}
-                </td>
-                <td className="ds-meta ds-meta-s">
-                  {course.updatedAt ? course.updatedAt.slice(0, 10) : "—"}
-                </td>
-                <td>
-                  <CourseOrder slugs={courses.map((c) => c.slug)} index={index} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="ds-admin-card">
+        {courses.length === 0 ? (
+          <div className="ds-admin-empty">
+            <b>No courses yet</b>
+            <span>Create one to start arranging lessons.</span>
+          </div>
+        ) : (
+          <div className="ds-admin-scroll">
+            <table className="ds-admin-table is-cards">
+              <thead>
+                <tr>
+                  <th scope="col">Course</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Lessons</th>
+                  <th scope="col">Problems</th>
+                  <th scope="col">Edited</th>
+                  <th scope="col">Order</th>
+                </tr>
+              </thead>
+              <tbody>
+                {courses.map((course, index) => {
+                  const problems = validateCourseReferences(course.topics, available);
+                  return (
+                    <tr key={course.slug}>
+                      <td>
+                        <Link href={`/admin/courses/${course.slug}`} className="ttl">
+                          {course.title}
+                          <span className="ds-admin-mono">/learn/{course.slug}</span>
+                        </Link>
+                      </td>
+                      <td>
+                        <span className={`ds-badge ds-badge-${course.status}`}>{course.status}</span>
+                      </td>
+                      <td className="num" data-label="Lessons">
+                        {course.lessonCount} in {course.topics.length} topic
+                        {course.topics.length === 1 ? "" : "s"}
+                      </td>
+                      <td className="num" data-label="Problems">
+                        {problems.length === 0 ? (
+                          "—"
+                        ) : (
+                          <span style={{ color: "var(--a-bad, var(--bad))" }}>{problems.length}</span>
+                        )}
+                      </td>
+                      <td className="num" data-label="Edited">
+                        {course.updatedAt ? course.updatedAt.slice(0, 10) : "—"}
+                      </td>
+                      <td className="acts-cell">
+                        <CourseOrder slugs={courses.map((c) => c.slug)} index={index} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }

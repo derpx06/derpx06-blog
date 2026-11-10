@@ -6,7 +6,6 @@ import { toCourseData } from "@/components/learn/course-data";
 import { JsonLd } from "@/components/site/JsonLd";
 import { getCourseBySlug, getCourses } from "@/lib/course-repository";
 import { generateMeta } from "@/lib/metadata";
-import { courseLessonCount } from "@/lib/site-data";
 import { baseURL, person } from "@/resources";
 
 export const revalidate = 300;
@@ -35,12 +34,8 @@ export async function generateMetadata({
 
 export default async function CoursePage({ params }: { params: Promise<{ courseSlug: string }> }) {
   const { courseSlug } = await params;
-  const [course, courses] = await Promise.all([getCourseBySlug(courseSlug), getCourses()]);
+  const course = await getCourseBySlug(courseSlug);
   if (!course) notFound();
-
-  const others = courses
-    .filter((item) => item.slug !== course.slug)
-    .map((item) => ({ slug: item.slug, title: item.title, total: courseLessonCount(item) }));
 
   return (
     <main id="main">
@@ -53,7 +48,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
         image={course.image}
         author={{ name: person.name, url: `${baseURL}/learn`, image: person.avatar }}
       />
-      <CourseClient course={toCourseData(course)} others={others} />
+      <CourseClient course={toCourseData(course)} />
     </main>
   );
 }
