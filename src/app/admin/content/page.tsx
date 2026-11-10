@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { ContentTable } from "@/components/admin/ContentTable";
 import { listContent, SECTIONS, STATUSES } from "@/lib/admin/content-writes";
 import type { ContentSection, ContentStatus } from "@/types/content.types";
@@ -37,66 +38,63 @@ export default async function ContentListPage({
   return (
     <>
       <div className="ds-admin-head">
-        <h1 className="ds-t-page">Content</h1>
-        <Link href="/admin/content/new" className="ds-box ds-dark">
+        <div>
+          <h1 className="ds-admin-h1">Content</h1>
+          <span className="ds-admin-sub">
+            {total} piece{total === 1 ? "" : "s"}
+            {section ? ` in ${section}` : " across every section"}
+          </span>
+        </div>
+        <Link href="/admin/content/new" className="ds-admin-btn is-ink">
           New piece
         </Link>
       </div>
 
-      <div className="ds-admin-filters">
-        <Link
-          href={link({ section: undefined })}
-          className={`ds-admin-chip${!section ? " is-on" : ""}`}
-        >
-          All sections
-        </Link>
-        {SECTIONS.map((value) => (
-          <Link
-            key={value}
-            href={link({ section: value })}
-            className={`ds-admin-chip${section === value ? " is-on" : ""}`}
-          >
-            {value}
+      <div className="ds-admin-toolbar">
+        <form className="ds-admin-search" action="/admin/content" method="get">
+          <AdminIcon name="search" size={13} />
+          {section && <input type="hidden" name="section" value={section} />}
+          {status && <input type="hidden" name="status" value={status} />}
+          <input
+            type="search"
+            name="search"
+            defaultValue={params.search ?? ""}
+            placeholder="Filter by title, slug or summary"
+            aria-label="Search content"
+          />
+          <button type="submit" className="ds-admin-btn">
+            Search
+          </button>
+        </form>
+        <nav className="ds-admin-seg" aria-label="Section">
+          <Link href={link({ section: undefined })} aria-current={!section ? "page" : undefined}>
+            All
           </Link>
-        ))}
-      </div>
-
-      <div className="ds-admin-filters">
-        <Link
-          href={link({ status: undefined })}
-          className={`ds-admin-chip${!status ? " is-on" : ""}`}
-        >
-          Any status
-        </Link>
-        {STATUSES.map((value) => (
-          <Link
-            key={value}
-            href={link({ status: value })}
-            className={`ds-admin-chip${status === value ? " is-on" : ""}`}
-          >
-            {value}
+          {SECTIONS.map((value) => (
+            <Link
+              key={value}
+              href={link({ section: value })}
+              aria-current={section === value ? "page" : undefined}
+            >
+              {value}
+            </Link>
+          ))}
+        </nav>
+        <nav className="ds-admin-seg" aria-label="Status">
+          <Link href={link({ status: undefined })} aria-current={!status ? "page" : undefined}>
+            Any status
           </Link>
-        ))}
+          {STATUSES.map((value) => (
+            <Link
+              key={value}
+              href={link({ status: value })}
+              aria-current={status === value ? "page" : undefined}
+            >
+              {value}
+            </Link>
+          ))}
+        </nav>
       </div>
-
-      <form className="ds-admin-filters" action="/admin/content" method="get">
-        {section && <input type="hidden" name="section" value={section} />}
-        {status && <input type="hidden" name="status" value={status} />}
-        <input
-          className="ds-field"
-          name="search"
-          defaultValue={params.search ?? ""}
-          placeholder="Search titles, slugs and summaries"
-          style={{ flex: "0 1 320px" }}
-        />
-        <button type="submit" className="ds-admin-chip">
-          Search
-        </button>
-      </form>
-
-      <p className="ds-meta ds-meta-s" style={{ marginBottom: 12 }}>
-        {total} piece{total === 1 ? "" : "s"}
-      </p>
 
       <ContentTable rows={items} />
     </>

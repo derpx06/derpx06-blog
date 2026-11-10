@@ -1,37 +1,55 @@
 /* derpx06.dev design tokens + base. Every page reads from these. */
 :root {
   --acc: #7c3aed;
-  --acc-ink: color-mix(in oklch, var(--acc) 78%, black);
-  --acc-soft: color-mix(in oklch, var(--acc) 12%, transparent);
-
   --bg: #f6f5f3;
-  --bg-2: #eeecea;
-  --ink: #201e1d;
+  --bg2: #efedea;
+  --surface: #ffffff;
+  --ink: #1b1918;
   --soft: #3a3736;
   --mute: #5d5a57;
-  --faint: #7a7674;
-  --card: #fff;
+  --faint: #6f6b68;
+  --line: rgba(27, 25, 24, 0.1);
+  --line2: rgba(27, 25, 24, 0.2);
+  --hover: rgba(27, 25, 24, 0.05);
+  --dot: rgba(27, 25, 24, 0.12);
+  --accInk: #6d28d9;
+  --accSoft: rgba(124, 58, 237, 0.09);
+  --accMark: rgba(124, 58, 237, 0.22);
+  --code: #f1efec;
+  --str: #2f6f4a;
+  --blue: #2f6fd0; --blueInk: #1f56a8; --blueSoft: rgba(47, 111, 208, 0.1); --blueMark: rgba(47, 111, 208, 0.22);
+  --teal: #13917f; --tealInk: #0b6b5e; --tealSoft: rgba(19, 145, 127, 0.11); --tealMark: rgba(19, 145, 127, 0.24);
+  --amber: #d08a14; --amberInk: #875400; --amberSoft: rgba(208, 138, 20, 0.13);
+  --rose: #d9435f; --roseInk: #b02a45; --roseSoft: rgba(217, 67, 95, 0.1);
+  --ok: #1f7a45; --okSoft: rgba(31, 122, 69, 0.09);
+  --warn: #8a5a00; --warnSoft: rgba(202, 138, 4, 0.12);
+  --bad: #b42318; --badSoft: rgba(180, 35, 24, 0.07);
+
+  /* legacy names, aliased to the tokens above */
+  --acc-ink: var(--accInk);
+  --acc-soft: var(--accSoft);
+  --bg-2: var(--bg2);
+  --card: var(--surface);
+  --line-strong: var(--line2);
   --dark: #0e0d0d;
   --dark-ink: #f3f2f2;
-  --line: color-mix(in oklch, var(--ink) 10%, transparent);
-  --line-strong: color-mix(in oklch, var(--ink) 22%, transparent);
-  --shadow: 0 18px 40px -26px rgba(32, 30, 29, 0.22);
-  --shadow-sm: 0 6px 18px rgba(32, 30, 29, 0.05);
+  --shadow: 0 18px 40px -26px rgba(27, 25, 24, 0.22);
+  --shadow-sm: 0 6px 18px rgba(27, 25, 24, 0.05);
 
-  --nav-bg: rgba(250, 249, 248, 0.7);
+  --nav-bg: color-mix(in oklab, var(--bg) 86%, transparent);
   --nav-ink: var(--ink);
-  --nav-mute: #6b6765;
-  --nav-hover: rgba(32, 30, 29, 0.06);
+  --nav-mute: var(--mute);
+  --nav-hover: var(--hover);
   --nav-cta-bg: var(--ink);
-  --nav-cta-ink: var(--dark-ink);
-  --nav-shadow: 0 8px 28px -12px rgba(32, 30, 29, 0.22);
+  --nav-cta-ink: var(--bg);
+  --nav-shadow: 0 8px 28px -12px rgba(27, 25, 24, 0.22);
 
   --font-archivo: var(--font-sans-ds), "Archivo", system-ui, sans-serif;
   --font-jbmono: var(--font-mono-ds), "JetBrains Mono", ui-monospace, monospace;
 
-  --gutter: clamp(20px, 5vw, 64px);
-  --wrap: 1240px;
-  --nav-h: 58px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --wrap: 1200px;
+  --nav-h: 64px;
   --r-sm: 10px;
   --r-md: 14px;
   --r-lg: 18px;
@@ -50,23 +68,31 @@
 
 [data-theme="dark"] {
   --bg: #0e0d0d;
-  --bg-2: #121110;
+  --bg2: #131211;
+  --surface: #161514;
   --ink: #f3f2f2;
   --soft: #d6d3d1;
-  --mute: #bab6b6;
-  --faint: #8d8a87;
-  --card: #161514;
+  --mute: #a8a4a1;
+  --faint: #8d8986;
+  --line: rgba(255, 255, 255, 0.09);
+  --line2: rgba(255, 255, 255, 0.18);
+  --hover: rgba(255, 255, 255, 0.06);
+  --dot: rgba(255, 255, 255, 0.08);
+  --accInk: #b99dfb;
+  --accSoft: rgba(124, 58, 237, 0.17);
+  --accMark: rgba(124, 58, 237, 0.45);
+  --code: #121110;
+  --str: #8bd5a6;
+  --blue: #5b93e6; --blueInk: #9cc0f7; --blueSoft: rgba(91, 147, 230, 0.15); --blueMark: rgba(91, 147, 230, 0.4);
+  --teal: #2fb5a1; --tealInk: #7fdccd; --tealSoft: rgba(47, 181, 161, 0.14); --tealMark: rgba(47, 181, 161, 0.38);
+  --amber: #e2a23a; --amberInk: #f2c66d; --amberSoft: rgba(226, 162, 58, 0.14);
+  --rose: #e86a82; --roseInk: #ffa3b4; --roseSoft: rgba(232, 106, 130, 0.14);
+  --ok: #7ad6a0; --okSoft: rgba(122, 214, 160, 0.1);
+  --warn: #f2c66d; --warnSoft: rgba(242, 198, 109, 0.1);
+  --bad: #ff9b8f; --badSoft: rgba(255, 155, 143, 0.08);
   --dark: #060606;
-  --acc-ink: color-mix(in oklch, var(--acc) 55%, white);
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.22);
   --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.3);
-  --nav-bg: rgba(20, 19, 18, 0.68);
-  --nav-mute: #a19d9a;
-  --nav-hover: rgba(255, 255, 255, 0.07);
-  --nav-cta-bg: var(--dark-ink);
-  --nav-cta-ink: #0e0d0d;
   --nav-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7);
 }
 
@@ -111,7 +137,7 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* page frame: fixed nav overlays the top, so main carries the offset */
-.main { --main-pt: 96px; display: block; min-height: 40vh; padding-top: var(--main-pt); }
+.main { --main-pt: 0px; display: block; min-height: 40vh; padding-top: var(--main-pt); }
 .skipLink { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 600 13px/1 var(--font-archivo); }
 .skipLink:focus { top: 12px; }
 

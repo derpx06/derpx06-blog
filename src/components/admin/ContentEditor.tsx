@@ -61,7 +61,6 @@ export function ContentEditor({
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [showMeta, setShowMeta] = useState(false);
 
   // MDXEditor emits several onChange events as it mounts, carrying the body
   // re-serialised through mdast. That is normalisation, not an edit — `npm
@@ -273,80 +272,115 @@ export function ContentEditor({
   }, []);
 
   const errors = problems.filter((problem) => problem.severity === "error");
+  const words = record.body.trim() ? record.body.trim().split(/\s+/).length : 0;
+  const saveNote = saving
+    ? "Saving…"
+    : dirty
+      ? "Unsaved changes"
+      : savedAt
+        ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+        : "";
+  const cover = record.image.replace(/["\\\n]/g, "");
 
   return (
     <div className="ds-editor-shell">
-      <div className="ds-editor-col">
-        {/* One bar for the whole editor: what this piece is, and what you can
-            do to it. Everything about *writing* lives in the canvas itself. */}
-        <div className="ds-editor-colhead">
-          <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className={`ds-badge ds-badge-${record.status}`}>{record.status}</span>
-            <span>{dirty ? "unsaved" : savedAt ? "saved" : ""}</span>
-          </span>
-          <span style={{ display: "flex", gap: 6 }}>
+      <div className="ds-editor-bar">
+        <span className={`ds-badge ds-badge-${record.status}`}>{record.status}</span>
+        <span className="ds-admin-mono" role="status">
+          {[saveNote, `${words.toLocaleString()} words`, `${Math.max(1, Math.round(words / 220))} min`]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+        <div className="ds-admin-actions">
+          <button type="button" className="ds-admin-btn" onClick={openPreview}>
+            Preview
+          </button>
+          <button type="button" className="ds-admin-btn" onClick={() => save()} disabled={saving}>
+            {saving ? "Saving…" : "Save"}
+          </button>
+          {record.status !== "published" ? (
             <button
               type="button"
-              className="ds-mini"
-              aria-expanded={showMeta}
-              onClick={() => setShowMeta((current) => !current)}
+              className="ds-admin-btn is-acc"
+              onClick={() => setStatus("published")}
+              disabled={saving || errors.length > 0}
+              title={errors.length > 0 ? "Fix the errors in Checks first" : undefined}
             >
-              Details
+              Publish
             </button>
-            <button type="button" className="ds-mini" onClick={openPreview}>
-              Preview
+          ) : (
+            <button type="button" className="ds-admin-btn" onClick={() => setStatus("draft")}>
+              Unpublish
             </button>
-            <button type="button" className="ds-mini" onClick={() => save()} disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </button>
-            {record.status !== "published" ? (
-              <button
-                type="button"
-                className="ds-mini"
-                onClick={() => setStatus("published")}
-                disabled={saving || errors.length > 0}
-                title={errors.length > 0 ? "Fix the errors below first" : undefined}
-              >
-                Publish
-              </button>
-            ) : (
-              <button type="button" className="ds-mini" onClick={() => setStatus("draft")}>
-                Unpublish
-              </button>
-            )}
-          </span>
+          )}
         </div>
+      </div>
 
-        {/* The slug, tag and image are edited once and then never again, so
-            they drop down over the canvas rather than taking a column from it. */}
-        {showMeta && (
-          <div className="ds-editor-meta">
-            <MetadataFields record={record} set={set} isNew={isNew} />
+      <div className="ds-editor-grid">
+        <section className="ds-admin-card ds-editor-card" aria-label="Body">
+          <div className="ds-editor-head">
+            <input
+              className="ds-editor-title"
+              aria-label="Title"
+              placeholder="Untitled"
+              value={record.title}
+              onChange={(event) => set("title", event.target.value)}
+            />
+            <textarea
+              className="ds-editor-summary"
+              aria-label="Summary"
+              rows={2}
+              placeholder="One or two sentences: the dek and the archive row."
+              value={record.summary}
+              onChange={(event) => set("summary", event.target.value)}
+            />
           </div>
-        )}
 
-        {/* Capture-only listeners: they mark author intent, they do not act. */}
-        <div
-          className="ds-mdx-host"
-          onKeyDownCapture={() => {
-            touched.current = true;
-          }}
-          onPointerDownCapture={() => {
-            touched.current = true;
-          }}
-          onPasteCapture={() => {
-            touched.current = true;
-          }}
-        >
-          <MdxCanvas value={record.body} onChange={onBodyChange} onUploadImage={uploadImage} />
-        </div>
-
-        {problems.length > 0 && (
+          {/* Capture-only listeners: they mark author intent, they do not act. */}
           <div
-            className="ds-editor-scroll"
-            style={{ flex: "none", maxHeight: 190, borderTop: "1px solid var(--rule)" }}
+            className="ds-mdx-host"
+            onKeyDownCapture={() => {
+              touched.current = true;
+            }}
+            onPointerDownCapture={() => {
+              touched.current = true;
+            }}
+            onPasteCapture={() => {
+              touched.current = true;
+            }}
           >
+            <MdxCanvas value={record.body} onChange={onBodyChange} onUploadImage={uploadImage} />
+          </div>
+        </section>
+
+        <aside className="ds-editor-aside" aria-label="Settings">
+          <MetadataFields record={record} set={set} isNew={isNew} />
+
+          <section className="ds-admin-panel">
+            <h2>Cover</h2>
+            <div
+              className={`ds-editor-cover${cover ? " has-img" : ""}`}
+              style={cover ? { backgroundImage: `url("${cover}")` } : undefined}
+            >
+              {cover ? "" : "no cover set"}
+            </div>
+            <div className="ds-field-row">
+              <label htmlFor="f-image">Image path</label>
+              <input
+                id="f-image"
+                className="ds-field"
+                value={record.image}
+                onChange={(event) => set("image", event.target.value)}
+                placeholder="/images/…"
+              />
+              <span className="ds-field-hint">Must exist on disk, or crawlers get a 404.</span>
+            </div>
+          </section>
+
+          <section className="ds-admin-panel" aria-live="polite">
+            <h2>Checks</h2>
             <div className="ds-checks">
+              {problems.length === 0 && <div className="ds-check is-ok">No problems found.</div>}
               {problems.map((problem) => (
                 <div
                   key={`${problem.rule}-${problem.detail}`}
@@ -357,21 +391,21 @@ export function ContentEditor({
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          </section>
+        </aside>
       </div>
 
       {previewOpen && (
         <div className="ds-preview-overlay" role="dialog" aria-label="Article preview">
           <div className="ds-preview-bar">
             <span>Preview — the real article template</span>
-            <span style={{ display: "flex", gap: 6 }}>
-              <button type="button" className="ds-mini" onClick={() => void refreshPreview()}>
+            <span className="ds-admin-actions">
+              <button type="button" className="ds-admin-btn is-sm" onClick={() => void refreshPreview()}>
                 Refresh
               </button>
               {previewUrl && (
                 <Link
-                  className="ds-mini"
+                  className="ds-admin-btn is-sm"
                   href={previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -379,7 +413,7 @@ export function ContentEditor({
                   Open ↗
                 </Link>
               )}
-              <button type="button" className="ds-mini" onClick={() => setPreviewOpen(false)}>
+              <button type="button" className="ds-admin-btn is-sm" onClick={() => setPreviewOpen(false)}>
                 Close
               </button>
             </span>
@@ -387,9 +421,9 @@ export function ContentEditor({
           {previewUrl ? (
             <iframe className="ds-preview-frame" src={previewUrl} title="Article preview" />
           ) : (
-            <div className="ds-editor-scroll">
-              <p className="ds-meta ds-meta-s">Saving the draft, then rendering it…</p>
-            </div>
+            <p className="ds-admin-mono" style={{ padding: 16 }}>
+              Saving the draft, then rendering it…
+            </p>
           )}
         </div>
       )}
@@ -409,17 +443,8 @@ function MetadataFields({
   isNew: boolean;
 }) {
   return (
-    <>
-      <div className="ds-field-row">
-        <label htmlFor="f-title">Title</label>
-        <input
-          id="f-title"
-          className="ds-field"
-          value={record.title}
-          onChange={(event) => set("title", event.target.value)}
-          style={{ flex: "none" }}
-        />
-      </div>
+    <section className="ds-admin-panel">
+      <h2>Details</h2>
 
       <div className="ds-field-row">
         <label htmlFor="f-section">Section</label>
@@ -429,7 +454,6 @@ function MetadataFields({
           value={record.section}
           disabled={!isNew}
           onChange={(event) => set("section", event.target.value as ContentSection)}
-          style={{ flex: "none" }}
         >
           {SECTIONS.map((section) => (
             <option key={section} value={section}>
@@ -449,19 +473,7 @@ function MetadataFields({
           disabled={!isNew}
           onChange={(event) => set("slug", event.target.value)}
           placeholder="from the title"
-          style={{ flex: "none" }}
         />
-      </div>
-
-      <div className="ds-field-row">
-        <label htmlFor="f-summary">Summary</label>
-        <textarea
-          id="f-summary"
-          className="ds-field"
-          value={record.summary}
-          onChange={(event) => set("summary", event.target.value)}
-        />
-        <span className="ds-field-hint">The dek, and the archive row.</span>
       </div>
 
       <div className="ds-field-row">
@@ -472,21 +484,7 @@ function MetadataFields({
           value={record.tag}
           onChange={(event) => set("tag", event.target.value)}
           placeholder="Systems"
-          style={{ flex: "none" }}
         />
-      </div>
-
-      <div className="ds-field-row">
-        <label htmlFor="f-image">Cover image</label>
-        <input
-          id="f-image"
-          className="ds-field"
-          value={record.image}
-          onChange={(event) => set("image", event.target.value)}
-          placeholder="/images/…"
-          style={{ flex: "none" }}
-        />
-        <span className="ds-field-hint">Must exist on disk, or crawlers get a 404.</span>
       </div>
 
       <div className="ds-field-row">
@@ -505,7 +503,6 @@ function MetadataFields({
             )
           }
           placeholder="comma, separated"
-          style={{ flex: "none" }}
         />
       </div>
 
@@ -519,10 +516,9 @@ function MetadataFields({
           onChange={(event) =>
             set("publishedAt", event.target.value ? new Date(event.target.value).toISOString() : "")
           }
-          style={{ flex: "none" }}
         />
         <span className="ds-field-hint">Nothing filters on date — a future date is live now.</span>
       </div>
-    </>
+    </section>
   );
 }

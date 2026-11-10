@@ -6,6 +6,8 @@ export type CourseData = {
   description: string;
   parts: { title: string; lessons: { slug: string; title: string; href: string }[] }[];
   total: number;
+  /** Cover art, already through `resolveImage` by the page. */
+  image?: string | null;
 };
 
 /** Serializable shape the learn client components take. Pure: `LearnClient` imports it, so no server-only modules here. */

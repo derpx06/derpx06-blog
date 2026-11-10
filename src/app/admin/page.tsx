@@ -10,7 +10,7 @@ export default async function AdminOverview() {
   const [counts, recent, drafts, courses, learn] = await Promise.all([
     countByStatus(),
     listContent({ limit: 8 }),
-    listContent({ status: "draft", limit: 1 }),
+    listContent({ status: "draft", limit: 5 }),
     listCoursesForAdmin(),
     getContentList("learn"),
   ]);
@@ -24,100 +24,147 @@ export default async function AdminOverview() {
     })),
   );
 
+  const sum = (section: string) => Object.values(counts[section] ?? {}).reduce((a, n) => a + n, 0);
+  const tally = (status: string) =>
+    SECTIONS.reduce((n, section) => n + (counts[section]?.[status] ?? 0), 0);
+  const kpis = [
+    { label: "Published", value: tally("published") },
+    { label: "Drafts", value: tally("draft") },
+    { label: "Archived", value: tally("archived") },
+    { label: "Courses", value: courses.length },
+  ];
+
   return (
     <>
       <div className="ds-admin-head">
-        <h1 className="ds-t-page">Overview</h1>
-        <Link href="/admin/content/new" className="ds-box ds-dark">
-          New piece
-        </Link>
+        <div>
+          <h1 className="ds-admin-h1">Overview</h1>
+          <span className="ds-admin-sub">
+            {drafts.total > 0
+              ? `${drafts.total} draft${drafts.total === 1 ? "" : "s"} waiting.`
+              : "Nothing waiting. Everything is published."}
+          </span>
+        </div>
+        <div className="ds-admin-actions">
+          <Link href="/admin/courses" className="ds-admin-btn">
+            Courses
+          </Link>
+          <Link href="/admin/content/new" className="ds-admin-btn is-ink">
+            New piece
+          </Link>
+        </div>
       </div>
 
-      <table className="ds-admin-table" style={{ marginBottom: 34, maxWidth: 560 }}>
-        <thead>
-          <tr>
-            <th>Section</th>
-            <th>Published</th>
-            <th>Draft</th>
-            <th>Archived</th>
-          </tr>
-        </thead>
-        <tbody>
-          {SECTIONS.map((section) => (
-            <tr key={section}>
-              <td>
-                <Link href={`/admin/content?section=${section}`}>{section}</Link>
-              </td>
-              <td>{counts[section]?.published ?? 0}</td>
-              <td>{counts[section]?.draft ?? 0}</td>
-              <td>{counts[section]?.archived ?? 0}</td>
-            </tr>
-          ))}
-          <tr>
-            <td>
-              <Link href="/admin/courses">courses</Link>
-            </td>
-            <td>{courses.filter((course) => course.status === "published").length}</td>
-            <td>{courses.filter((course) => course.status === "draft").length}</td>
-            <td>{courses.filter((course) => course.status === "archived").length}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      {broken.length > 0 && (
-        <section style={{ marginBottom: 34 }}>
-          <span className="ds-kickq" style={{ marginBottom: 12 }}>
-            Broken course references
-          </span>
-          <div className="ds-checks">
-            {broken.slice(0, 10).map((problem) => (
-              <div key={`${problem.slug}-${problem.detail}`} className="ds-check ds-check-error">
-                <code>{problem.course}</code>
-                <span>
-                  {problem.detail} — <Link href={`/admin/courses/${problem.slug}`}>fix</Link>
-                </span>
-              </div>
-            ))}
+      <div className="ds-admin-kpis">
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="ds-admin-kpi">
+            <span>{kpi.label}</span>
+            <b>{kpi.value}</b>
           </div>
-        </section>
-      )}
+        ))}
+      </div>
 
-      <section>
-        <div className="ds-admin-head">
-          <span className="ds-kickq">Recently edited</span>
-          {drafts.total > 0 && (
-            <Link href="/admin/drafts" className="ds-meta ds-meta-s">
-              {drafts.total} draft{drafts.total === 1 ? "" : "s"} waiting →
+      <div className="ds-admin-grid">
+        <section className="ds-admin-card" aria-labelledby="recent-h">
+          <div className="ds-admin-cardhead">
+            <h2 id="recent-h">Recently edited</h2>
+            <Link href="/admin/content">View all →</Link>
+          </div>
+          {recent.items.length === 0 && (
+            <div className="ds-admin-empty">
+              <b>Nothing yet</b>
+              <span>Create the first piece to see it here.</span>
+            </div>
+          )}
+          {recent.items.map((item) => (
+            <Link
+              key={`${item.section}/${item.slug}`}
+              href={`/admin/content/${item.section}/${item.slug}`}
+              className="ds-admin-row"
+            >
+              <span className="grow">
+                <span className="t">{item.title}</span>
+                <span className="ds-admin-mono">
+                  {item.section} · {item.updatedAt ? item.updatedAt.slice(0, 10) : "—"}
+                </span>
+              </span>
+              <span className={`ds-badge ds-badge-${item.status}`}>{item.status}</span>
             </Link>
+          ))}
+        </section>
+
+        <div className="ds-admin-stack">
+          <section className="ds-admin-card" aria-labelledby="sections-h">
+            <div className="ds-admin-cardhead">
+              <h2 id="sections-h">Sections</h2>
+              <Link href="/admin/drafts">Drafts →</Link>
+            </div>
+            {SECTIONS.map((section) => {
+              const total = sum(section);
+              const published = counts[section]?.published ?? 0;
+              return (
+                <Link
+                  key={section}
+                  href={`/admin/content?section=${section}`}
+                  className="ds-admin-row"
+                >
+                  <span className="t grow">{section}</span>
+                  <span className="ds-admin-bar" role="img" aria-label={`${published} of ${total} published`}>
+                    <i style={{ width: `${total ? Math.round((published / total) * 100) : 0}%` }} />
+                  </span>
+                  <span className="ds-admin-mono" style={{ width: 70, textAlign: "right" }}>
+                    {published} / {total}
+                  </span>
+                </Link>
+              );
+            })}
+          </section>
+
+          <section className="ds-admin-card" aria-labelledby="drafts-h">
+            <div className="ds-admin-cardhead">
+              <h2 id="drafts-h">Drafts</h2>
+            </div>
+            {drafts.items.length === 0 && (
+              <div className="ds-admin-row">
+                <span className="ds-admin-mono">No drafts.</span>
+              </div>
+            )}
+            {drafts.items.map((item) => (
+              <Link
+                key={`${item.section}/${item.slug}`}
+                href={`/admin/content/${item.section}/${item.slug}`}
+                className="ds-admin-row"
+              >
+                <span className="grow">
+                  <span className="t">{item.title}</span>
+                  <span className="ds-admin-mono">
+                    {item.section} · {item.updatedAt ? item.updatedAt.slice(0, 10) : "—"}
+                  </span>
+                </span>
+                <span className="ds-badge ds-badge-draft">draft</span>
+              </Link>
+            ))}
+          </section>
+
+          {broken.length > 0 && (
+            <section className="ds-admin-panel" aria-labelledby="broken-h">
+              <h2 id="broken-h">Broken course references</h2>
+              <div>
+                {broken.slice(0, 10).map((problem) => (
+                  <div key={`${problem.slug}-${problem.detail}`} className="ds-admin-note">
+                    <span style={{ flex: 1 }}>
+                      <b>{problem.course}</b> — {problem.detail}
+                    </span>
+                    <Link href={`/admin/courses/${problem.slug}`} className="ds-admin-mono">
+                      fix
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
         </div>
-        <table className="ds-admin-table">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Section</th>
-              <th>Status</th>
-              <th>Edited</th>
-            </tr>
-          </thead>
-          <tbody>
-            {recent.items.map((item) => (
-              <tr key={`${item.section}/${item.slug}`}>
-                <td>
-                  <Link href={`/admin/content/${item.section}/${item.slug}`}>{item.title}</Link>
-                </td>
-                <td className="ds-meta ds-meta-s">{item.section}</td>
-                <td>
-                  <span className={`ds-badge ds-badge-${item.status}`}>{item.status}</span>
-                </td>
-                <td className="ds-meta ds-meta-s">
-                  {item.updatedAt ? item.updatedAt.slice(0, 10) : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      </div>
     </>
   );
 }

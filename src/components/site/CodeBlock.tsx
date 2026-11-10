@@ -62,6 +62,7 @@ export function CodeBlock({ tabs, minimized = false }: { tabs: CodeTab[]; minimi
           )}
           <button type="button" onClick={copy} aria-label="Copy code">
             {copied ? <Check size={13} /> : <Copy size={13} />}
+            {copied ? "Copied" : "Copy"}
           </button>
         </div>
       </div>

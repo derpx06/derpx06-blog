@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useToast } from "@/components/site/toast";
+import { AdminIcon } from "./AdminIcon";
 import type { CourseStatus, CourseTopic } from "@/types/content.types";
 
 /**
@@ -116,25 +117,34 @@ export function CourseBuilder({
   };
 
   const errorCount = problems.length;
+  const lessonCount = course.topics.reduce((n, topic) => n + topic.links.length, 0);
+  const swapLesson = (topicIndex: number, from: number, to: number) =>
+    writeTopics(
+      course.topics.map((t, i) =>
+        i === topicIndex ? { ...t, links: move(t.links, from, to) } : t,
+      ),
+    );
 
   return (
     <>
       <div className="ds-admin-head">
         <div>
-          <h1 className="ds-t-page">{course.title}</h1>
-          <span className="ds-meta ds-meta-s">
-            /learn/{course.slug} ·{" "}
+          <h1 className="ds-admin-h1">{course.title}</h1>
+          <span className="ds-admin-sub is-mono">
+            /learn/{course.slug} · {course.topics.length} topic
+            {course.topics.length === 1 ? "" : "s"} · {lessonCount} lesson
+            {lessonCount === 1 ? "" : "s"} ·{" "}
             <span className={`ds-badge ds-badge-${course.status}`}>{course.status}</span>
           </span>
         </div>
-        <span style={{ display: "flex", gap: 8 }}>
-          <Link href={`/learn/${course.slug}`} className="ds-box" target="_blank">
-            View ↗
+        <div className="ds-admin-actions">
+          <Link href={`/learn/${course.slug}`} className="ds-admin-btn" target="_blank">
+            View live ↗
           </Link>
           {course.status === "published" ? (
             <button
               type="button"
-              className="ds-box"
+              className="ds-admin-btn"
               disabled={saving}
               onClick={() => patch({ status: "draft" }, "Unpublished.")}
             >
@@ -143,217 +153,227 @@ export function CourseBuilder({
           ) : (
             <button
               type="button"
-              className="ds-box ds-dark"
+              className="ds-admin-btn is-acc"
               disabled={saving}
               onClick={() => patch({ status: "published" }, "Published.")}
             >
               Publish
             </button>
           )}
-        </span>
+        </div>
       </div>
 
-      {/* ------------------------------------------------------- metadata */}
-      <section style={{ maxWidth: 620, marginBottom: 34 }}>
-        <div className="ds-field-row">
-          <label htmlFor="c-title">Title</label>
-          <input
-            id="c-title"
-            className="ds-field"
-            value={course.title}
-            onChange={(event) => setCourse({ ...course, title: event.target.value })}
-            onBlur={() => patch({ title: course.title })}
-            style={{ flex: "none" }}
-          />
-        </div>
-        <div className="ds-field-row">
-          <label htmlFor="c-desc">Description</label>
-          <textarea
-            id="c-desc"
-            className="ds-field"
-            value={course.description}
-            onChange={(event) => setCourse({ ...course, description: event.target.value })}
-            onBlur={() => patch({ description: course.description })}
-          />
-        </div>
-        <div className="ds-field-row">
-          <label htmlFor="c-image">Cover image</label>
-          <input
-            id="c-image"
-            className="ds-field"
-            value={course.image}
-            onChange={(event) => setCourse({ ...course, image: event.target.value })}
-            onBlur={() => patch({ image: course.image })}
-            placeholder="/images/learn/…"
-            style={{ flex: "none" }}
-          />
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------- problems */}
-      {errorCount > 0 && (
-        <section style={{ marginBottom: 26 }}>
-          <span className="ds-kickq" style={{ marginBottom: 10 }}>
-            {errorCount} thing{errorCount === 1 ? "" : "s"} to fix
-          </span>
-          <div className="ds-checks">
-            {problems.map((problem) => (
-              <div key={problem.detail} className="ds-check ds-check-error">
-                <code>{problem.kind}</code>
-                <span>{problem.detail}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* --------------------------------------------------------- topics */}
-      <div className="ds-admin-head">
-        <span className="ds-kickq">Topics and lessons — order here is the order readers get</span>
-        <button type="button" className="ds-box" onClick={addTopic} disabled={saving}>
-          Add topic
-        </button>
-      </div>
-
-      {course.topics.length === 0 && <p className="ds-meta">No topics yet.</p>}
-
-      {course.topics.map((topic, topicIndex) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: topics have no id, and including the index is what forces a remount on reorder so the controlled inputs re-read their new values
-        <div className="ds-topic" key={`topic-${topicIndex}-${topic.title}`}>
-          <div className="ds-topic-head">
-            <input
-              className="ds-field"
-              value={topic.title}
-              onChange={(event) =>
-                setCourse({
-                  ...course,
-                  topics: course.topics.map((t, i) =>
-                    i === topicIndex ? { ...t, title: event.target.value } : t,
-                  ),
-                })
-              }
-              onBlur={() => patch({ topics: course.topics })}
-              style={{ flex: 1 }}
-            />
-            <button
-              type="button"
-              className="ds-mini"
-              disabled={saving || topicIndex === 0}
-              onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex - 1))}
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              className="ds-mini"
-              disabled={saving || topicIndex === course.topics.length - 1}
-              onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex + 1))}
-            >
-              ↓
-            </button>
-            <button type="button" className="ds-mini" onClick={() => addLesson(topicIndex)}>
-              + Lesson
-            </button>
-            <button
-              type="button"
-              className="ds-mini ds-mini-danger"
-              disabled={saving}
-              onClick={() => {
-                if (
-                  topic.links.length > 0 &&
-                  !window.confirm(
-                    `Remove "${topic.title}" and its ${topic.links.length} lesson(s)?`,
-                  )
-                )
-                  return;
-                writeTopics(
-                  course.topics.filter((_, i) => i !== topicIndex),
-                  "Topic removed.",
-                );
-              }}
-            >
-              Remove
-            </button>
-          </div>
-
-          {topic.links.length === 0 && (
-            <div className="ds-lesson">
-              <span className="ds-meta ds-meta-s">No lessons in this topic.</span>
+      <div className="ds-builder">
+        {/* --------------------------------------------------------- topics */}
+        <div className="ds-builder-main">
+          {course.topics.length === 0 && (
+            <div className="ds-admin-empty" style={{ border: "1px dashed var(--a-line2)", borderRadius: 12 }}>
+              <b>No topics yet</b>
+              <span>Add a topic to start building the course. Order here is the order readers get.</span>
             </div>
           )}
 
-          {topic.links.map((link, lessonIndex) => {
-            const missing = link.postSlugs.some((slug) => !availableLessons.includes(slug));
-
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: lesson slugs can legitimately collide while a duplicate is being fixed, so position is the only stable identity here
-              <div className="ds-lesson" key={`lesson-${lessonIndex}-${link.slug}`}>
-                <span className="ds-lesson-title">
-                  {link.title}
-                  <span>
-                    {link.postSlugs.join(", ") || "no content"}
-                    {missing && " · not published"}
-                  </span>
+          {course.topics.map((topic, topicIndex) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: topics have no id, and including the index is what forces a remount on reorder so the controlled inputs re-read their new values
+            <section className="ds-topic" key={`topic-${topicIndex}-${topic.title}`}>
+              <div className="ds-topic-head">
+                <span className="n">{String(topicIndex + 1).padStart(2, "0")}</span>
+                <input
+                  aria-label="Topic title"
+                  value={topic.title}
+                  onChange={(event) =>
+                    setCourse({
+                      ...course,
+                      topics: course.topics.map((t, i) =>
+                        i === topicIndex ? { ...t, title: event.target.value } : t,
+                      ),
+                    })
+                  }
+                  onBlur={() => patch({ topics: course.topics })}
+                />
+                <span className="c">
+                  {topic.links.length} lesson{topic.links.length === 1 ? "" : "s"}
                 </span>
-                {missing && <span className="ds-badge ds-badge-archived">broken</span>}
-                <Link className="ds-mini" href={`/admin/content/learn/${link.postSlugs[0] ?? link.slug}?title=${encodeURIComponent(link.title)}`}>
-                  {missing ? "Write" : "Edit"}
-                </Link>
                 <button
                   type="button"
-                  className="ds-mini"
-                  disabled={saving || lessonIndex === 0}
-                  onClick={() =>
-                    writeTopics(
-                      course.topics.map((t, i) =>
-                        i === topicIndex
-                          ? { ...t, links: move(t.links, lessonIndex, lessonIndex - 1) }
-                          : t,
-                      ),
-                    )
-                  }
+                  className="ds-admin-icon"
+                  disabled={saving || topicIndex === 0}
+                  onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex - 1))}
+                  aria-label={`Move ${topic.title} up`}
                 >
-                  ↑
+                  <AdminIcon name="up" size={13} />
                 </button>
                 <button
                   type="button"
-                  className="ds-mini"
-                  disabled={saving || lessonIndex === topic.links.length - 1}
-                  onClick={() =>
-                    writeTopics(
-                      course.topics.map((t, i) =>
-                        i === topicIndex
-                          ? { ...t, links: move(t.links, lessonIndex, lessonIndex + 1) }
-                          : t,
-                      ),
-                    )
-                  }
+                  className="ds-admin-icon"
+                  disabled={saving || topicIndex === course.topics.length - 1}
+                  onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex + 1))}
+                  aria-label={`Move ${topic.title} down`}
                 >
-                  ↓
+                  <AdminIcon name="down" size={13} />
                 </button>
                 <button
                   type="button"
-                  className="ds-mini ds-mini-danger"
+                  className="ds-admin-btn is-sm"
+                  onClick={() => addLesson(topicIndex)}
+                >
+                  + Lesson
+                </button>
+                <button
+                  type="button"
+                  className="ds-admin-icon is-bad"
                   disabled={saving}
-                  onClick={() =>
-                    writeTopics(
-                      course.topics.map((t, i) =>
-                        i === topicIndex
-                          ? { ...t, links: t.links.filter((_, j) => j !== lessonIndex) }
-                          : t,
-                      ),
-                      "Lesson removed from the course.",
+                  aria-label={`Remove ${topic.title}`}
+                  onClick={() => {
+                    if (
+                      topic.links.length > 0 &&
+                      !window.confirm(
+                        `Remove "${topic.title}" and its ${topic.links.length} lesson(s)?`,
+                      )
                     )
-                  }
-                  title="Removes it from the course. The piece itself stays."
+                      return;
+                    writeTopics(
+                      course.topics.filter((_, i) => i !== topicIndex),
+                      "Topic removed.",
+                    );
+                  }}
                 >
-                  Remove
+                  <AdminIcon name="trash" />
                 </button>
               </div>
-            );
-          })}
+
+              {topic.links.length === 0 && (
+                <div className="ds-lesson">
+                  <span className="ds-admin-mono">No lessons in this topic.</span>
+                </div>
+              )}
+
+              {topic.links.map((link, lessonIndex) => {
+                const missing = link.postSlugs.some((slug) => !availableLessons.includes(slug));
+
+                return (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: lesson slugs can legitimately collide while a duplicate is being fixed, so position is the only stable identity here
+                  <div className="ds-lesson" key={`lesson-${lessonIndex}-${link.slug}`}>
+                    <span className="n">
+                      {topicIndex + 1}.{lessonIndex + 1}
+                    </span>
+                    <span className="ds-lesson-title">{link.title}</span>
+                    <span className="ds-lesson-slug">
+                      {link.postSlugs.join(", ") || "no content"}
+                      {missing && " · not published"}
+                    </span>
+                    <span
+                      className={`ds-lesson-dot${missing ? " is-bad" : ""}`}
+                      role="img"
+                      aria-label={missing ? "Broken: piece not published" : "Linked"}
+                    />
+                    <span className="acts">
+                      <Link
+                        className="ds-admin-btn is-sm"
+                        href={`/admin/content/learn/${link.postSlugs[0] ?? link.slug}?title=${encodeURIComponent(link.title)}`}
+                      >
+                        {missing ? "Write" : "Edit"}
+                      </Link>
+                      <button
+                        type="button"
+                        className="ds-admin-icon"
+                        disabled={saving || lessonIndex === 0}
+                        onClick={() => swapLesson(topicIndex, lessonIndex, lessonIndex - 1)}
+                        aria-label={`Move ${link.title} up`}
+                      >
+                        <AdminIcon name="up" size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="ds-admin-icon"
+                        disabled={saving || lessonIndex === topic.links.length - 1}
+                        onClick={() => swapLesson(topicIndex, lessonIndex, lessonIndex + 1)}
+                        aria-label={`Move ${link.title} down`}
+                      >
+                        <AdminIcon name="down" size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="ds-admin-icon is-bad"
+                        disabled={saving}
+                        aria-label={`Remove ${link.title} from the course`}
+                        onClick={() =>
+                          writeTopics(
+                            course.topics.map((t, i) =>
+                              i === topicIndex
+                                ? { ...t, links: t.links.filter((_, j) => j !== lessonIndex) }
+                                : t,
+                            ),
+                            "Lesson removed from the course.",
+                          )
+                        }
+                        title="Removes it from the course. The piece itself stays."
+                      >
+                        <AdminIcon name="trash" size={13} />
+                      </button>
+                    </span>
+                  </div>
+                );
+              })}
+            </section>
+          ))}
+
+          <button type="button" className="ds-admin-btn is-dashed" onClick={addTopic} disabled={saving}>
+            + Add topic
+          </button>
         </div>
-      ))}
+
+        {/* ------------------------------------------------------- settings */}
+        <aside className="ds-builder-aside" aria-label="Course settings">
+          <section className="ds-admin-panel">
+            <h2>Course settings</h2>
+            <div className="ds-field-row">
+              <label htmlFor="c-title">Title</label>
+              <input
+                id="c-title"
+                className="ds-field"
+                value={course.title}
+                onChange={(event) => setCourse({ ...course, title: event.target.value })}
+                onBlur={() => patch({ title: course.title })}
+              />
+            </div>
+            <div className="ds-field-row">
+              <label htmlFor="c-desc">Description</label>
+              <textarea
+                id="c-desc"
+                className="ds-field"
+                value={course.description}
+                onChange={(event) => setCourse({ ...course, description: event.target.value })}
+                onBlur={() => patch({ description: course.description })}
+              />
+            </div>
+            <div className="ds-field-row">
+              <label htmlFor="c-image">Cover image</label>
+              <input
+                id="c-image"
+                className="ds-field"
+                value={course.image}
+                onChange={(event) => setCourse({ ...course, image: event.target.value })}
+                onBlur={() => patch({ image: course.image })}
+                placeholder="/images/learn/…"
+              />
+            </div>
+          </section>
+
+          <section className="ds-admin-panel" aria-live="polite">
+            <h2>Checks</h2>
+            <div className="ds-checks">
+              {errorCount === 0 && <div className="ds-check is-ok">Every lesson points at a piece.</div>}
+              {problems.map((problem) => (
+                <div key={problem.detail} className="ds-check ds-check-error">
+                  <code>{problem.kind}</code>
+                  <span>{problem.detail}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
     </>
   );
 }

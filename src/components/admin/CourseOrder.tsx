@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminIcon } from "./AdminIcon";
 
 /** Up and down buttons for one row of the courses list. The home page and /learn show courses in this order. */
 export function CourseOrder({ slugs, index }: { slugs: string[]; index: number }) {
@@ -26,8 +27,24 @@ export function CourseOrder({ slugs, index }: { slugs: string[]; index: number }
 
   return (
     <span style={{ display: "inline-flex", gap: 4 }}>
-      <button type="button" className="ds-mini" disabled={busy || index === 0} onClick={() => move(-1)} aria-label="Move up">▲</button>
-      <button type="button" className="ds-mini" disabled={busy || index === slugs.length - 1} onClick={() => move(1)} aria-label="Move down">▼</button>
+      <button
+        type="button"
+        className="ds-admin-icon is-box"
+        disabled={busy || index === 0}
+        onClick={() => move(-1)}
+        aria-label="Move up"
+      >
+        <AdminIcon name="up" size={13} />
+      </button>
+      <button
+        type="button"
+        className="ds-admin-icon is-box"
+        disabled={busy || index === slugs.length - 1}
+        onClick={() => move(1)}
+        aria-label="Move down"
+      >
+        <AdminIcon name="down" size={13} />
+      </button>
     </span>
   );
 }

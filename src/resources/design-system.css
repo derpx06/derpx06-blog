@@ -1922,196 +1922,1101 @@ select.ds-box option {
 
 /* ==========================================================================
    Admin CMS
-   Its own surface, but built from the same tokens as the site — so the reskin
-   reaches it too and there is nothing to keep in sync.
+   Sidebar + topbar shell, built from the site tokens. Anything the token set
+   does not define yet gets a local --a-* fallback here, so the admin does not
+   depend on the order the tokens land in.
    ========================================================================== */
 
 .ds-admin {
+  --a-surface: var(--surface, var(--card, #fff));
+  --a-bg2: var(--bg-2, var(--tint, #efedea));
+  --a-line2: var(--line2, color-mix(in srgb, var(--ink) 20%, transparent));
+  --a-hover: var(--hover, color-mix(in srgb, var(--ink) 5%, transparent));
+  --a-acc: var(--acc, #7c3aed);
+  --a-accInk: var(--accInk, var(--acc-ink, #6d28d9));
+  --a-accSoft: var(--accSoft, color-mix(in srgb, var(--a-acc) 10%, transparent));
+  --a-ok: var(--ok, #1f7a45);
+  --a-okSoft: var(--okSoft, rgba(31, 122, 69, 0.09));
+  --a-warn: var(--warn, #8a5a00);
+  --a-warnSoft: var(--warnSoft, rgba(202, 138, 4, 0.12));
+  --a-bad: var(--bad, #b42318);
+  --a-badSoft: var(--badSoft, rgba(180, 35, 24, 0.07));
+  --a-sans: var(--ds-sans, system-ui, sans-serif);
+  --a-mono: var(--ds-mono, ui-monospace, monospace);
+
+  display: flex;
   min-height: 100vh;
-  background: var(--pg);
+  background: var(--bg);
   color: var(--ink);
+  font: 400 13.5px / 1.5 var(--a-sans);
+}
+[data-theme="dark"] .ds-admin {
+  --a-ok: var(--ok, #7ad6a0);
+  --a-okSoft: var(--okSoft, rgba(122, 214, 160, 0.1));
+  --a-warn: var(--warn, #f2c66d);
+  --a-warnSoft: var(--warnSoft, rgba(242, 198, 109, 0.1));
+  --a-bad: var(--bad, #ff9b8f);
+  --a-badSoft: var(--badSoft, rgba(255, 155, 143, 0.08));
+  --a-accInk: var(--accInk, var(--acc-ink, #b99dfb));
+}
+.ds-admin a {
+  text-decoration: none;
+}
+.ds-admin :focus-visible {
+  outline: 2px solid var(--a-acc);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-.ds-admin-bar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 0 24px;
-  height: 54px;
-  border-bottom: 1px solid var(--rule);
+/* ------------------------------------------------------------------- shell */
+
+.ds-admin-side {
+  flex: 0 0 224px;
   position: sticky;
   top: 0;
-  z-index: 30;
-  background: var(--pg);
+  height: 100vh;
+  box-sizing: border-box;
+  border-right: 1px solid var(--line);
+  background: var(--a-bg2);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px;
+  gap: 2px;
 }
 .ds-admin-brand {
-  font: 600 13px / 1 var(--ds-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.ds-admin-nav {
-  display: flex;
-  gap: 18px;
-  flex: 1;
-}
-.ds-admin-nav a {
-  font: 500 13px / 1 var(--ds-sans);
-  color: var(--mut);
-  padding: 6px 0;
-  border-bottom: 2px solid transparent;
-}
-.ds-admin-nav a:hover {
-  color: var(--ink);
-}
-.ds-admin-nav a.is-on {
-  color: var(--ink);
-  border-bottom-color: var(--acc);
-}
-.ds-admin-who {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 9px;
+  padding: 6px 8px 18px;
+  color: var(--ink);
+  font: 600 14px / 1 var(--a-sans);
+}
+.ds-admin-brand img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  flex: none;
+}
+.ds-admin-tag {
+  margin-left: auto;
+  font: 500 10.5px / 1 var(--a-mono);
+  color: var(--faint);
+  border: 1px solid var(--a-line2);
+  border-radius: 5px;
+  padding: 3px 5px;
+}
+.ds-admin-link {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mute);
+  font: 500 13.5px / 1 var(--a-sans);
+  white-space: nowrap;
+}
+.ds-admin-link:hover {
+  background: var(--a-hover);
+  color: var(--ink);
+}
+.ds-admin-link[aria-current="page"] {
+  background: var(--a-surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+.ds-admin-link small {
+  margin-left: auto;
+  font: 400 11px / 1 var(--a-mono);
+  color: var(--faint);
+}
+.ds-admin-label {
+  font: 500 10.5px / 1 var(--a-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 20px 10px 8px;
+}
+.ds-admin-link.is-section {
+  height: 32px;
+  font-weight: 400;
+  font-size: 13px;
+}
+.ds-admin-link.is-section i {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--a-accInk);
+}
+.ds-admin-who {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 0;
+  border-top: 1px solid var(--line);
+}
+.ds-admin-who > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ds-admin-who b {
+  font: 600 12.5px / 1.2 var(--a-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-admin-who small {
+  font: 400 11px / 1.2 var(--a-mono);
+  color: var(--faint);
+}
+.ds-admin-who .ds-admin-icon {
+  margin-left: auto;
 }
 
-.ds-admin-main {
-  padding: 28px 24px 80px;
+.ds-admin-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
+.ds-admin-top {
+  height: 52px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.ds-admin-top > .ds-admin-brand {
+  display: none;
+  padding: 0;
+}
+.ds-admin-crumb {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: 500 13.5px / 1 var(--a-sans);
+  color: var(--mute);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ds-admin-crumb span[aria-hidden] {
+  color: var(--faint);
+}
+.ds-admin-crumb b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.ds-admin-top-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ds-admin-tabs {
+  display: none;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.ds-admin-tabs .ds-admin-link {
+  height: 32px;
+  font-size: 13px;
+}
+.ds-admin-main {
+  padding: 24px clamp(14px, 2.4vw, 28px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+@media (max-width: 859px) {
+  .ds-admin {
+    display: block;
+  }
+  .ds-admin-side {
+    display: none;
+  }
+  .ds-admin-col {
+    min-height: 100vh;
+  }
+  .ds-admin-top {
+    padding: 0 14px;
+  }
+  .ds-admin-top > .ds-admin-brand {
+    display: flex;
+  }
+  .ds-admin-tabs {
+    display: flex;
+  }
+  .ds-admin-crumb {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- page head */
+
 .ds-admin-head {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  align-items: flex-end;
   flex-wrap: wrap;
+  gap: 12px;
 }
-
-/* ---------------------------------------------------------------- controls */
-
-.ds-admin-filters {
+.ds-admin-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ds-admin-h1 {
+  margin: 0;
+  font: 600 24px / 1.1 var(--a-sans);
+  font-stretch: 90%;
+  letter-spacing: -0.02em;
+}
+.ds-admin-sub {
+  color: var(--mute);
+}
+.ds-admin-sub.is-mono {
+  font: 400 12px / 1.4 var(--a-mono);
+  color: var(--faint);
+}
+.ds-admin-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 16px;
 }
-.ds-admin-chip {
-  font: 500 12px / 1 var(--ds-sans);
-  padding: 7px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--mut);
-  cursor: pointer;
-}
-.ds-admin-chip:hover {
+
+/* ---------------------------------------------------------------- controls */
+
+.ds-admin-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--a-line2);
+  background: var(--a-surface);
   color: var(--ink);
-  border-color: var(--rule-strong);
+  font: 500 12.5px / 1 var(--a-sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
-.ds-admin-chip.is-on {
-  background: var(--ink);
-  color: var(--pg);
+.ds-admin-btn:hover:not(:disabled) {
   border-color: var(--ink);
+}
+.ds-admin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ds-admin-btn.is-ink {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.ds-admin-btn.is-ink:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.ds-admin-btn.is-acc {
+  background: var(--a-acc);
+  border-color: var(--a-acc);
+  color: #fff;
+  font-weight: 600;
+}
+.ds-admin-btn.is-acc:hover:not(:disabled) {
+  background: var(--a-accInk);
+  border-color: var(--a-accInk);
+}
+.ds-admin-btn.is-sm {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  border-color: var(--line);
+  color: var(--soft);
+}
+.ds-admin-btn.is-sm:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.ds-admin-btn.is-dashed {
+  height: 40px;
+  border-radius: 12px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--mute);
+  font-size: 13px;
+}
+.ds-admin-btn.is-dashed:hover:not(:disabled) {
+  color: var(--ink);
+}
+.ds-admin-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--faint);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.ds-admin-icon:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--a-hover);
+}
+.ds-admin-icon.is-bad:hover:not(:disabled) {
+  color: var(--a-bad);
+  background: var(--a-badSoft);
+  border-color: var(--a-bad);
+}
+.ds-admin-icon.is-box {
+  border-color: var(--line);
+  background: var(--a-surface);
+  color: var(--soft);
+}
+.ds-admin-icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ds-admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ds-admin-seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--a-surface);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ds-admin-seg > a,
+.ds-admin-seg > button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  font: 500 12.5px / 30px var(--a-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ds-admin-seg > :last-child {
+  border-right: 0;
+}
+.ds-admin-seg > :hover {
+  color: var(--ink);
+}
+.ds-admin-seg > [aria-current],
+.ds-admin-seg > [aria-pressed="true"] {
+  background: var(--a-hover);
+  color: var(--ink);
+}
+.ds-admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--a-line2);
+  border-radius: 8px;
+  background: var(--a-surface);
+  flex: 0 1 280px;
+  color: var(--mute);
+}
+.ds-admin-search input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  flex: 1;
+  min-width: 0;
+  font: 400 13px var(--a-sans);
+  color: var(--ink);
+}
+.ds-admin-search:focus-within {
+  border-color: var(--a-acc);
+}
+.ds-admin-search .ds-admin-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-color: transparent;
+  background: var(--a-hover);
+}
+
+/* ------------------------------------------------------------------- cards */
+
+.ds-admin-card {
+  background: var(--a-surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+.ds-admin-cardhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ds-admin-cardhead h2,
+.ds-admin-panel h2 {
+  margin: 0;
+  font: 600 13.5px / 1 var(--a-sans);
+}
+.ds-admin-cardhead a {
+  color: var(--mute);
+  font: 500 12.5px / 1 var(--a-sans);
+}
+.ds-admin-cardhead a:hover {
+  color: var(--ink);
+}
+.ds-admin-panel {
+  background: var(--a-surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.ds-admin-panel h2 {
+  font-size: 13px;
+}
+.ds-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ds-admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.ds-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ds-admin-kpi {
+  background: var(--a-surface);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ds-admin-kpi > span {
+  font: 500 12.5px / 1 var(--a-sans);
+  color: var(--mute);
+}
+.ds-admin-kpi > b {
+  font: 600 28px / 1 var(--a-sans);
+  font-stretch: 85%;
+  letter-spacing: -0.02em;
+}
+.ds-admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.ds-admin-row:last-child {
+  border-bottom: 0;
+}
+a.ds-admin-row:hover {
+  background: var(--a-hover);
+}
+.ds-admin-row > .grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ds-admin-row .t {
+  font: 500 13.5px / 1.3 var(--a-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-admin-mono {
+  font: 400 11.5px / 1.2 var(--a-mono);
+  color: var(--faint);
+}
+.ds-admin-bar {
+  flex: 0 0 80px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.ds-admin-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--a-acc);
+}
+.ds-admin-note {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  line-height: 1.45;
+}
+.ds-admin-note:first-of-type {
+  border-top: 0;
+}
+.ds-admin-note::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--a-bad);
+  margin-top: 6px;
+  flex: none;
+}
+.ds-admin-empty {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--mute);
+}
+.ds-admin-empty b {
+  color: var(--ink);
+  font: 600 15px / 1.3 var(--a-sans);
+}
+.ds-admin-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  font: 400 12px / 1 var(--a-mono);
+  color: var(--faint);
+  border-top: 1px solid var(--line);
 }
 
 /* ------------------------------------------------------------------- table */
 
+.ds-admin-scroll {
+  overflow-x: auto;
+}
 .ds-admin-table {
   width: 100%;
   border-collapse: collapse;
-  font: 400 14px / 1.5 var(--ds-sans);
+  font-size: 13.5px;
 }
 .ds-admin-table th {
   text-align: left;
-  font: 600 11px / 1 var(--ds-sans);
-  letter-spacing: 0.08em;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  font: 500 11px / 1 var(--a-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--mut);
-  padding: 0 12px 10px 0;
-  border-bottom: 1px solid var(--rule-strong);
+  color: var(--faint);
+  white-space: nowrap;
 }
 .ds-admin-table td {
-  padding: 12px 12px 12px 0;
-  border-bottom: 1px solid var(--rule-lt);
-  vertical-align: top;
+  padding: 6px 12px;
+  height: 44px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--soft);
 }
-.ds-admin-table tr:hover td {
-  background: var(--tint);
+.ds-admin-table tbody tr:hover td {
+  background: var(--a-hover);
 }
-.ds-admin-table a {
+.ds-admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ds-admin-table .ttl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   color: var(--ink);
-  font-weight: 500;
+  font: 500 13.5px / 1.3 var(--a-sans);
 }
-.ds-admin-table a:hover {
-  color: var(--acc);
+.ds-admin-table a.ttl:hover {
+  color: var(--a-accInk);
+}
+.ds-admin-table .num,
+.ds-admin-table .mono {
+  font: 400 12px / 1 var(--a-mono);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.ds-admin-table .acts {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  align-items: center;
+  white-space: nowrap;
 }
 
+@media (max-width: 719px) {
+  .ds-admin-table.is-cards,
+  .ds-admin-table.is-cards tbody {
+    display: block;
+  }
+  .ds-admin-table.is-cards thead {
+    display: none;
+  }
+  .ds-admin-table.is-cards tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ds-admin-table.is-cards tr:last-child {
+    border-bottom: 0;
+  }
+  .ds-admin-table.is-cards td {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+  }
+  .ds-admin-table.is-cards td:first-child,
+  .ds-admin-table.is-cards td.acts-cell {
+    grid-column: 1 / -1;
+  }
+  .ds-admin-table.is-cards td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--faint);
+    font: 500 10.5px / 1 var(--a-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .ds-admin-table.is-cards .acts {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* ------------------------------------------------------------------ status */
+
 .ds-badge {
-  display: inline-block;
-  font: 600 10px / 1 var(--ds-sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  padding: 4px 7px;
-  border-radius: 2px;
-  border: 1px solid var(--rule-strong);
-  color: var(--mut);
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11.5px / 1 var(--a-sans);
+  text-transform: capitalize;
+  white-space: nowrap;
+  background: var(--a-hover);
+  color: var(--mute);
 }
-.ds-badge-published {
-  border-color: var(--acc);
-  color: var(--acc);
+.ds-admin .ds-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
-.ds-badge-draft {
-  border-color: var(--rule-strong);
-  color: var(--mut);
+.ds-admin .ds-badge-published {
+  background: var(--a-okSoft);
+  color: var(--a-ok);
 }
-.ds-badge-archived {
-  border-color: var(--rule-lt);
-  color: var(--ph-lb);
+.ds-admin .ds-badge-draft {
+  background: var(--a-warnSoft);
+  color: var(--a-warn);
+}
+.ds-admin .ds-badge-archived {
+  background: var(--a-hover);
+  color: var(--faint);
+}
+.ds-admin .ds-badge-broken {
+  background: var(--a-badSoft);
+  color: var(--a-bad);
 }
 
 /* ------------------------------------------------------------------ editor */
 
 .ds-editor-shell {
-  display: grid;
-  /* One column, on purpose. The palette column and the preview column are both
-     gone: inserting is the `+` beside the caret, and the preview is the canvas
-     itself. Anything less than the full width makes the article measure lie. */
-  grid-template-columns: minmax(0, 1fr);
   position: relative;
-  gap: 0;
-  height: calc(100vh - 54px);
-  margin: -28px -24px -80px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.ds-editor-col {
+.ds-editor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ds-editor-bar .ds-admin-actions {
+  margin-left: auto;
+}
+.ds-editor-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.ds-editor-card {
+  flex: 1 1 520px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  height: calc(100dvh - 160px);
+  min-height: 520px;
 }
-.ds-editor-col + .ds-editor-col {
-  border-left: 1px solid var(--rule);
-}
-.ds-editor-colhead {
+.ds-editor-head {
+  flex: none;
+  padding: 22px 28px 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ds-editor-title,
+.ds-editor-summary {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0;
+  width: 100%;
+  font-family: var(--a-sans);
+  color: var(--ink);
+}
+.ds-editor-title {
+  font: 600 28px / 1.15 var(--a-sans);
+  font-stretch: 88%;
+  letter-spacing: -0.025em;
+}
+.ds-editor-summary {
+  resize: none;
+  font: 400 15px / 1.55 var(--a-sans);
+  color: var(--mute);
+}
+.ds-editor-title::placeholder,
+.ds-editor-summary::placeholder {
+  color: var(--faint);
+}
+.ds-editor-aside {
+  flex: 0 1 300px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ds-editor-cover {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  border: 1px dashed var(--a-line2);
+  background: repeating-linear-gradient(135deg, var(--a-bg2) 0 8px, var(--a-surface) 8px 16px) center / cover;
+  display: grid;
+  place-items: center;
+  font: 400 11.5px / 1 var(--a-mono);
+  color: var(--mute);
+}
+.ds-editor-cover.has-img {
+  border-style: solid;
+  color: transparent;
+}
+.ds-admin .ds-mdx-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ds-admin .ds-mdx-canvas .ds-mdx-canvas-body {
+  padding-top: 24px;
+}
+@media (max-width: 899px) {
+  .ds-editor-card {
+    height: auto;
+    min-height: 0;
+  }
+  .ds-editor-card .ds-mdx-host {
+    min-height: 60vh;
+  }
+  .ds-editor-aside {
+    flex-basis: 100%;
+  }
+  .ds-editor-head {
+    padding: 18px 16px 12px;
+  }
+  .ds-editor-title {
+    font-size: 22px;
+  }
+}
+
+/* ------------------------------------------------------------------ checks */
+
+.ds-checks {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--rule);
-  font: 600 11px / 1 var(--ds-sans);
-  letter-spacing: 0.08em;
+}
+.ds-check {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: var(--soft);
+  font: 400 12.5px / 1.5 var(--a-sans);
+}
+.ds-check::before {
+  content: "!";
+  flex: none;
+  width: 14px;
+  font: 600 12px / 1 var(--a-mono);
+  color: var(--a-warn);
+}
+.ds-check.ds-check-error::before {
+  color: var(--a-bad);
+}
+.ds-check.is-ok::before {
+  content: "\2713";
+  color: var(--a-ok);
+}
+.ds-check code {
+  font: 500 10.5px / 1 var(--a-mono);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--mut);
+  color: var(--faint);
   flex: none;
 }
-.ds-editor-scroll {
-  overflow-y: auto;
-  flex: 1;
-  padding: 14px;
+
+/* ------------------------------------------------------------------ fields */
+
+.ds-admin .ds-field {
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--a-line2);
+  border-radius: 7px;
+  background: var(--bg);
+  font: 400 13px / 1.4 var(--a-sans);
+  color: var(--ink);
 }
-.ds-editor-scroll-flush {
-  overflow-y: auto;
+.ds-admin textarea.ds-field {
+  height: auto;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+.ds-admin .ds-field:focus {
+  outline: 2px solid var(--a-acc);
+  outline-offset: -1px;
+}
+.ds-admin .ds-field:disabled {
+  opacity: 0.6;
+}
+.ds-field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ds-field-row > label {
+  font: 500 12px / 1 var(--a-sans);
+  color: var(--mute);
+}
+.ds-field-row textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.ds-field-hint {
+  font: 400 11.5px / 1.4 var(--a-sans);
+  color: var(--faint);
+}
+
+/* ------------------------------------------------------------ course outline */
+
+.ds-builder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.ds-builder-main {
+  flex: 1 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ds-topic {
+  background: var(--a-surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ds-topic-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--a-bg2);
+}
+.ds-topic-head > .n {
+  font: 500 11.5px / 1 var(--a-mono);
+  color: var(--a-accInk);
+}
+.ds-topic-head > .c {
+  font: 400 11.5px / 1 var(--a-mono);
+  color: var(--faint);
+  white-space: nowrap;
+}
+.ds-topic-head input {
   flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 600 13.5px / 1 var(--a-sans);
+  height: 30px;
+  color: var(--ink);
+}
+.ds-topic-head input:focus-visible {
+  outline: 2px solid var(--a-acc);
+  border-radius: 6px;
+}
+.ds-lesson {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 10px 4px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ds-lesson:last-child {
+  border-bottom: 0;
+}
+.ds-lesson:hover {
+  background: var(--a-hover);
+}
+.ds-lesson > .n {
+  font: 400 11.5px / 1 var(--a-mono);
+  color: var(--faint);
+  width: 26px;
+  flex: none;
+}
+.ds-lesson-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-lesson-slug {
+  font: 400 11.5px / 1 var(--a-mono);
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 34%;
+}
+.ds-lesson-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--a-ok);
+  flex: none;
+}
+.ds-lesson-dot.is-bad {
+  background: var(--a-bad);
+}
+.ds-lesson .acts {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.ds-builder-aside {
+  flex: 0 1 300px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 719px) {
+  .ds-lesson {
+    flex-wrap: wrap;
+  }
+  .ds-lesson-slug {
+    max-width: 100%;
+    order: 5;
+    flex-basis: 100%;
+    padding-left: 36px;
+  }
+}
+
+/* The old toolbar button, kept for the places that still use it. */
+.ds-mini {
+  font: 500 11px / 1 var(--a-sans, var(--ds-sans));
+  padding: 5px 8px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mute);
+}
+.ds-mini:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.ds-mini:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ds-mini-danger:hover:not(:disabled) {
+  color: var(--bad, #b42318);
+  border-color: var(--bad, #b42318);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-admin * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .ds-palette-group {
@@ -2156,132 +3061,6 @@ select.ds-box option {
   background: var(--pg);
 }
 
-/* ------------------------------------------------------------------ checks */
-
-.ds-checks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ds-check {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  font: 400 12.5px / 1.5 var(--ds-sans);
-  padding: 7px 9px;
-  border-radius: 2px;
-  border-left: 2px solid var(--rule-strong);
-  background: var(--tint);
-}
-.ds-check-error {
-  border-left-color: var(--acc);
-}
-.ds-check code {
-  font: 600 10px / 1 var(--ds-sans);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--mut);
-  flex: none;
-}
-
-/* ------------------------------------------------------------------ fields */
-
-.ds-field-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 14px;
-}
-.ds-field-row > label {
-  font: 600 10px / 1 var(--ds-sans);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-.ds-field-row textarea {
-  min-height: 68px;
-  resize: vertical;
-}
-.ds-field-hint {
-  font: 400 11.5px / 1.4 var(--ds-sans);
-  color: var(--ph-lb);
-}
-
-/* -------------------------------------------------------------- course tree */
-
-.ds-topic {
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  margin-bottom: 12px;
-}
-.ds-topic-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--rule-lt);
-  background: var(--tint);
-}
-.ds-topic-head input {
-  flex: 1;
-}
-.ds-lesson {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--rule-lt);
-  font: 400 13.5px / 1.4 var(--ds-sans);
-}
-.ds-lesson:last-child {
-  border-bottom: none;
-}
-.ds-lesson-title {
-  flex: 1;
-  min-width: 0;
-}
-.ds-lesson-title span {
-  display: block;
-  color: var(--mut);
-  font-size: 11.5px;
-}
-.ds-mini {
-  font: 500 11px / 1 var(--ds-sans);
-  padding: 5px 8px;
-  cursor: pointer;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--mut);
-}
-.ds-mini:hover:not(:disabled) {
-  color: var(--ink);
-  border-color: var(--rule-strong);
-}
-.ds-mini:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.ds-mini-danger:hover:not(:disabled) {
-  color: var(--acc);
-  border-color: var(--acc);
-}
-
-@media (max-width: 1080px) {
-  .ds-editor-shell {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    margin: 0;
-  }
-  .ds-editor-col + .ds-editor-col {
-    border-left: none;
-    border-top: 1px solid var(--rule);
-  }
-  .ds-preview-frame {
-    min-height: 60vh;
-  }
-}
-
 /* --------------------------------------------------------------------------
    The admin WYSIWYG canvas
 
@@ -2305,9 +3084,9 @@ select.ds-box option {
    `.dark-theme` class it never receives, so without this the editor keeps its
    light slate text on a dark page and the article is unreadable. */
 .ds-mdx-canvas .mdxeditor {
-  --basePageBg: var(--pg);
-  --baseBg: var(--pg);
-  --baseBase: var(--pg);
+  --basePageBg: var(--a-surface, var(--pg));
+  --baseBg: var(--a-surface, var(--pg));
+  --baseBase: var(--a-surface, var(--pg));
   --baseBgSubtle: var(--tint);
   --baseBgHover: var(--tint);
   --baseBgActive: var(--tint);
@@ -2461,17 +3240,6 @@ select.ds-box option {
   }
 }
 
-/* The metadata drop-down: opened rarely, so it sits over the canvas rather
-   than taking a column from it. */
-.ds-editor-meta {
-  flex: none;
-  max-height: 46vh;
-  overflow-y: auto;
-  padding: 16px var(--gut);
-  border-bottom: 1px solid var(--rule);
-  background: var(--tint);
-}
-
 .ds-mdx-host {
   flex: 1;
   min-height: 0;
@@ -2581,25 +3349,28 @@ select.ds-box option {
 /* Full-screen preview over the whole editor, so the real article template gets
    the width it was designed for. */
 .ds-preview-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   display: flex;
   flex-direction: column;
-  background: var(--pg);
+  background: var(--bg);
 }
 .ds-preview-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--rule);
-  font: 600 11px / 1 var(--ds-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mut);
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font: 500 13px / 1 var(--ds-sans);
+  color: var(--mute);
   flex: none;
+}
+.ds-preview-overlay .ds-preview-frame {
+  flex: 1;
+  min-height: 0;
 }
 
 /* remove control on every component block in the admin canvas */
@@ -2639,3 +3410,12 @@ select.ds-box option {
 .ds-mdxlive-code:focus { outline: none; border-color: var(--acc); }
 /* text typed inside a live block sits on the component itself, not on the editor's nested-field patch */
 .ds-mdxlive [contenteditable="true"] { background: transparent; padding: 0; box-shadow: none; }
+
+.ds-admin .ds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

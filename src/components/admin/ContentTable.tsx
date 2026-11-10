@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/site/toast";
+import { AdminIcon } from "./AdminIcon";
 import type { ContentStatus } from "@/types/content.types";
 
 /**
@@ -127,103 +128,108 @@ export function ContentTable({ rows }: { rows: Row[] }) {
   };
 
   if (rows.length === 0) {
-    return <p className="ds-meta">Nothing here yet.</p>;
+    return (
+      <div className="ds-admin-card">
+        <div className="ds-admin-empty">
+          <b>Nothing here</b>
+          <span>No pieces match this view. Change the filters or write something new.</span>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <table className="ds-admin-table">
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th>Section</th>
-          <th>Status</th>
-          <th>Words</th>
-          <th>Edited</th>
-          <th aria-label="Actions" />
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => {
-          const key = `${row.section}/${row.slug}`;
-          const working = busy === key;
-
-          return (
-            <tr key={key}>
-              <td>
-                <Link href={`/admin/content/${row.section}/${row.slug}`}>{row.title}</Link>
-                <span className="ds-meta ds-meta-s" style={{ display: "block" }}>
-                  /{row.section}/{row.slug}
-                </span>
-              </td>
-              <td className="ds-meta ds-meta-s">{row.section}</td>
-              <td>
-                <span className={`ds-badge ds-badge-${row.status}`}>{row.status}</span>
-              </td>
-              <td className="ds-meta ds-meta-s">{row.words || "—"}</td>
-              <td className="ds-meta ds-meta-s">
-                {row.updatedAt ? row.updatedAt.slice(0, 10) : "—"}
-              </td>
-              <td>
-                <span style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
-                  {row.status === "published" ? (
-                    <button
-                      type="button"
-                      className="ds-mini"
-                      disabled={working}
-                      onClick={() => setStatus(row, "draft")}
-                    >
-                      Unpublish
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="ds-mini"
-                      disabled={working}
-                      onClick={() => setStatus(row, "published")}
-                    >
-                      Publish
-                    </button>
-                  )}
-
-                  {row.status === "archived" ? (
-                    <button
-                      type="button"
-                      className="ds-mini"
-                      disabled={working}
-                      onClick={() => setStatus(row, "draft")}
-                    >
-                      Restore
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="ds-mini"
-                      disabled={working}
-                      onClick={() => setStatus(row, "archived")}
-                    >
-                      Archive
-                    </button>
-                  )}
-
-                  <button type="button" className="ds-mini" disabled={working} onClick={() => duplicate(row)}>
-                    Duplicate
-                  </button>
-
-                  <button
-                    type="button"
-                    className="ds-mini ds-mini-danger"
-                    disabled={working}
-                    onClick={() => purge(row)}
-                    title="Permanent — asks for confirmation"
-                  >
-                    Delete
-                  </button>
-                </span>
-              </td>
+    <div className="ds-admin-card">
+      <div className="ds-admin-scroll">
+        <table className="ds-admin-table is-cards">
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Section</th>
+              <th scope="col">Status</th>
+              <th scope="col">Words</th>
+              <th scope="col">Edited</th>
+              <th scope="col">
+                <span className="ds-sr-only">Actions</span>
+              </th>
             </tr>
-          );
-        })}
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const key = `${row.section}/${row.slug}`;
+              const working = busy === key;
+
+              return (
+                <tr key={key}>
+                  <td>
+                    <Link href={`/admin/content/${row.section}/${row.slug}`} className="ttl">
+                      {row.title}
+                      <span className="ds-admin-mono">
+                        /{row.section}/{row.slug}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="mono" data-label="Section">
+                    {row.section}
+                  </td>
+                  <td>
+                    <span className={`ds-badge ds-badge-${row.status}`}>{row.status}</span>
+                  </td>
+                  <td className="num" data-label="Words">
+                    {row.words || "—"}
+                  </td>
+                  <td className="num" data-label="Edited">
+                    {row.updatedAt ? row.updatedAt.slice(0, 10) : "—"}
+                  </td>
+                  <td className="acts-cell">
+                    <span className="acts">
+                      <button
+                        type="button"
+                        className="ds-admin-btn is-sm"
+                        disabled={working}
+                        onClick={() => setStatus(row, row.status === "published" ? "draft" : "published")}
+                      >
+                        {row.status === "published" ? "Unpublish" : "Publish"}
+                      </button>
+                      <button
+                        type="button"
+                        className="ds-admin-btn is-sm"
+                        disabled={working}
+                        onClick={() => setStatus(row, row.status === "archived" ? "draft" : "archived")}
+                      >
+                        {row.status === "archived" ? "Restore" : "Archive"}
+                      </button>
+                      <button
+                        type="button"
+                        className="ds-admin-btn is-sm"
+                        disabled={working}
+                        onClick={() => duplicate(row)}
+                      >
+                        Duplicate
+                      </button>
+                      <button
+                        type="button"
+                        className="ds-admin-icon is-bad"
+                        disabled={working}
+                        onClick={() => purge(row)}
+                        aria-label={`Delete ${row.title} permanently`}
+                        title="Permanent — asks for confirmation"
+                      >
+                        <AdminIcon name="trash" />
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="ds-admin-foot">
+        <span>
+          {rows.length} piece{rows.length === 1 ? "" : "s"}
+        </span>
+      </div>
+    </div>
   );
 }
