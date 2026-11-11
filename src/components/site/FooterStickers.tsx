@@ -4,19 +4,23 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Pixel, type PixelName } from "./Pixel";
 import s from "./FooterStickers.module.scss";
 
-type Item = { id: number; name: PixelName; size: number; rot: number; tone: string; x: number; y: number; z: number; sm?: boolean };
+type StickerName = PixelName | "face";
+type Item = { id: number; name: StickerName; size: number; rot: number; tone: string; x: number; y: number; z: number; sm?: boolean };
 
 // name, size, tilt, tone, x%, y% across the whole footer body, `sm` = also shown on phones
-const START: [PixelName, number, number, string, number, number, boolean?][] = [
+const START: [StickerName, number, number, string, number, number, boolean?][] = [
   // top row
-  ["terminal", 46, -6, "violet", 2, 4, true], ["err404", 48, -5, "rose", 13, 2], ["duck", 40, -10, "amber", 25, 6], ["bug", 38, -13, "teal", 36, 1, true],
-  ["heart", 36, 11, "rose", 47, 5], ["database", 38, 8, "teal", 58, 1], ["cat", 40, -9, "amber", 69, 6], ["bolt", 34, 10, "amber", 80, 2], ["chip", 38, 7, "violet", 91, 5, true],
-  // middle row: only the gaps beside and between the text blocks
-  ["mug", 40, -6, "teal", 0, 36], ["star", 36, 6, "amber", 6, 60], ["cursor", 34, -13, "blue", 21, 64, true], ["book", 38, 8, "rose", 34, 60], ["key", 40, -7, "teal", 42, 38],
-  ["cloud", 46, 5, "blue", 44, 58], ["trophy", 36, -9, "amber", 78, 60, true], ["disk", 36, 9, "blue", 85, 56], ["flag", 36, -8, "rose", 92, 40], ["coin", 32, 11, "amber", 95, 62, true],
+  ["terminal", 46, -6, "violet", 2, 4, true], ["err404", 48, -5, "rose", 11, 2], ["duck", 40, -10, "amber", 21, 6], ["sudo", 56, 4, "rose", 28, 1, true],
+  ["bug", 38, -13, "teal", 38, 3], ["heart", 36, 11, "rose", 46, 6], ["robot", 44, -7, "blue", 53, 1], ["database", 38, 8, "teal", 61, 5],
+  ["cat", 40, -9, "amber", 68, 1], ["aibadge", 52, 6, "violet", 75, 5, true], ["bolt", 34, 10, "amber", 84, 1], ["chip", 38, 7, "violet", 92, 5, true],
+  // middle row: gaps beside and between the text blocks
+  ["mug", 40, -6, "teal", 0, 36], ["semicolon", 38, 8, "amber", 6, 60], ["cursor", 34, -13, "blue", 19, 64, true], ["book", 38, 8, "rose", 31, 60],
+  ["key", 40, -7, "teal", 42, 38], ["helm", 42, -9, "blue", 44, 58], ["trophy", 36, -9, "amber", 78, 60, true], ["pipeline", 62, 5, "teal", 82, 40],
+  ["flag", 36, -8, "rose", 92, 56], ["coin", 32, 11, "amber", 95, 36, true], ["face", 70, -8, "amber", 8, 44, true],
   // bottom row
-  ["rocket", 40, 9, "violet", 3, 76], ["git", 38, 12, "amber", 14, 82, true], ["codetag", 46, 5, "violet", 26, 76], ["laptop", 46, 6, "blue", 38, 82], ["padlock", 36, -7, "amber", 50, 76, true],
-  ["ghost", 38, -8, "violet", 61, 82], ["octo", 40, 8, "violet", 72, 76], ["gem", 34, -6, "teal", 83, 82], ["sparkle", 30, 0, "violet", 93, 76, true],
+  ["rocket", 40, 9, "violet", 3, 76], ["git", 38, 12, "amber", 12, 82, true], ["lgtm", 56, -5, "teal", 22, 78], ["laptop", 46, 6, "blue", 34, 83],
+  ["server", 38, 5, "blue", 44, 77, true], ["codetag", 46, -4, "violet", 53, 83], ["ghost", 38, -8, "violet", 63, 78], ["container", 46, 7, "blue", 71, 83],
+  ["todo", 52, -6, "amber", 80, 77, true], ["apibadge", 52, 6, "amber", 88, 83], ["octo", 40, 8, "violet", 95, 76], ["padlock", 36, -7, "amber", 50, 70],
 ];
 
 const make = (): Item[] => START.map(([name, size, rot, tone, x, y, sm], id) => ({ id, name, size, rot, tone, x, y, z: id + 1, sm }));
@@ -156,7 +160,12 @@ export function FooterStickers() {
             onPointerUp={() => onUp(it)}
             onPointerCancel={() => setDrag(null)}
           >
-            <Pixel name={it.name} size={it.size} tone={it.tone} die />
+            {it.name === "face" ? (
+              // biome-ignore lint/performance/noImgElement: pixel-art face must stay unfiltered
+              <img src="/icon.png" alt="" width={it.size} height={it.size} className={s.faceImg} draggable={false} />
+            ) : (
+              <Pixel name={it.name} size={it.size} tone={it.tone} die />
+            )}
           </span>
         ))}
       </div>

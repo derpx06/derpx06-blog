@@ -57,6 +57,17 @@ const SPRITES = {
   duck: ["...kkkk.....", "..kyyyyk....", ".kyyykyyk...", ".kyyyyyyoook", "..kyyyyyykkk", ".kyyyyyyyyk.", "kyyhyyyyyyyk", "kyyyyyyyyyyk", ".kyyyyyyyyk.", "..kkkkkkkk.."],
   git: [".....k.....", "....kok....", "...koooko..", "..kooookook", ".kooowoooook", "kooowwwwoook", ".kooowoooook", "..kooookook", "...koooko..", "....kok....", ".....k....."],
   octo: ["..k.....k..", ".kak...kak.", ".kaakkkaak.", "kaaaaaaaaak", "kawkaaawkak", "kaaaaaaaaak", ".kaaaaaaak.", "..kakakak..", ".kak.k.kak."],
+  aibadge: [".kkkkkkkkk.", "kpppppppppk", "kppwppwwwpk", "kpwpwppwppk", "kpwwwppwppk", "kpwpwppwppk", "kpwpwpwwwpk", "kpppppppppk", ".kkkkkkkkk."],
+  apibadge: [".kkkkkkkkk.", "koooooooook", "koowwowwook", "koowooowook", "kowwooowwok", "koowooowook", "koowwowwook", "koooooooook", ".kkkkkkkkk."],
+  sudo: [".kkkkkkkkkkkkkkkkk.", "krrrrrrrrrrrrrrrrrk", "krwwwrwrwrrrwrwwwrk", "krwrrrwrwrrrwrwrwrk", "krwwwrwrwrwwwrwrwrk", "krrrwrwrwrwrwrwrwrk", "krwwwrwwwrwwwrwwwrk", "krrrrrrrrrrrrrrrrrk", ".kkkkkkkkkkkkkkkkk."],
+  lgtm: [".kkkkkkkkkkkkkkkkk.", "kgggggggggggggggggk", "kgwgggwwwgwwwgwgwgk", "kgwgggwggggwggwwwgk", "kgwgggwgwggwggwwwgk", "kgwgggwgwggwggwgwgk", "kgwwwgwwwggwggwgwgk", "kgggggggggggggggggk", ".kkkkkkkkkkkkkkkkk."],
+  todo: [".kkkkkkkkkkkkkkkkk.", "kyyyyyyyyyyyyyyyyyk", "kywwwywwwywwyywwwyk", "kyywyywywywywywywyk", "kyywyywywywywywywyk", "kyywyywywywywywywyk", "kyywyywwwywwyywwwyk", "kyyyyyyyyyyyyyyyyyk", ".kkkkkkkkkkkkkkkkk."],
+  robot: [".....k.....", ".....r.....", ".kkkkkkkkk.", "kccccccccck", "kcwncccwnck", "kcwwcccwwck", "kccccccccck", "kcckkkkkcck", ".kkkkkkkkk."],
+  server: ["kkkkkkkkkk", "kddddddddk", "kdgdmmmmdk", "kddddddddk", "kkkkkkkkkk", "kddddddddk", "kdrdmmmmdk", "kddddddddk", "kkkkkkkkkk", "kddddddddk", "kdgdmmmmdk", "kddddddddk", "kkkkkkkkkk"],
+  pipeline: [".kkk...kkk...kkk.", "kgggk.kbbbk.kyyyk", "kgwgkkkbwbkkkywyk", "kgggk.kbbbk.kyyyk", ".kkk...kkk...kkk."],
+  helm: ["....kkk....", "..kkbwbkk..", ".kwbbwbbwk.", ".kbwbwbwbk.", "kbbbwwwbbbk", "kwwwwwwwwwk", "kbbbwwwbbbk", ".kbwbwbwbk.", ".kwbbwbbwk.", "..kkbwbkk..", "....kkk...."],
+  container: ["kkkkkkkkkkkk", "kohohohohohk", "kohohohohohk", "kohohohohohk", "kohohohohohk", "kohohohohohk", "kohohohohohk", "kkkkkkkkkkkk"],
+  semicolon: [".kkkkkkk.", "kyyyyyyyk", "kyyykyyyk", "kyyykyyyk", "kyyyyyyyk", "kyyykyyyk", "kyyykyyyk", "kyykyyyyk", ".kkkkkkk."],
 } as const;
 
 export type PixelName = keyof typeof SPRITES;

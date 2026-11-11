@@ -31,7 +31,7 @@
 .crumbs a:hover { color: var(--ink); }
 .crumbTag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--r-pill); background: var(--ts, var(--accSoft)); color: var(--ti, var(--accInk)); font-weight: 600; }
 .mark { color: inherit; background: linear-gradient(transparent 60%, var(--tm, var(--accMark)) 60%); padding: 0 0.06em; margin: 0 -0.06em; }
-.hdrSticker { position: absolute; right: 0; top: 28px; }
+.hdrSticker { position: absolute; right: 0; top: clamp(48px, 6vw, 96px); }
 @media (max-width: 1239px) { .hdrSticker { display: none; } }
 .authorSticker { margin-left: auto; order: 3; }
 .doneSticker { flex: none; }
