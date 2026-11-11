@@ -25,7 +25,7 @@ export function Takeaways({ title = "Key takeaways", children }: Kids & { title?
 export function Pros({ title = "Pros", children }: Kids & { title?: string }) {
   return (
     <div className={`${s.pc} ${s.pros}`}>
-      <span className={s.kicker}>＋ {title}</span>
+      <span className={s.kicker}>{title}</span>
       {children}
     </div>
   );
@@ -34,7 +34,7 @@ export function Pros({ title = "Pros", children }: Kids & { title?: string }) {
 export function Cons({ title = "Cons", children }: Kids & { title?: string }) {
   return (
     <div className={`${s.pc} ${s.cons}`}>
-      <span className={s.kicker}>− {title}</span>
+      <span className={s.kicker}>{title}</span>
       {children}
     </div>
   );

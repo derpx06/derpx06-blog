@@ -18,12 +18,9 @@ export function SiteFooter() {
   return (
     <footer className={s.footer}>
       <div className={s.inner}>
-        <div id="subscribe" className={s.letter}>
-          <div className={s.letterCopy}>
-            <span className={s.kicker}>The weekly letter</span>
-            <h2 className={s.letterH}>One piece a week on systems, models and learning.</h2>
-            <p className={s.letterP}>No tracking, no sponsors. Unsubscribe in one click.</p>
-          </div>
+        <div id="subscribe" className={s.lead}>
+          <p className={s.big}>Learning in <span>public.</span></p>
+          {action && <p className={s.letterP}>An occasional letter with the newest piece. No tracking, unsubscribe in one click.</p>}
           <FooterLetter action={action} />
         </div>
 
@@ -34,7 +31,7 @@ export function SiteFooter() {
               <img src="/icon.png" alt="" width={24} height={24} />
               <span>derpx06<em>.dev</em></span>
             </Link>
-            <p className={s.blurb}>A student&apos;s notebook on system design, distributed systems and databases — shared as I learn.</p>
+            <p className={s.blurb}>A student&apos;s notebook on system design, distributed systems and databases. Shared as I learn.</p>
           </div>
           <nav className={s.col} aria-label="Read">
             <span className={s.colH}>Read</span>

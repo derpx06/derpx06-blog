@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AdminEdit } from "@/components/site/AdminEdit";
 import { Icon } from "@/components/site/icons";
+import { Reveal } from "@/components/site/Reveal";
 import { useReader } from "@/components/site/ReaderProvider";
 import { type CourseData, summarize } from "./course-data";
 import s from "./learn.module.scss";
@@ -24,51 +25,68 @@ export function CourseClient({ course }: { course: CourseData }) {
   }, [ready]);
 
   const target = sm.next ?? sm.first;
-  const cta = !started ? "Start from lesson 1 →" : sm.next ? `Continue: ${sm.next.title} →` : "Review from lesson 1 →";
+  const cta = !started ? "Start from lesson 1" : sm.next ? `Continue: ${sm.next.title}` : "Review from lesson 1";
   const stats: [string, string | number][] = [["Parts", course.parts.length], ["Lessons", course.total], ["Completed", sm.doneCount], ["Parts finished", `${sm.partsDone}/${course.parts.length}`]];
+  const R = 54;
+  const C = 2 * Math.PI * R;
 
   return (
-    <div className={`wrap ${s.course}`}>
+    <>
       <header className={s.courseHead}>
-        <div className={s.courseCopy}>
-          <nav aria-label="Breadcrumb" className={s.crumbs}>
-            <Link href="/learn">Notes</Link><span aria-hidden="true">/</span><span aria-current="page">Course</span>
-          </nav>
-          <h1 className={s.h1}>{course.title}</h1>
-          <p className={s.lede}>{course.description}</p>
-          <div className={s.ctas}>
-            {target && <Link href={target.href} className={`${s.btn} ${s.btnLg}`}>{cta}</Link>}
-            <a href="#syllabus" className={s.btnGhost}>View syllabus</a>
-            <AdminEdit href={`/admin/courses/${course.slug}`} />
+        <div className={`wrap ${s.courseHeadIn}`}>
+          <div className={s.courseCopy}>
+            <nav aria-label="Breadcrumb" className={s.crumbs}>
+              <Link href="/learn">Notes</Link><span aria-hidden="true">/</span><span aria-current="page">{course.title}</span>
+            </nav>
+            <h1 className={s.courseH1}>{course.title}</h1>
+            <p className={s.courseLede}>{course.description}</p>
+            <div className={s.ctas}>
+              {target && <Link href={target.href} className="btn btnAccent btnLg">{cta} <Icon name="arrowRight" size={16} /></Link>}
+              <a href="#syllabus" className={`btn btnLg ${s.ghostDark}`}>View syllabus</a>
+              <AdminEdit href={`/admin/courses/${course.slug}`} />
+            </div>
           </div>
+          {course.image ? (
+            <span className={s.heroImg}>
+              {/* biome-ignore lint/performance/noImgElement: cover art */}
+              <img src={course.image} alt="" />
+            </span>
+          ) : null}
         </div>
-        <dl className={s.stats}>
-          {stats.map(([k, v]) => (
-            <div key={k} className={s.stat}><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
       </header>
 
-      <div className={s.track}>
-        <div className={s.trackRow}>
-          <span>Your progress</span>
-          <span>
-            {ready && !signedIn ? <Link href={`/signin?next=/learn/${course.slug}`}>Sign in to track progress</Link> : `${sm.doneCount} of ${course.total} lessons`}
-          </span>
+      <section className={s.track} aria-label="Your progress">
+        <div className={`wrap ${s.trackIn}`}>
+          <div className={s.ring}>
+            <svg viewBox="0 0 120 120" width="112" height="112" role="progressbar" aria-valuenow={sm.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
+              <circle cx="60" cy="60" r={R} className={s.ringBg} />
+              <circle cx="60" cy="60" r={R} className={s.ringFg} strokeDasharray={C} strokeDashoffset={C * (1 - sm.pct / 100)} transform="rotate(-90 60 60)" />
+            </svg>
+            <span className={s.ringNum}>{sm.pct}<small>%</small></span>
+          </div>
+          <div className={s.trackCopy}>
+            <b>{!ready ? "Loading your place" : started ? `${sm.doneCount} of ${course.total} lessons done` : "Not started yet"}</b>
+            <span>
+              {ready && !signedIn ? <>Progress is saved per reader. <Link href={`/signin?next=/learn/${course.slug}`}>Sign in to track it</Link>.</> : started && sm.next ? `Up next: ${sm.next.title}` : started ? "You have finished every lesson." : "Lessons are marked done as you read them."}
+            </span>
+          </div>
+          <dl className={s.stats}>
+            {stats.map(([k, v]) => (
+              <div key={k} className={s.stat}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
         </div>
-        <div className={s.bar} role="progressbar" aria-valuenow={sm.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
-          <div style={{ width: `${sm.pct}%` }} />
-        </div>
-      </div>
+      </section>
 
-      <section id="syllabus" aria-label="Syllabus" className={s.syllabus}>
+      <section id="syllabus" aria-label="Syllabus" className={s.syllabusBand}>
+        <div className={`wrap ${s.syllabus}`}>
         {course.parts.map((p, pi) => {
           const d = p.lessons.filter((l) => isDone(l.slug)).length;
           const isOpen = open.includes(pi);
           return (
-            <div key={p.title} className={s.part}>
+            <Reveal key={p.title} delay={Math.min(pi, 4) * 50} className={s.part}>
               <button type="button" className={s.partBtn} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? open.filter((x) => x !== pi) : [...open, pi])}>
-                <span className={s.partNum}>{String(pi + 1).padStart(2, "0")}</span>
+                <span className={s.partNum}>{pi + 1}</span>
                 <span className={s.partName}>{p.title}</span>
                 <span className={s.partCount}>{d}/{p.lessons.length}</span>
                 <Icon name="chevronDown" size={16} className={`${s.chev} ${isOpen ? s.chevOpen : ""}`} />
@@ -91,10 +109,11 @@ export function CourseClient({ course }: { course: CourseData }) {
                   })}
                 </ol>
               )}
-            </div>
+            </Reveal>
           );
         })}
+        </div>
       </section>
-    </div>
+    </>
   );
 }

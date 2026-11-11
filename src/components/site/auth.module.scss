@@ -1,26 +1,63 @@
-/* Sign-in / sign-up / locked: one dark card, form inside. */
-.page { padding: 24px 0 72px; }
-.card { max-width: 520px; margin: 0 auto; padding: 40px 32px; }
-.inner { position: relative; display: flex; flex-direction: column; gap: 14px; }
-.h1 { margin: 0; font: 800 clamp(28px, 4vw, 40px)/1.05 var(--font-archivo); letter-spacing: -0.04em; text-wrap: balance; }
-.p { margin: 0; font: 400 15px/1.6 var(--font-archivo); color: #bab6b6; max-width: 44ch; text-wrap: pretty; }
-.back { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--font-archivo); color: #bab6b6; &:hover { color: var(--dark-ink); } }
+/* Sign-in / sign-up / locked. Split layout: dark value panel + form on the page surface. */
+.page { padding-top: 32px; padding-bottom: 72px; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-3); background: var(--card); border: 1px solid var(--line); }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
 
-.form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.label { font: 500 10.5px/1.2 var(--font-jbmono); letter-spacing: 0.12em; text-transform: uppercase; color: #8d8a87; margin-top: 6px; }
-.field, .locked :global(.ds-field) {
-  width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: var(--dark-ink);
-  font: 500 14px/1 var(--font-archivo); outline: none; transition: border-color 0.15s;
-  &:focus { border-color: var(--acc); }
+.split > .panel { border-radius: 0; }
+.panel { position: relative; padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 360px; }
+.panelInner { position: relative; display: flex; flex-direction: column; gap: 18px; }
+.shades { color: var(--on-dark); height: auto; align-self: flex-start; margin-bottom: 6px; }
+.h1 { margin: 0; font: 800 clamp(32px, 4.4vw, 52px)/1 var(--font-archivo); letter-spacing: -0.04em; text-wrap: balance; }
+.p { margin: 0; font: 400 15.5px/1.6 var(--font-archivo); color: var(--on-dark-mute); max-width: 40ch; text-wrap: pretty; }
+.perks { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.perks li { display: flex; gap: 12px; align-items: flex-start; font: 400 14px/1.5 var(--font-archivo); color: var(--on-dark-mute); }
+.perks b { display: block; font-weight: 600; color: var(--on-dark); }
+.perkIcon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in oklch, var(--acc) 30%, transparent); color: var(--on-dark); }
+
+.formSide { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.formHead { display: flex; flex-direction: column; gap: 6px; }
+.formTitle { margin: 0; font: 800 26px/1.1 var(--font-archivo); letter-spacing: -0.03em; color: var(--ink); }
+.formSub { margin: 0; font: 400 14px/1.5 var(--font-archivo); color: var(--mute); }
+
+.form { display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 420px; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.label { font: 600 13.5px/1.2 var(--font-archivo); color: var(--ink); }
+.control { position: relative; display: flex; }
+.field {
+  width: 100%; box-sizing: border-box; height: var(--h-lg); padding: 0 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink);
+  font: 500 16px/1 var(--font-archivo); /* 16px: no iOS focus zoom */
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+  &::placeholder { color: var(--faint); }
+  &:hover { border-color: var(--faint); }
+  &:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+  &[aria-invalid="true"] { border-color: var(--acc-ink); }
 }
-.hint { font: 400 12.5px/1.4 var(--font-archivo); color: #8d8a87; }
-.error { font: 500 13px/1.4 var(--font-archivo); color: color-mix(in oklch, var(--acc) 45%, white); }
-.submit { margin-top: 10px; align-self: flex-start; }
-.alt { font: 400 13.5px/1.5 var(--font-archivo); color: #bab6b6; a { color: var(--dark-ink); text-decoration: underline; text-underline-offset: 3px; &:hover { color: color-mix(in oklch, var(--acc) 45%, white); } } }
+.control .field { padding-right: 56px; }
+.toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--mute); cursor: pointer; font: 600 12.5px/1 var(--font-archivo);
+  &:hover { color: var(--ink); background: var(--hover); }
+}
+.hint { font: 400 12.5px/1.4 var(--font-archivo); color: var(--mute); }
+.error {
+  display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm);
+  background: var(--acc-soft); color: var(--acc-ink); font: 500 13.5px/1.4 var(--font-archivo);
+}
+.submit { width: 100%; margin-top: 4px; }
+.alt { margin: 0; font: 400 14px/1.5 var(--font-archivo); color: var(--mute); a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accMark); text-underline-offset: 4px; &:hover { text-decoration-color: var(--acc); } } }
+.back { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--font-archivo); color: var(--on-dark-mute); &:hover { color: var(--on-dark); } }
 
-/* /locked: PageAccessForm brings its own <main> and ds-* classes; fold them into the card. */
-.locked :global(main) { padding: 0 !important; max-width: none !important; }
-.locked :global(.ds-t-page) { color: var(--dark-ink); font: 800 clamp(24px, 3.4vw, 32px)/1.1 var(--font-archivo); letter-spacing: -0.035em; }
-.locked :global(.ds-kickq) { color: #8d8a87; }
-.locked :global(.ds-box.ds-dark) { background: var(--acc); color: #fff; border-color: var(--acc); }
+/* /locked: one centred card */
+.lockPage { display: grid; place-items: center; padding-top: 48px; padding-bottom: 96px; min-height: 60vh; }
+.lockCard { position: relative; width: 100%; max-width: 460px; padding: clamp(28px, 5vw, 44px); display: flex; flex-direction: column; gap: 22px; box-shadow: var(--sh-3); }
+.lockCard > :not(:global(.glow)) { position: relative; }
+.lockIcon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in oklch, var(--acc) 34%, transparent); color: var(--on-dark); }
+.lockCard .label { color: var(--on-dark); }
+.lockCard .field { background: color-mix(in oklch, var(--on-dark) 8%, transparent); border-color: color-mix(in oklch, var(--on-dark) 22%, transparent); color: var(--on-dark); &:hover { border-color: var(--on-dark-faint); } }
+.lockCard .toggle { color: var(--on-dark-mute); &:hover { color: var(--on-dark); background: color-mix(in oklch, var(--on-dark) 10%, transparent); } }
+.lockCard .error { background: color-mix(in oklch, var(--acc) 28%, transparent); color: var(--on-dark); }
+.lockCard .form { max-width: none; }
+.lockCard .hint { color: var(--on-dark-faint); }
+
+@media (prefers-reduced-motion: reduce) { .field { transition: none; } }

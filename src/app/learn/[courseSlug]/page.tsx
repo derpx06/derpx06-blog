@@ -5,6 +5,7 @@ import { CourseClient } from "@/components/learn/CourseClient";
 import { toCourseData } from "@/components/learn/course-data";
 import { JsonLd } from "@/components/site/JsonLd";
 import { getCourseBySlug, getCourses } from "@/lib/course-repository";
+import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
 import { baseURL, person } from "@/resources";
 
@@ -48,7 +49,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
         image={course.image}
         author={{ name: person.name, url: `${baseURL}/learn`, image: person.avatar }}
       />
-      <CourseClient course={toCourseData(course)} />
+      <CourseClient course={{ ...toCourseData(course), image: resolveImage(course.image) }} />
     </main>
   );
 }

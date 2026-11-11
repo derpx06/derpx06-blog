@@ -115,12 +115,7 @@ export function LessonEnd({
           {signedIn ? (
             <button
               type="button"
-              className="btn"
-              style={
-                done
-                  ? { background: "var(--acc)", color: "#fff", opacity: 0.7 }
-                  : { background: "var(--acc)", color: "#fff" }
-              }
+              className="btn btnAccent"
               onClick={complete}
               disabled={done}
               aria-pressed={done}
@@ -136,8 +131,7 @@ export function LessonEnd({
           ) : (
             <Link
               href={`/signin?next=${encodeURIComponent(href)}`}
-              className="btn"
-              style={{ background: "var(--acc)", color: "#fff" }}
+              className="btn btnAccent"
             >
               Sign in to track progress <Icon name="arrowRight" size={13} strokeWidth={2.5} />
             </Link>
@@ -145,8 +139,7 @@ export function LessonEnd({
           {next && (
             <Link
               href={next.href}
-              className="btn"
-              style={{ background: "var(--ink)", color: "var(--bg)" }}
+              className="btn btnPrimary"
               onClick={() => {
                 if (signedIn && !done) complete();
               }}

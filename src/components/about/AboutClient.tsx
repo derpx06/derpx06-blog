@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./about.module.scss";
-
 const timeIn = (timeZone: string) =>
   new Date().toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" });
 
@@ -29,7 +27,7 @@ export function CopyEmail({ email }: { email: string }) {
     timer.current = setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <button type="button" className={styles.copy} onClick={onClick}>
+    <button type="button" className="btn btnGhost btnLg" onClick={onClick}>
       {copied ? "Copied ✓" : "Copy"}
     </button>
   );

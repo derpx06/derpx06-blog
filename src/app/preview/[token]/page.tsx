@@ -6,6 +6,7 @@ import { getContentForAdmin } from "@/lib/admin/content-writes";
 import { verifyPreviewToken } from "@/lib/admin/preview-token";
 import { extractHeadings } from "@/lib/headings";
 import { toPiece } from "@/lib/site-data";
+import s from "./preview.module.scss";
 
 // The token is the whole authorisation; nothing here may be cached or indexed.
 export const dynamic = "force-dynamic";
@@ -43,17 +44,10 @@ export default async function PreviewPage({ params }: { params: Promise<{ token:
 
   return (
     <>
-      <div
-        style={{
-          padding: "10px var(--gut)",
-          background: "var(--tint)",
-          borderBottom: "1px solid var(--rule)",
-        }}
-      >
-        <span className="ds-meta ds-meta-s">
-          Preview — {record.status}, not live. This link expires in 30 minutes.{" "}
-          <Link href={`/admin/content/${record.section}/${record.slug}`}>Back to the editor</Link>
-        </span>
+      <div className={s.bar}>
+        <span className={s.state}>{record.status}</span>
+        <span className={s.text}>Preview, not live. This link expires in 30 minutes.</span>
+        <Link href={`/admin/content/${record.section}/${record.slug}`}>Back to the editor</Link>
       </div>
       <ArticleView
         piece={piece}

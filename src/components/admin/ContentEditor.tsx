@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/site/toast";
 import type { ContentSection, ContentStatus } from "@/types/content.types";
+import { AdminIcon } from "./AdminIcon";
 import { MdxCanvas } from "./MdxCanvas";
+import { StatusBadge } from "./ui";
 
 /**
  * The article editor: one WYSIWYG canvas over the real MDX, and nothing else.
@@ -273,35 +275,54 @@ export function ContentEditor({
 
   const errors = problems.filter((problem) => problem.severity === "error");
   const words = record.body.trim() ? record.body.trim().split(/\s+/).length : 0;
-  const saveNote = saving
-    ? "Saving…"
-    : dirty
-      ? "Unsaved changes"
-      : savedAt
-        ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-        : "";
+  const state = saving ? "saving" : dirty ? "dirty" : savedAt ? "saved" : isNew ? "new" : "saved";
+  const stateLabel =
+    state === "saving"
+      ? "Saving…"
+      : state === "dirty"
+        ? "Unsaved changes"
+        : state === "new"
+          ? "Not saved yet"
+          : savedAt
+            ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+            : "All changes saved";
   const cover = record.image.replace(/["\\\n]/g, "");
+  const warnings = problems.length - errors.length;
 
   return (
-    <div className="ds-editor-shell">
-      <div className="ds-editor-bar">
-        <span className={`ds-badge ds-badge-${record.status}`}>{record.status}</span>
-        <span className="ds-admin-mono" role="status">
-          {[saveNote, `${words.toLocaleString()} words`, `${Math.max(1, Math.round(words / 220))} min`]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-        <div className="ds-admin-actions">
-          <button type="button" className="ds-admin-btn" onClick={openPreview}>
+    <div className="adm-editor">
+      <div className="adm-editor-bar">
+        <Link href="/admin/content" className="adm-iconbtn" aria-label="Back to content" title="Back to content">
+          <AdminIcon name="back" size={16} />
+        </Link>
+        <div className="adm-editor-state" role="status">
+          <StatusBadge status={record.status} />
+          <span className={`adm-savestate is-${state === "new" ? "dirty" : state}`}>
+            <i />
+            {stateLabel}
+          </span>
+          <span>
+            {words.toLocaleString("en-US")} words · {Math.max(1, Math.round(words / 220))} min read
+          </span>
+        </div>
+        <div className="adm-actions">
+          <button type="button" className="btn btnQuiet btnSm" onClick={openPreview}>
+            <AdminIcon name="eye" size={15} />
             Preview
           </button>
-          <button type="button" className="ds-admin-btn" onClick={() => save()} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
+          <button
+            type="button"
+            className="btn btnGhost btnSm"
+            onClick={() => save()}
+            disabled={saving || (!dirty && !isNew)}
+            aria-busy={saving || undefined}
+          >
+            Save
           </button>
           {record.status !== "published" ? (
             <button
               type="button"
-              className="ds-admin-btn is-acc"
+              className="btn btnAccent btnSm"
               onClick={() => setStatus("published")}
               disabled={saving || errors.length > 0}
               title={errors.length > 0 ? "Fix the errors in Checks first" : undefined}
@@ -309,25 +330,25 @@ export function ContentEditor({
               Publish
             </button>
           ) : (
-            <button type="button" className="ds-admin-btn" onClick={() => setStatus("draft")}>
+            <button type="button" className="btn btnGhost btnSm" onClick={() => setStatus("draft")}>
               Unpublish
             </button>
           )}
         </div>
       </div>
 
-      <div className="ds-editor-grid">
-        <section className="ds-admin-card ds-editor-card" aria-label="Body">
-          <div className="ds-editor-head">
+      <div className="adm-editor-grid">
+        <section className="adm-card adm-editor-card" aria-label="Body">
+          <div className="adm-editor-head">
             <input
-              className="ds-editor-title"
+              className="adm-editor-title"
               aria-label="Title"
               placeholder="Untitled"
               value={record.title}
               onChange={(event) => set("title", event.target.value)}
             />
             <textarea
-              className="ds-editor-summary"
+              className="adm-editor-summary"
               aria-label="Summary"
               rows={2}
               placeholder="One or two sentences: the dek and the archive row."
@@ -353,18 +374,47 @@ export function ContentEditor({
           </div>
         </section>
 
-        <aside className="ds-editor-aside" aria-label="Settings">
+        <aside className="adm-editor-aside" aria-label="Settings">
+          <section className="adm-panel" aria-live="polite">
+            <h2>
+              Checks
+              <span className={`adm-count ${errors.length ? "is-bad" : warnings ? "is-warn" : "is-ok"}`}>
+                {problems.length === 0 ? "Clear" : problems.length}
+              </span>
+            </h2>
+            <div className="adm-checks">
+              {problems.length === 0 && (
+                <div className="adm-check is-ok">
+                  <AdminIcon name="check" size={14} />
+                  <span>No problems found. Safe to publish.</span>
+                </div>
+              )}
+              {problems.map((problem) => (
+                <div
+                  key={`${problem.rule}-${problem.detail}`}
+                  className={`adm-check${problem.severity === "error" ? " is-error" : ""}`}
+                >
+                  <AdminIcon name="alert" size={14} />
+                  <span>
+                    <code>{problem.rule}</code>
+                    {problem.detail}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <MetadataFields record={record} set={set} isNew={isNew} />
 
-          <section className="ds-admin-panel">
+          <section className="adm-panel">
             <h2>Cover</h2>
             <div
-              className={`ds-editor-cover${cover ? " has-img" : ""}`}
+              className={`adm-cover${cover ? " has-img" : ""}`}
               style={cover ? { backgroundImage: `url("${cover}")` } : undefined}
             >
-              {cover ? "" : "no cover set"}
+              {cover ? "" : "No cover set"}
             </div>
-            <div className="ds-field-row">
+            <div className="adm-field">
               <label htmlFor="f-image">Image path</label>
               <input
                 id="f-image"
@@ -373,47 +423,32 @@ export function ContentEditor({
                 onChange={(event) => set("image", event.target.value)}
                 placeholder="/images/…"
               />
-              <span className="ds-field-hint">Must exist on disk, or crawlers get a 404.</span>
-            </div>
-          </section>
-
-          <section className="ds-admin-panel" aria-live="polite">
-            <h2>Checks</h2>
-            <div className="ds-checks">
-              {problems.length === 0 && <div className="ds-check is-ok">No problems found.</div>}
-              {problems.map((problem) => (
-                <div
-                  key={`${problem.rule}-${problem.detail}`}
-                  className={`ds-check${problem.severity === "error" ? " ds-check-error" : ""}`}
-                >
-                  <code>{problem.rule}</code>
-                  <span>{problem.detail}</span>
-                </div>
-              ))}
+              <span className="adm-hint">Must exist on disk, or crawlers get a 404.</span>
             </div>
           </section>
         </aside>
       </div>
 
       {previewOpen && (
-        <div className="ds-preview-overlay" role="dialog" aria-label="Article preview">
+        <div className="ds-preview-overlay" role="dialog" aria-modal="true" aria-label="Article preview">
           <div className="ds-preview-bar">
             <span>Preview — the real article template</span>
-            <span className="ds-admin-actions">
-              <button type="button" className="ds-admin-btn is-sm" onClick={() => void refreshPreview()}>
+            <span className="adm-actions">
+              <button type="button" className="btn btnGhost btnSm" onClick={() => void refreshPreview()}>
                 Refresh
               </button>
               {previewUrl && (
                 <Link
-                  className="ds-admin-btn is-sm"
+                  className="btn btnGhost btnSm"
                   href={previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open ↗
+                  Open in new tab
+                  <AdminIcon name="external" size={14} />
                 </Link>
               )}
-              <button type="button" className="ds-admin-btn is-sm" onClick={() => setPreviewOpen(false)}>
+              <button type="button" className="btn btnPrimary btnSm" onClick={() => setPreviewOpen(false)}>
                 Close
               </button>
             </span>
@@ -421,7 +456,7 @@ export function ContentEditor({
           {previewUrl ? (
             <iframe className="ds-preview-frame" src={previewUrl} title="Article preview" />
           ) : (
-            <p className="ds-admin-mono" style={{ padding: 16 }}>
+            <p className="adm-hint" style={{ padding: 16 }}>
               Saving the draft, then rendering it…
             </p>
           )}
@@ -443,10 +478,10 @@ function MetadataFields({
   isNew: boolean;
 }) {
   return (
-    <section className="ds-admin-panel">
+    <section className="adm-panel">
       <h2>Details</h2>
 
-      <div className="ds-field-row">
+      <div className="adm-field">
         <label htmlFor="f-section">Section</label>
         <select
           id="f-section"
@@ -461,14 +496,14 @@ function MetadataFields({
             </option>
           ))}
         </select>
-        {!isNew && <span className="ds-field-hint">Move it from the content list.</span>}
+        {!isNew && <span className="adm-hint">Move it from the content list.</span>}
       </div>
 
-      <div className="ds-field-row">
+      <div className="adm-field">
         <label htmlFor="f-slug">Slug</label>
         <input
           id="f-slug"
-          className="ds-field"
+          className="ds-field adm-mono"
           value={record.slug}
           disabled={!isNew}
           onChange={(event) => set("slug", event.target.value)}
@@ -476,7 +511,7 @@ function MetadataFields({
         />
       </div>
 
-      <div className="ds-field-row">
+      <div className="adm-field">
         <label htmlFor="f-tag">Tag</label>
         <input
           id="f-tag"
@@ -487,7 +522,7 @@ function MetadataFields({
         />
       </div>
 
-      <div className="ds-field-row">
+      <div className="adm-field">
         <label htmlFor="f-topics">Topics</label>
         <input
           id="f-topics"
@@ -506,7 +541,7 @@ function MetadataFields({
         />
       </div>
 
-      <div className="ds-field-row">
+      <div className="adm-field">
         <label htmlFor="f-published">Published date</label>
         <input
           id="f-published"
@@ -517,7 +552,7 @@ function MetadataFields({
             set("publishedAt", event.target.value ? new Date(event.target.value).toISOString() : "")
           }
         />
-        <span className="ds-field-hint">Nothing filters on date — a future date is live now.</span>
+        <span className="adm-hint">Nothing filters on date — a future date is live now.</span>
       </div>
     </section>
   );

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import s from "@/components/site/auth.module.scss";
 import { PageAccessForm } from "@/components/site/PageAccessForm";
 
 export const metadata: Metadata = {
@@ -13,15 +12,5 @@ export const metadata: Metadata = {
  * never rendered — which was the whole problem with gating on the client.
  */
 export default function LockedPage() {
-  return (
-    <div className={`wrap ${s.page}`}>
-      <div className={`darkCard ${s.card} ${s.locked}`}>
-        <span className="glow" aria-hidden="true" />
-        <div className={s.inner}>
-          <span className="eyebrow">Restricted</span>
-          <PageAccessForm />
-        </div>
-      </div>
-    </div>
-  );
+  return <PageAccessForm />;
 }

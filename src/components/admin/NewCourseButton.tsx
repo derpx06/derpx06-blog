@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminIcon } from "./AdminIcon";
 import { useToast } from "@/components/site/toast";
 
 /** Creates a draft course and opens its builder. */
@@ -35,8 +36,9 @@ export function NewCourseButton() {
   };
 
   return (
-    <button type="button" className="ds-admin-btn is-ink" onClick={create} disabled={busy}>
-      {busy ? "Creating…" : "New course"}
+    <button type="button" className="btn btnPrimary" onClick={create} disabled={busy} aria-busy={busy || undefined}>
+      <AdminIcon name="plus" size={15} />
+      New course
     </button>
   );
 }

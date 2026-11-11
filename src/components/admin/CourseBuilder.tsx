@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useToast } from "@/components/site/toast";
 import { AdminIcon } from "./AdminIcon";
+import { EmptyState, StatusBadge } from "./ui";
 import type { CourseStatus, CourseTopic } from "@/types/content.types";
 
 /**
@@ -127,24 +128,28 @@ export function CourseBuilder({
 
   return (
     <>
-      <div className="ds-admin-head">
+      <div className="adm-head">
         <div>
-          <h1 className="ds-admin-h1">{course.title}</h1>
-          <span className="ds-admin-sub is-mono">
-            /learn/{course.slug} · {course.topics.length} topic
-            {course.topics.length === 1 ? "" : "s"} · {lessonCount} lesson
-            {lessonCount === 1 ? "" : "s"} ·{" "}
-            <span className={`ds-badge ds-badge-${course.status}`}>{course.status}</span>
-          </span>
+          <h1 className="adm-h1">{course.title || "Untitled course"}</h1>
+          <p className="adm-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 12px" }}>
+            <StatusBadge status={course.status} />
+            <span className="adm-mono">/learn/{course.slug}</span>
+            <span>
+              {course.topics.length} topic{course.topics.length === 1 ? "" : "s"} · {lessonCount} lesson
+              {lessonCount === 1 ? "" : "s"}
+            </span>
+            {saving && <span>Saving…</span>}
+          </p>
         </div>
-        <div className="ds-admin-actions">
-          <Link href={`/learn/${course.slug}`} className="ds-admin-btn" target="_blank">
-            View live ↗
+        <div className="adm-actions">
+          <Link href={`/learn/${course.slug}`} className="btn btnGhost" target="_blank">
+            View live
+            <AdminIcon name="external" size={14} />
           </Link>
           {course.status === "published" ? (
             <button
               type="button"
-              className="ds-admin-btn"
+              className="btn btnGhost"
               disabled={saving}
               onClick={() => patch({ status: "draft" }, "Unpublished.")}
             >
@@ -153,7 +158,7 @@ export function CourseBuilder({
           ) : (
             <button
               type="button"
-              className="ds-admin-btn is-acc"
+              className="btn btnAccent"
               disabled={saving}
               onClick={() => patch({ status: "published" }, "Published.")}
             >
@@ -163,21 +168,22 @@ export function CourseBuilder({
         </div>
       </div>
 
-      <div className="ds-builder">
+      <div className="adm-builder">
         {/* --------------------------------------------------------- topics */}
-        <div className="ds-builder-main">
+        <div className="adm-builder-main">
           {course.topics.length === 0 && (
-            <div className="ds-admin-empty" style={{ border: "1px dashed var(--a-line2)", borderRadius: 12 }}>
-              <b>No topics yet</b>
-              <span>Add a topic to start building the course. Order here is the order readers get.</span>
+            <div className="adm-card">
+              <EmptyState icon="course" title="No topics yet">
+                Add a topic to start building the course. Order here is the order readers get.
+              </EmptyState>
             </div>
           )}
 
           {course.topics.map((topic, topicIndex) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: topics have no id, and including the index is what forces a remount on reorder so the controlled inputs re-read their new values
-            <section className="ds-topic" key={`topic-${topicIndex}-${topic.title}`}>
-              <div className="ds-topic-head">
-                <span className="n">{String(topicIndex + 1).padStart(2, "0")}</span>
+            <section className="adm-card" key={`topic-${topicIndex}-${topic.title}`}>
+              <div className="adm-topic-head">
+                <span className="adm-topic-n">{topicIndex + 1}</span>
                 <input
                   aria-label="Topic title"
                   value={topic.title}
@@ -191,37 +197,37 @@ export function CourseBuilder({
                   }
                   onBlur={() => patch({ topics: course.topics })}
                 />
-                <span className="c">
-                  {topic.links.length} lesson{topic.links.length === 1 ? "" : "s"}
-                </span>
+                <span className="adm-count">{topic.links.length}</span>
                 <button
                   type="button"
-                  className="ds-admin-icon"
+                  className="btn btnGhost btnSm"
+                  onClick={() => addLesson(topicIndex)}
+                  disabled={saving}
+                >
+                  <AdminIcon name="plus" size={14} />
+                  Lesson
+                </button>
+                <button
+                  type="button"
+                  className="adm-iconbtn"
                   disabled={saving || topicIndex === 0}
                   onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex - 1))}
                   aria-label={`Move ${topic.title} up`}
                 >
-                  <AdminIcon name="up" size={13} />
+                  <AdminIcon name="up" size={15} />
                 </button>
                 <button
                   type="button"
-                  className="ds-admin-icon"
+                  className="adm-iconbtn"
                   disabled={saving || topicIndex === course.topics.length - 1}
                   onClick={() => writeTopics(move(course.topics, topicIndex, topicIndex + 1))}
                   aria-label={`Move ${topic.title} down`}
                 >
-                  <AdminIcon name="down" size={13} />
+                  <AdminIcon name="down" size={15} />
                 </button>
                 <button
                   type="button"
-                  className="ds-admin-btn is-sm"
-                  onClick={() => addLesson(topicIndex)}
-                >
-                  + Lesson
-                </button>
-                <button
-                  type="button"
-                  className="ds-admin-icon is-bad"
+                  className="adm-iconbtn is-bad"
                   disabled={saving}
                   aria-label={`Remove ${topic.title}`}
                   onClick={() => {
@@ -238,14 +244,14 @@ export function CourseBuilder({
                     );
                   }}
                 >
-                  <AdminIcon name="trash" />
+                  <AdminIcon name="trash" size={15} />
                 </button>
               </div>
 
               {topic.links.length === 0 && (
-                <div className="ds-lesson">
-                  <span className="ds-admin-mono">No lessons in this topic.</span>
-                </div>
+                <EmptyState title="No lessons in this topic" compact>
+                  Use + Lesson to attach a piece from the learn section.
+                </EmptyState>
               )}
 
               {topic.links.map((link, lessonIndex) => {
@@ -253,48 +259,45 @@ export function CourseBuilder({
 
                 return (
                   // biome-ignore lint/suspicious/noArrayIndexKey: lesson slugs can legitimately collide while a duplicate is being fixed, so position is the only stable identity here
-                  <div className="ds-lesson" key={`lesson-${lessonIndex}-${link.slug}`}>
-                    <span className="n">
+                  <div className="adm-lesson" key={`lesson-${lessonIndex}-${link.slug}`}>
+                    <span className="adm-lesson-n">
                       {topicIndex + 1}.{lessonIndex + 1}
                     </span>
-                    <span className="ds-lesson-title">{link.title}</span>
-                    <span className="ds-lesson-slug">
-                      {link.postSlugs.join(", ") || "no content"}
-                      {missing && " · not published"}
+                    <span className="adm-lesson-main">
+                      <b title={link.title}>{link.title}</b>
+                      <span className={`adm-mono${missing ? " is-bad" : ""}`}>
+                        {link.postSlugs.join(", ") || "no content"}
+                        {missing && " · not published"}
+                      </span>
                     </span>
-                    <span
-                      className={`ds-lesson-dot${missing ? " is-bad" : ""}`}
-                      role="img"
-                      aria-label={missing ? "Broken: piece not published" : "Linked"}
-                    />
-                    <span className="acts">
+                    <span className="adm-acts">
                       <Link
-                        className="ds-admin-btn is-sm"
+                        className={`btn btnSm ${missing ? "btnAccent" : "btnGhost"}`}
                         href={`/admin/content/learn/${link.postSlugs[0] ?? link.slug}?title=${encodeURIComponent(link.title)}`}
                       >
                         {missing ? "Write" : "Edit"}
                       </Link>
                       <button
                         type="button"
-                        className="ds-admin-icon"
+                        className="adm-iconbtn"
                         disabled={saving || lessonIndex === 0}
                         onClick={() => swapLesson(topicIndex, lessonIndex, lessonIndex - 1)}
                         aria-label={`Move ${link.title} up`}
                       >
-                        <AdminIcon name="up" size={13} />
+                        <AdminIcon name="up" size={15} />
                       </button>
                       <button
                         type="button"
-                        className="ds-admin-icon"
+                        className="adm-iconbtn"
                         disabled={saving || lessonIndex === topic.links.length - 1}
                         onClick={() => swapLesson(topicIndex, lessonIndex, lessonIndex + 1)}
                         aria-label={`Move ${link.title} down`}
                       >
-                        <AdminIcon name="down" size={13} />
+                        <AdminIcon name="down" size={15} />
                       </button>
                       <button
                         type="button"
-                        className="ds-admin-icon is-bad"
+                        className="adm-iconbtn is-bad"
                         disabled={saving}
                         aria-label={`Remove ${link.title} from the course`}
                         onClick={() =>
@@ -309,7 +312,7 @@ export function CourseBuilder({
                         }
                         title="Removes it from the course. The piece itself stays."
                       >
-                        <AdminIcon name="trash" size={13} />
+                        <AdminIcon name="trash" size={15} />
                       </button>
                     </span>
                   </div>
@@ -318,16 +321,43 @@ export function CourseBuilder({
             </section>
           ))}
 
-          <button type="button" className="ds-admin-btn is-dashed" onClick={addTopic} disabled={saving}>
-            + Add topic
+          <button type="button" className="adm-add" onClick={addTopic} disabled={saving}>
+            <AdminIcon name="plus" size={15} />
+            Add topic
           </button>
         </div>
 
         {/* ------------------------------------------------------- settings */}
-        <aside className="ds-builder-aside" aria-label="Course settings">
-          <section className="ds-admin-panel">
+        <aside className="adm-builder-aside" aria-label="Course settings">
+          <section className="adm-panel" aria-live="polite">
+            <h2>
+              Checks
+              <span className={`adm-count ${errorCount ? "is-bad" : "is-ok"}`}>
+                {errorCount === 0 ? "Clear" : errorCount}
+              </span>
+            </h2>
+            <div className="adm-checks">
+              {errorCount === 0 && (
+                <div className="adm-check is-ok">
+                  <AdminIcon name="check" size={14} />
+                  <span>Every lesson points at a piece.</span>
+                </div>
+              )}
+              {problems.map((problem) => (
+                <div key={problem.detail} className="adm-check is-error">
+                  <AdminIcon name="alert" size={14} />
+                  <span>
+                    <code>{problem.kind}</code>
+                    {problem.detail}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="adm-panel">
             <h2>Course settings</h2>
-            <div className="ds-field-row">
+            <div className="adm-field">
               <label htmlFor="c-title">Title</label>
               <input
                 id="c-title"
@@ -337,7 +367,7 @@ export function CourseBuilder({
                 onBlur={() => patch({ title: course.title })}
               />
             </div>
-            <div className="ds-field-row">
+            <div className="adm-field">
               <label htmlFor="c-desc">Description</label>
               <textarea
                 id="c-desc"
@@ -347,7 +377,7 @@ export function CourseBuilder({
                 onBlur={() => patch({ description: course.description })}
               />
             </div>
-            <div className="ds-field-row">
+            <div className="adm-field">
               <label htmlFor="c-image">Cover image</label>
               <input
                 id="c-image"
@@ -357,19 +387,6 @@ export function CourseBuilder({
                 onBlur={() => patch({ image: course.image })}
                 placeholder="/images/learn/…"
               />
-            </div>
-          </section>
-
-          <section className="ds-admin-panel" aria-live="polite">
-            <h2>Checks</h2>
-            <div className="ds-checks">
-              {errorCount === 0 && <div className="ds-check is-ok">Every lesson points at a piece.</div>}
-              {problems.map((problem) => (
-                <div key={problem.detail} className="ds-check ds-check-error">
-                  <code>{problem.kind}</code>
-                  <span>{problem.detail}</span>
-                </div>
-              ))}
             </div>
           </section>
         </aside>

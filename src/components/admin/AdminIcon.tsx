@@ -11,6 +11,18 @@ export const ICONS = {
   down: "M12 5v14M5 12l7 7 7-7",
   sun: "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  plus: "M12 5v14M5 12h14",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  alert: "M12 8v5M12 17h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  back: "M19 12H5M12 19l-7-7 7-7",
+  sort: "M8 9l4-4 4 4M8 15l4 4 4-4",
+  inbox: "M3 13h5l1.5 3h5l1.5-3h5M3 13l3-8h12l3 8v6H3z",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  archive: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
+  restore: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
 } as const;
 
 export function AdminIcon({ name, size = 14 }: { name: keyof typeof ICONS; size?: number }) {
@@ -21,7 +33,7 @@ export function AdminIcon({ name, size = 14 }: { name: keyof typeof ICONS; size?
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

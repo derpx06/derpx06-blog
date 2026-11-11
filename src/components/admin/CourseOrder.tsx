@@ -26,10 +26,10 @@ export function CourseOrder({ slugs, index }: { slugs: string[]; index: number }
   };
 
   return (
-    <span style={{ display: "inline-flex", gap: 4 }}>
+    <span className="adm-order">
       <button
         type="button"
-        className="ds-admin-icon is-box"
+        className="adm-iconbtn"
         disabled={busy || index === 0}
         onClick={() => move(-1)}
         aria-label="Move up"
@@ -38,7 +38,7 @@ export function CourseOrder({ slugs, index }: { slugs: string[]; index: number }
       </button>
       <button
         type="button"
-        className="ds-admin-icon is-box"
+        className="adm-iconbtn"
         disabled={busy || index === slugs.length - 1}
         onClick={() => move(1)}
         aria-label="Move down"

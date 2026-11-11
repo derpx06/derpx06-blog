@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useToast } from "@/components/site/toast";
 import { AdminIcon } from "./AdminIcon";
+import { fmtDate } from "./format";
+import { RowMenu, type MenuItem } from "./RowMenu";
+import { EmptyState, StatusBadge } from "./ui";
 import type { ContentStatus } from "@/types/content.types";
 
 /**
@@ -26,7 +29,40 @@ export type Row = {
   words: number;
 };
 
-export function ContentTable({ rows }: { rows: Row[] }) {
+type SortKey = "title" | "section" | "status" | "words" | "updatedAt";
+
+const COLUMNS: { key: SortKey; label: string; num?: boolean; hideSm?: boolean }[] = [
+  { key: "title", label: "Title" },
+  { key: "section", label: "Section", hideSm: true },
+  { key: "status", label: "Status" },
+  { key: "words", label: "Words", num: true, hideSm: true },
+  { key: "updatedAt", label: "Edited", num: true },
+];
+
+export function ContentTable({
+  rows: input,
+  emptyHint,
+}: {
+  rows: Row[];
+  emptyHint?: React.ReactNode;
+}) {
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
+  const rows = useMemo(() => {
+    if (!sort) return input;
+    const { key, dir } = sort;
+    return [...input].sort((a, b) => {
+      const x = a[key];
+      const y = b[key];
+      return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * dir;
+    });
+  }, [input, sort]);
+  // none -> natural direction -> reverse -> none
+  const toggleSort = (key: SortKey) => {
+    const first = key === "title" || key === "section" ? 1 : -1;
+    setSort((cur) =>
+      cur?.key !== key ? { key, dir: first } : cur.dir === first ? { key, dir: first === 1 ? -1 : 1 } : null,
+    );
+  };
   const router = useRouter();
   const { addToast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
@@ -129,103 +165,104 @@ export function ContentTable({ rows }: { rows: Row[] }) {
 
   if (rows.length === 0) {
     return (
-      <div className="ds-admin-card">
-        <div className="ds-admin-empty">
-          <b>Nothing here</b>
-          <span>No pieces match this view. Change the filters or write something new.</span>
-        </div>
+      <div className="adm-card">
+        <EmptyState title="No pieces match this view">
+          {emptyHint ?? "Clear a filter, or start writing something new."}
+        </EmptyState>
       </div>
     );
   }
 
   return (
-    <div className="ds-admin-card">
-      <div className="ds-admin-scroll">
-        <table className="ds-admin-table is-cards">
-          <thead>
-            <tr>
-              <th scope="col">Title</th>
-              <th scope="col">Section</th>
-              <th scope="col">Status</th>
-              <th scope="col">Words</th>
-              <th scope="col">Edited</th>
-              <th scope="col">
-                <span className="ds-sr-only">Actions</span>
+    <div className="adm-card">
+      <table className="adm-table">
+        <thead>
+          <tr>
+            {COLUMNS.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                className={`${col.num ? "is-num" : ""}`}
+                aria-sort={sort?.key === col.key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
+              >
+                <button type="button" className="adm-sort" onClick={() => toggleSort(col.key)}>
+                  {col.label}
+                  <AdminIcon name="sort" size={12} />
+                </button>
               </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const key = `${row.section}/${row.slug}`;
-              const working = busy === key;
+            ))}
+            <th scope="col" className="is-num">
+              <span className="srOnly">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const key = `${row.section}/${row.slug}`;
+            const working = busy === key;
+            const editHref = `/admin/content/${row.section}/${row.slug}`;
+            const published = row.status === "published";
+            const archived = row.status === "archived";
 
-              return (
-                <tr key={key}>
-                  <td>
-                    <Link href={`/admin/content/${row.section}/${row.slug}`} className="ttl">
-                      {row.title}
-                      <span className="ds-admin-mono">
-                        /{row.section}/{row.slug}
-                      </span>
-                    </Link>
-                  </td>
-                  <td className="mono" data-label="Section">
-                    {row.section}
-                  </td>
-                  <td>
-                    <span className={`ds-badge ds-badge-${row.status}`}>{row.status}</span>
-                  </td>
-                  <td className="num" data-label="Words">
-                    {row.words || "—"}
-                  </td>
-                  <td className="num" data-label="Edited">
-                    {row.updatedAt ? row.updatedAt.slice(0, 10) : "—"}
-                  </td>
-                  <td className="acts-cell">
-                    <span className="acts">
-                      <button
-                        type="button"
-                        className="ds-admin-btn is-sm"
-                        disabled={working}
-                        onClick={() => setStatus(row, row.status === "published" ? "draft" : "published")}
-                      >
-                        {row.status === "published" ? "Unpublish" : "Publish"}
-                      </button>
-                      <button
-                        type="button"
-                        className="ds-admin-btn is-sm"
-                        disabled={working}
-                        onClick={() => setStatus(row, row.status === "archived" ? "draft" : "archived")}
-                      >
-                        {row.status === "archived" ? "Restore" : "Archive"}
-                      </button>
-                      <button
-                        type="button"
-                        className="ds-admin-btn is-sm"
-                        disabled={working}
-                        onClick={() => duplicate(row)}
-                      >
-                        Duplicate
-                      </button>
-                      <button
-                        type="button"
-                        className="ds-admin-icon is-bad"
-                        disabled={working}
-                        onClick={() => purge(row)}
-                        aria-label={`Delete ${row.title} permanently`}
-                        title="Permanent — asks for confirmation"
-                      >
-                        <AdminIcon name="trash" />
-                      </button>
+            // one primary action per row; everything else lives in the menu
+            const primary = published ? (
+              <Link href={editHref} className="btn btnGhost btnSm">
+                Edit
+              </Link>
+            ) : archived ? (
+              <button type="button" className="btn btnGhost btnSm" disabled={working} onClick={() => setStatus(row, "draft")}>
+                Restore
+              </button>
+            ) : (
+              <button type="button" className="btn btnAccent btnSm" disabled={working} onClick={() => setStatus(row, "published")}>
+                Publish
+              </button>
+            );
+
+            const items: MenuItem[] = [
+              { label: "Edit", icon: "edit", href: editHref },
+              ...(published ? [{ label: "View on site", icon: "external" as const, href: `/${row.section}/${row.slug}`, external: true }] : []),
+              { label: "Duplicate as draft", icon: "copy", onSelect: () => duplicate(row) },
+              ...(published ? [{ label: "Unpublish", icon: "eye" as const, onSelect: () => setStatus(row, "draft") }] : []),
+              ...(published || archived ? [] : [{ label: "Archive", icon: "archive" as const, onSelect: () => setStatus(row, "archived") }]),
+              ...(published ? [{ label: "Archive", icon: "archive" as const, onSelect: () => setStatus(row, "archived") }] : []),
+              ...(archived ? [{ label: "Restore to drafts", icon: "restore" as const, onSelect: () => setStatus(row, "draft") }] : []),
+              { type: "sep" },
+              { label: "Delete permanently…", icon: "trash", danger: true, onSelect: () => purge(row) },
+            ];
+
+            return (
+              <tr key={key} className={working ? "is-busy" : undefined}>
+                <td className="is-title">
+                  <Link href={editHref} className="adm-ttl" title={row.title}>
+                    <b>{row.title}</b>
+                    <span className="adm-mono">
+                      /{row.section}/{row.slug}
                     </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div className="ds-admin-foot">
+                  </Link>
+                </td>
+                <td className="adm-cap is-hide-sm">{row.section}</td>
+                <td className="is-status">
+                  <StatusBadge status={row.status} />
+                </td>
+                <td className="is-num adm-n is-hide-sm" data-label="Words">
+                  {row.words ? row.words.toLocaleString("en-US") : "—"}
+                </td>
+                <td className="is-num adm-date" data-label="Edited">
+                  {fmtDate(row.updatedAt)}
+                </td>
+                <td className="is-act">
+                  <span className="adm-acts">
+                    {primary}
+                    <RowMenu label={`More actions for ${row.title}`} items={items} disabled={working} />
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="adm-foot">
         <span>
           {rows.length} piece{rows.length === 1 ? "" : "s"}
         </span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { AdminEdit } from "@/components/site/AdminEdit";
 import { Icon } from "@/components/site/icons";
+import { Reveal } from "@/components/site/Reveal";
 import type { Piece } from "@/lib/pieces";
 import { formatShortDate } from "@/lib/pieces";
 import { SaveIcon } from "./SaveIcon";
@@ -42,13 +43,11 @@ function useTagFromUrl(items: ListItem[], setTag: (tag: string) => void) {
 }
 
 export type ListConfig = {
-  eyebrow: string; // "Writing"
   unit: string; // "essays"
   title: string;
   accent: string;
   desc: string;
   search: string;
-  note: string;
   tone: Tone;
   adminHref?: string;
 };
@@ -83,115 +82,100 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
     for (const it of items) if (it.tag) m.set(it.tag, (m.get(it.tag) ?? 0) + 1);
     return [...m];
   }, [items]);
-  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const chips: [string, number][] = [["All", items.length], ...counts];
 
   const query = q.trim();
   const shown = items.filter((it) => (tag === "All" || it.tag === tag) && matches(it, query));
+  const filtered = shown.length !== items.length;
+  // The lead piece is only "latest" while nothing is filtered out.
   const [feat, ...rest] = shown;
-  const recent = items.slice(0, 3);
   const reset = () => { setQ(""); setTag("All"); };
 
   return (
-    <div className={`wrap ${s.page}`} style={toneVars(cfg.tone)}>
-      <header className={s.head} style={{ "--g": cfg.tone === "violet" ? "var(--accMark)" : "var(--amberSoft)" } as CSSProperties}>
-        <div className={s.glow} aria-hidden="true" />
-        <div className={s.copy}>
-          <span className={s.badge}><i />{cfg.eyebrow} · {items.length} {cfg.unit}</span>
+    <div style={toneVars(cfg.tone)}>
+      <header className={s.head}>
+        <div className={`wrap ${s.headIn}`}>
           <h1 className={s.h1}>{cfg.title} <span>{cfg.accent}</span></h1>
           <p className={s.desc}>{cfg.desc}</p>
-          <label className={s.search}>
-            <Icon name="search" size={17} />
-            <span className="srOnly">{cfg.search}</span>
-            <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.search} />
-            {q ? (
-              <button type="button" className={s.clear} aria-label="Clear search" onClick={() => setQ("")}><Icon name="x" size={14} /></button>
-            ) : (
-              <kbd>/</kbd>
-            )}
-          </label>
-          <div className={s.stats}>
-            {top.map(([t, n]) => (
-              <span key={t} style={tone(t)}><i />{t}<small>{n}</small></span>
+          <div className={s.tools}>
+            <label className={s.search}>
+              <Icon name="search" size={18} />
+              <span className="srOnly">{cfg.search}</span>
+              <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={cfg.search} />
+              {q ? (
+                <button type="button" className={s.clear} aria-label="Clear search" onClick={() => setQ("")}><Icon name="x" size={14} /></button>
+              ) : (
+                <kbd>/</kbd>
+              )}
+            </label>
+            <span className={s.count} aria-live="polite">
+              <b>{filtered ? shown.length : items.length}</b> {filtered ? `of ${items.length} ` : ""}{cfg.unit}
+            </span>
+            {cfg.adminHref && <span className={s.admin}><AdminEdit href={cfg.adminHref} variant="mini" /></span>}
+          </div>
+          <fieldset className={s.chips} aria-label="Filter by topic">
+            {chips.map(([k, n]) => (
+              <button key={k} type="button" className={s.chip} aria-pressed={tag === k} onClick={() => setTag(k)}>{k}<small>{n}</small></button>
+            ))}
+          </fieldset>
+        </div>
+      </header>
+
+      <section className={s.body} aria-label={cfg.title}>
+        <div className={`wrap ${s.bodyIn}`}>
+          {feat && (
+            <Reveal>
+              <article className={s.feat} style={tone(feat.tag)}>
+                <div className={s.featMedia}>
+                  {feat.image ? (
+                    // biome-ignore lint/performance/noImgElement: SVG diagrams, object-fit contain
+                    <img src={feat.image} alt="" loading="lazy" />
+                  ) : (
+                    <span className={s.initial} aria-hidden="true">{markOf(feat.title)}</span>
+                  )}
+                  <span className={s.save}><SaveIcon piece={saveTarget(feat)} /></span>
+                </div>
+                <div className={s.featBody}>
+                  <span className={s.tag}>{filtered ? feat.tag : `Latest · ${feat.tag}`}</span>
+                  <Link href={feat.href} className={s.featTitle}>{feat.title}</Link>
+                  <p className={s.summary}>{feat.summary}</p>
+                  <span className={s.featFoot}>
+                    <span className="btn btnPrimary btnLg">Read it</span>
+                    <span className={s.date}>{formatShortDate(feat.publishedAt)} · {feat.minutes} min</span>
+                  </span>
+                </div>
+              </article>
+            </Reveal>
+          )}
+
+          {shown.length === 0 && (
+            <div className={s.empty}>
+              <b>Nothing matches &ldquo;{query || tag}&rdquo;</b>
+              <span>Try a shorter word, or clear the filters to see all {items.length} {cfg.unit}.</span>
+              <button type="button" className="btn btnPrimary" onClick={reset}>Clear filters</button>
+            </div>
+          )}
+
+          <div className={s.grid}>
+            {rest.map((it, i) => (
+              <Reveal key={it.slug} delay={(i % 3) * 70}>
+                <article className={s.cardItem} style={tone(it.tag)}>
+                  <div className={s.media}>
+                    <Cover it={it} />
+                    <span className={s.save}><SaveIcon piece={saveTarget(it)} /></span>
+                  </div>
+                  <div className={s.cardBody}>
+                    <span className={s.tag}>{it.tag}</span>
+                    <Link href={it.href} className={s.title}>{it.title}</Link>
+                    <p className={s.summary}>{it.summary}</p>
+                    <span className={s.cardFoot}><span>{formatShortDate(it.publishedAt)} · {it.minutes} min</span><b>Read →</b></span>
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
-        {recent.length > 0 && (
-          <section className={s.device} aria-label="Recently added">
-            <div className={s.deviceTint} aria-hidden="true" />
-            <div className={s.deviceBody}>
-              <div className={s.notch} aria-hidden="true"><i /></div>
-              <div className={s.deviceHead}><b>Recently added</b><span>{items.length} {cfg.unit}</span></div>
-              {recent.map((it) => (
-                <Link key={it.slug} href={it.href} className={s.recent} style={tone(it.tag)}>
-                  <span className={s.mark} aria-hidden="true">{markOf(it.title)}</span>
-                  <span className={s.recentText}><b>{it.title}</b><span>{[it.tag, formatShortDate(it.publishedAt)].filter(Boolean).join(" · ")}</span></span>
-                </Link>
-              ))}
-            </div>
-            <div className={s.note} aria-hidden="true"><b>How I write these</b><span>{cfg.note}</span></div>
-          </section>
-        )}
-      </header>
-      <div className={s.rule} />
-
-      <fieldset className={s.chips} aria-label="Filter by topic">
-        {chips.map(([k, n]) => (
-          <button key={k} type="button" className={s.chip} aria-pressed={tag === k} onClick={() => setTag(k)}>{k}<small>{n}</small></button>
-        ))}
-        {cfg.adminHref && <span className={s.admin}><AdminEdit href={cfg.adminHref} variant="mini" /></span>}
-      </fieldset>
-
-      <p className="srOnly" aria-live="polite">{shown.length} of {items.length} {cfg.unit}</p>
-
-      {feat && (
-        <article className={s.feat} style={tone(feat.tag)}>
-          <div className={s.featMedia}>
-            {feat.image ? (
-              // biome-ignore lint/performance/noImgElement: SVG diagrams, object-fit contain
-              <img src={feat.image} alt="" loading="lazy" />
-            ) : (
-              <span className={s.featMark}><span className={s.initial} aria-hidden="true">{markOf(feat.title)}</span><span>{feat.tag}</span></span>
-            )}
-            <span className={s.latest}>LATEST</span>
-            <span className={s.save}><SaveIcon piece={saveTarget(feat)} /></span>
-          </div>
-          <div className={s.featBody}>
-            <span className={s.tag}>{feat.tag}</span>
-            <Link href={feat.href} className={s.featTitle}>{feat.title}</Link>
-            <span className={s.summary}>{feat.summary}</span>
-            <span className={s.featFoot}>
-              <span className={s.featBtn}>Read the notes →</span>
-              <span className={s.date}>{formatShortDate(feat.publishedAt)} · {feat.minutes} min</span>
-            </span>
-          </div>
-        </article>
-      )}
-
-      {shown.length === 0 && (
-        <div className={s.empty}>
-          <b>Nothing matches &ldquo;{query || tag}&rdquo;</b>
-          <span>Try a shorter word, or clear the filters to see everything again.</span>
-          <button type="button" onClick={reset}>Clear search</button>
-        </div>
-      )}
-
-      <div className={s.grid}>
-        {rest.map((it) => (
-          <article key={it.slug} className={s.cardItem} style={tone(it.tag)}>
-            <div className={s.media}>
-              <Cover it={it} />
-              <span className={s.save}><SaveIcon piece={saveTarget(it)} /></span>
-            </div>
-            <div className={s.cardBody}>
-              <span className={s.tag}>{it.tag}</span>
-              <Link href={it.href} className={s.title}>{it.title}</Link>
-              <p className={s.summary}>{it.summary}</p>
-              <span className={s.cardFoot}><span>{formatShortDate(it.publishedAt)}</span><b>Read →</b></span>
-            </div>
-          </article>
-        ))}
-      </div>
+      </section>
     </div>
   );
 }
@@ -201,13 +185,11 @@ export function WritingList({ items, adminHref }: { items: ListItem[]; adminHref
     <ListPage
       items={items}
       cfg={{
-        eyebrow: "Writing",
         unit: "essays",
         title: "Essays on what I",
         accent: "got wrong.",
         desc: "Essays on things I've been figuring out — distributed systems, databases, infrastructure. Each one starts from something I got wrong.",
         search: "Search essays",
-        note: "Start from a mistake I made, then work out why it happened.",
         tone: "amber",
         adminHref,
       }}

@@ -77,25 +77,27 @@ export function ArticleLayout({
         {lesson && <LessonCrumb lesson={lesson} />}
 
         <header className={s.header}>
-          <nav aria-label="Breadcrumb" className={s.crumbs}>
-            <Link href={back.href}>{back.label}</Link>
-            {piece.tag && (
-              <>
-                <span aria-hidden="true">/</span>
-                <span className={s.crumbTag}>{piece.tag}</span>
-              </>
-            )}
-          </nav>
+          {!lesson && (
+            <nav aria-label="Breadcrumb" className={s.crumbs}>
+              <Link href={back.href}>{back.label}</Link>
+              {piece.tag && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <span className={s.crumbTag}>{piece.tag}</span>
+                </>
+              )}
+            </nav>
+          )}
           <h1 className={s.h1}>{piece.title}</h1>
           {summary && <p className={s.summary}>{summary}</p>}
           {image && !lesson && (
             <figure className={s.hero}>
-              <Image src={image} alt="" width={1200} height={630} priority sizes="(max-width: 760px) 100vw, 760px" />
+              <Image src={image} alt="" width={1200} height={630} priority sizes="(max-width: 1240px) 100vw, 1200px" />
             </figure>
           )}
           <div className={s.meta}>
             <span className={s.byline}>
-              <Image className={s.avatar} src={person.avatar} alt="" width={32} height={32} sizes="32px" />
+              <Image className={s.avatar} src={person.avatar} alt="" width={38} height={38} sizes="38px" />
               <span className={s.bylineText}>
                 <b>{person.name}</b>
                 <span>{metaLine}</span>
@@ -127,7 +129,7 @@ export function ArticleLayout({
               <>
                 <ShareRow title={piece.title} url={url} />
                 <div className={s.author}>
-                  <Image src={person.avatar} alt="" width={52} height={52} sizes="52px" />
+                  <Image src={person.avatar} alt="" width={56} height={56} sizes="56px" />
                   <div className={s.authorText}>
                     <b>Written by {person.name}</b>
                     <span>
@@ -154,7 +156,7 @@ function LessonCrumb({ lesson }: { lesson: LessonProps }) {
       <div className={s.crumbPath}>
         <Link href={learn.path}>{learn.label}</Link>
         <i>/</i>
-        <Link href={`/learn/${lesson.course.slug}`} style={{ color: "var(--ink)" }}>
+        <Link href={`/learn/${lesson.course.slug}`} style={{ color: "var(--ink)", fontWeight: 600 }}>
           {lesson.course.title}
         </Link>
         <i>/</i>

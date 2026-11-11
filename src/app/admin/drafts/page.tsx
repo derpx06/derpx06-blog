@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { ContentTable } from "@/components/admin/ContentTable";
 import { listContent } from "@/lib/admin/content-writes";
 
@@ -16,29 +17,33 @@ export default async function DraftsPage() {
 
   return (
     <>
-      <div className="ds-admin-head">
+      <div className="adm-head">
         <div>
-          <h1 className="ds-admin-h1">Drafts</h1>
-          <span className="ds-admin-sub" style={{ maxWidth: "60ch" }}>
+          <h1 className="adm-h1">Drafts</h1>
+          <p className="adm-sub">
             Nothing here is on the site. Publishing runs the editorial checks first and refuses if
             anything would render wrong.
-          </span>
+          </p>
         </div>
-        <Link href="/admin/content/new" className="ds-admin-btn is-ink">
-          New piece
-        </Link>
+        <div className="adm-actions">
+          <Link href="/admin/content/new" className="btn btnPrimary">
+            <AdminIcon name="plus" size={15} />
+            New piece
+          </Link>
+        </div>
       </div>
 
-      <ContentTable rows={drafts.items} />
+      <ContentTable
+        rows={drafts.items}
+        emptyHint="No drafts waiting. Start a new piece and it will collect here until you publish it."
+      />
 
       {archived.items.length > 0 && (
         <>
-          <div className="ds-admin-head">
+          <div className="adm-section-head">
             <div>
-              <h2 className="ds-admin-h1" style={{ fontSize: 18 }}>
-                Archived
-              </h2>
-              <span className="ds-admin-sub">Off the site, still recoverable.</span>
+              <h2 className="adm-h2">Archived</h2>
+              <p className="adm-sub">Off the site, still recoverable.</p>
             </div>
           </div>
           <ContentTable rows={archived.items} />

@@ -1,14 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Icon } from "./icons";
+import { LogoMark } from "./Logo";
+import { PixelShades } from "./PixelShades";
 import s from "./auth.module.scss";
 
 type Mode = "signin" | "signup";
 
-/** Shared sign-in / sign-up form; sits inside the dark card on /signin and /signup. */
+const COPY = {
+  signin: {
+    title: "Pick up where you stopped.",
+    body: "Your saved pieces and your place in each notebook, on any device.",
+    form: "Sign in",
+    sub: "Welcome back.",
+  },
+  signup: {
+    title: "Keep your place in the notebook.",
+    body: "An account remembers what you saved and which lessons you finished. Nothing else.",
+    form: "Create your account",
+    sub: "Takes ten seconds. Email and a password.",
+  },
+};
+
+/** Shared sign-in / sign-up screen: value panel on one side, form on the other. */
 export function AuthForm({ mode }: { mode: Mode }) {
   const [next, setNext] = useState("/");
+  const id = useId();
 
   // Same reason as the archive: keep the form in the server-rendered HTML.
   useEffect(() => {
@@ -19,6 +38,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -45,73 +65,104 @@ export function AuthForm({ mode }: { mode: Mode }) {
   };
 
   const other = `${mode === "signup" ? "/signin" : "/signup"}${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`;
+  const c = COPY[mode];
+  const errId = `${id}-err`;
 
   return (
-    <form className={s.form} onSubmit={submit}>
-      {mode === "signup" && (
-        <>
-          <label className={s.label} htmlFor="auth-name">
-            Name
-          </label>
-          <input
-            id="auth-name"
-            className={s.field}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="name"
-          />
-        </>
-      )}
+    <div className={`wrap ${s.page}`}>
+      <div className={s.split}>
+        <aside className={`darkCard ${s.panel}`}>
+          <span className="glow" aria-hidden="true" />
+          <div className={s.panelInner}>
+            <PixelShades className={s.shades} width={96} />
+            <h1 className={s.h1}>{c.title}</h1>
+            <p className={s.p}>{c.body}</p>
+          </div>
+          <ul className={s.perks}>
+            <li>
+              <span className={s.perkIcon}><Icon name="bookmark" size={16} /></span>
+              <span><b>Saved pieces</b>Bookmark an essay or explainer and find it again.</span>
+            </li>
+            <li>
+              <span className={s.perkIcon}><Icon name="check" size={16} /></span>
+              <span><b>Your place in each notebook</b>Finished lessons stay ticked, wherever you read.</span>
+            </li>
+          </ul>
+          <Link href="/" className={s.back}>
+            <Icon name="chevronLeft" size={14} /> Back to the site
+          </Link>
+        </aside>
 
-      <label className={s.label} htmlFor="auth-email">
-        Email
-      </label>
-      <input
-        id="auth-email"
-        className={s.field}
-        type="email"
-        required
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        autoComplete="email"
-      />
+        <div className={s.formSide}>
+          <div className={s.formHead}>
+            <LogoMark size={28} />
+            <h2 className={s.formTitle}>{c.form}</h2>
+            <p className={s.formSub}>{c.sub}</p>
+          </div>
 
-      <label className={s.label} htmlFor="auth-password">
-        Password
-      </label>
-      <input
-        id="auth-password"
-        className={s.field}
-        type="password"
-        required
-        minLength={mode === "signup" ? 8 : undefined}
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        autoComplete={mode === "signup" ? "new-password" : "current-password"}
-      />
-      {mode === "signup" && <span className={s.hint}>At least 8 characters.</span>}
+          <form className={s.form} onSubmit={submit}>
+            {mode === "signup" && (
+              <div className={s.group}>
+                <label className={s.label} htmlFor={`${id}-name`}>Name <span className={s.hint}>(optional)</span></label>
+                <input id={`${id}-name`} className={s.field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              </div>
+            )}
 
-      {error && (
-        <span className={s.error} role="alert">
-          {error}
-        </span>
-      )}
+            <div className={s.group}>
+              <label className={s.label} htmlFor={`${id}-email`}>Email</label>
+              <input
+                id={`${id}-email`}
+                className={s.field}
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errId : undefined}
+              />
+            </div>
 
-      <button type="submit" className={`btnAccent ${s.submit}`} disabled={busy}>
-        {busy ? "One moment…" : mode === "signup" ? "Create account" : "Sign in"}
-      </button>
+            <div className={s.group}>
+              <label className={s.label} htmlFor={`${id}-password`}>Password</label>
+              <div className={s.control}>
+                <input
+                  id={`${id}-password`}
+                  className={s.field}
+                  type={show ? "text" : "password"}
+                  required
+                  minLength={mode === "signup" ? 8 : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? errId : mode === "signup" ? `${id}-hint` : undefined}
+                />
+                <button type="button" className={s.toggle} onClick={() => setShow((v) => !v)} aria-pressed={show} aria-controls={`${id}-password`}>
+                  {show ? "Hide" : "Show"}
+                </button>
+              </div>
+              {mode === "signup" && <span id={`${id}-hint`} className={s.hint}>At least 8 characters.</span>}
+            </div>
 
-      <span className={s.alt}>
-        {mode === "signup" ? (
-          <>
-            Already have an account? <Link href={other}>Sign in</Link>
-          </>
-        ) : (
-          <>
-            No account yet? <Link href={other}>Create one</Link>
-          </>
-        )}
-      </span>
-    </form>
+            {error && (
+              <div id={errId} className={s.error} role="alert">{error}</div>
+            )}
+
+            <button type="submit" className={`btnAccent btnLg ${s.submit}`} disabled={busy} aria-busy={busy}>
+              {mode === "signup" ? "Create account" : "Sign in"}
+            </button>
+
+            <p className={s.alt}>
+              {mode === "signup" ? (
+                <>Already have an account? <Link href={other}>Sign in</Link></>
+              ) : (
+                <>New here? <Link href={other}>Create an account</Link></>
+              )}
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 }

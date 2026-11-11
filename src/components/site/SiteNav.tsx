@@ -59,7 +59,7 @@ function useSearch() {
   return { q, setQ, load, needle, results, loading: !!needle && !docs };
 }
 
-/** Sticky 64px bar: brand, primary links, search with live results, theme, subscribe, reader controls. */
+/** Sticky 64px bar: brand, primary links, search with live results, theme, reader controls. */
 export function SiteNav() {
   const pathname = usePathname() || "/";
   const { ready, signedIn, user, isAdmin, saved } = useReader();
@@ -172,7 +172,6 @@ export function SiteNav() {
           ) : (
             <Link href={`/signin?next=${encodeURIComponent(pathname)}`} className={s.ghost}>Sign in</Link>
           )}
-          <a href="#subscribe" className={s.cta}>Subscribe</a>
           <button type="button" className={s.menuBtn} onClick={() => { setMenu((v) => !v); setAccount(false); }} aria-expanded={menu} aria-label="Menu">
             <Icon name={menu ? "x" : "menu"} size={17} />
           </button>
@@ -187,7 +186,6 @@ export function SiteNav() {
           <Link href="/saved" className={s.mItem} aria-current={current("/saved")}>Saved{count > 0 && <span className={s.mCount}>{count}</span>}</Link>
           {!signedIn && ready && <Link href={`/signin?next=${encodeURIComponent(pathname)}`} className={s.mItem}>Sign in</Link>}
           <div className={s.mSearch}>{box("nav-search-m")}{resultList}</div>
-          <a href="#subscribe" className={s.mCta}>Subscribe to the weekly letter</a>
         </div>
       )}
       {account && user && (
