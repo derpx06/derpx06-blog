@@ -38,9 +38,9 @@
 .done { display: flex; align-items: center; gap: 8px; font: 600 14px/1.4 var(--font-archivo); color: #7cf0a6; }
 .note { font: 400 13px/1.5 var(--font-jbmono); color: var(--f-faint); }
 
-/* ---- giant wordmark: centred, cropped a little by the status bar ---- */
-.mark { display: flex; align-items: flex-end; justify-content: center; height: clamp(96px, 15vw, 214px); overflow: hidden; padding: 0 var(--gutter); user-select: none; }
-.markText { display: block; text-align: center; font: 800 clamp(64px, 17.5vw, 250px)/0.78 var(--font-archivo); font-stretch: 86%; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28); transform: translateY(8%); white-space: nowrap; transition: color 0.5s, -webkit-text-stroke-color 0.5s; }
+/* ---- giant wordmark: centred, fully visible (the p keeps its tail) ---- */
+.mark { display: flex; align-items: flex-end; justify-content: center; padding: clamp(8px, 2vw, 28px) var(--gutter) clamp(14px, 2.4vw, 34px); user-select: none; }
+.markText { display: block; text-align: center; font: 800 clamp(64px, 17.5vw, 250px)/1 var(--font-archivo); font-stretch: 86%; letter-spacing: -0.05em; padding-right: 0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28); white-space: nowrap; transition: color 0.5s, -webkit-text-stroke-color 0.5s; }
 .mark:hover .markText { color: rgba(185, 157, 251, 0.14); -webkit-text-stroke-color: rgba(185, 157, 251, 0.7); }
 
 /* ---- vim-style status bar ---- */
