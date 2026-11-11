@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import s from "@/components/about/about.module.scss";
 import { CopyEmail, LocalTime } from "@/components/about/AboutClient";
+import { Reveal } from "@/components/site/Reveal";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
@@ -34,7 +35,7 @@ export default function About() {
   const plain = achievements.filter((a) => !a.href);
 
   return (
-    <main id="main" className={`wrap ${s.page}`}>
+    <main id="main" className={s.page}>
       <JsonLd
         as="webPage"
         baseURL={baseURL}
@@ -45,24 +46,31 @@ export default function About() {
       />
 
       <header className={s.head}>
-        {portrait && <Image src={portrait} alt={person.name} width={200} height={200} priority className={s.avatar} />}
-        <div className={s.headCopy}>
-          <span className={s.eyebrow}>About · {person.location}</span>
-          <h1 className={s.h1}>A student, learning in public.</h1>
-          <p className={s.lede}>
-            I&apos;m derpx06 — a student working through system design, distributed systems and databases. I&apos;m not a tutor; this is my notebook. I write
-            down what I read, what I got wrong, and what finally made it click, so others studying the same thing can skip a few dead ends.
-          </p>
-          <div className={s.actions}>
-            <a className={s.btn} href={`mailto:${person.email}`}>Email me</a>
-            <a className={s.btnGhost} href={RESUME} target="_blank" rel="noopener">Résumé (PDF)</a>
+        <div className={`wrap ${s.headIn}`}>
+          <div className={s.headCopy}>
+            <h1 className={s.h1}>A student, learning in public.</h1>
+            <p className={s.lede}>
+              I&apos;m derpx06, a student working through system design, distributed systems and databases. I&apos;m not a tutor; this is my notebook. I write
+              down what I read, what I got wrong, and what finally made it click, so others studying the same thing can skip a few dead ends.
+            </p>
+            <div className={s.actions}>
+              <a className="btn btnAccent btnLg" href={`mailto:${person.email}`}>Email me</a>
+              <a className="btn btnGhost btnLg" href={RESUME} target="_blank" rel="noopener">Résumé (PDF)</a>
+            </div>
           </div>
+          {portrait && (
+            <div className={s.portrait}>
+              <Image src={portrait} alt={person.name} width={400} height={400} priority className={s.avatar} />
+              <span className={s.place}>{person.location}</span>
+            </div>
+          )}
         </div>
       </header>
 
-      <div className={s.cols}>
+      <section className={s.band}>
+        <div className={`wrap ${s.cols}`}>
         <section aria-labelledby="exp-h" className={s.col}>
-          <h2 id="exp-h" className={s.eyebrow}>Experience</h2>
+          <h2 id="exp-h" className={s.h2}>Experience</h2>
           {about.work.experiences.map((r) => (
             <div key={`${r.company}-${r.role}`} className={s.item}>
               <span className={s.itemHead}><span className={s.itemTitle}>{r.role}</span><span className={s.when}>{r.timeframe}</span></span>
@@ -75,7 +83,7 @@ export default function About() {
               ))}
             </div>
           ))}
-          <h2 className={`${s.eyebrow} ${s.gap}`}>{about.studies.title}</h2>
+          <h2 className={`${s.h2} ${s.gap}`}>{about.studies.title}</h2>
           {about.studies.institutions.map((inst) => (
             <div key={inst.name} className={s.plain}>
               <span className={s.itemTitle}>{inst.name}</span>
@@ -85,7 +93,7 @@ export default function About() {
         </section>
 
         <section aria-labelledby="skills-h" className={`${s.col} ${s.skills}`}>
-          <h2 id="skills-h" className={s.eyebrow}>Tools I use</h2>
+          <h2 id="skills-h" className={s.h2}>Tools I use</h2>
           {about.technical.skills.map((k) => (
             <div key={k.title} className={s.group}>
               <span className={s.groupTitle}>{k.title}</span>
@@ -99,17 +107,21 @@ export default function About() {
             </div>
           ) : null}
         </section>
-      </div>
+        </div>
+      </section>
 
       <section id="projects" aria-labelledby="proj-h" className={s.block}>
-        <h2 id="proj-h" className={s.eyebrow}>Built outside work</h2>
+        <div className={`wrap ${s.blockIn}`}>
+        <h2 id="proj-h" className={s.h2}>Built outside work</h2>
         <div className={s.cards}>
-          {projects.map((p) => (
-            <a key={p.name} className={s.card} href={p.href} target="_blank" rel="noopener">
-              <span className={s.cardHead}>{p.name}<span aria-hidden="true">↗</span></span>
-              <span className={s.stack}>{p.stack}</span>
-              <span className={s.text}>{p.description}</span>
-            </a>
+          {projects.map((p, i) => (
+            <Reveal key={p.name} delay={(i % 3) * 70}>
+              <a className={s.card} href={p.href} target="_blank" rel="noopener">
+                <span className={s.cardHead}>{p.name}<span aria-hidden="true">↗</span></span>
+                <span className={s.stack}>{p.stack}</span>
+                <span className={s.text}>{p.description}</span>
+              </a>
+            </Reveal>
           ))}
         </div>
         {(plain.length > 0 || linked.length > 0) && (
@@ -119,22 +131,22 @@ export default function About() {
           </ul>
         )}
         {github && <a className={s.more} href={github} target="_blank" rel="noopener">All projects on GitHub ↗</a>}
+        </div>
       </section>
 
       <section id="contact" aria-labelledby="contact-h" className={s.contact}>
-        <div className={s.contactCopy}>
-          <span className={s.eyebrow}>Say hello</span>
+        <div className={`wrap ${s.contactIn}`}>
           <h2 id="contact-h" className={s.contactH}>Interesting problem, teaching collab, or a correction?</h2>
-          <span className={s.text}>All three are welcome. I read everything. · {city} · <LocalTime timeZone={person.timeZone} /></span>
-        </div>
-        <div className={s.contactBtns}>
-          <a className={s.btn} href={`mailto:${person.email}`}>Email me</a>
-          <CopyEmail email={person.email} />
-        </div>
-        <div className={s.socials}>
-          {socials.map((x) => (
-            <a key={x.name} className={s.social} href={x.link} target="_blank" rel="noopener">{x.name}<small>{handle(x.link)}</small></a>
-          ))}
+          <p className={s.lede}>All three are welcome. I read everything. {city}, <LocalTime timeZone={person.timeZone} /> local time.</p>
+          <div className={s.contactBtns}>
+            <a className="btn btnAccent btnLg" href={`mailto:${person.email}`}>Email me</a>
+            <CopyEmail email={person.email} />
+          </div>
+          <div className={s.socials}>
+            {socials.map((x) => (
+              <a key={x.name} className={s.social} href={x.link} target="_blank" rel="noopener">{x.name}<small>{handle(x.link)}</small></a>
+            ))}
+          </div>
         </div>
       </section>
     </main>

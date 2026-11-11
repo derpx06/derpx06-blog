@@ -3,35 +3,33 @@
 import Link from "next/link";
 import { useState } from "react";
 import s from "@/app/home.module.scss";
-import { markOf, type Tone } from "./tone";
 
-export type BrowseItem = { href: string; title: string; kind: string; tag: string; tone: Tone; date: string };
+export type BrowseItem = { href: string; title: string; kind: string; tag: string; date: string };
 
-/** "Browse by what you're stuck on": tag chips filter a compact list of pieces. */
-export function TopicBrowser({ items, tags }: { items: BrowseItem[]; tags: { tag: string; tone: Tone; count: number }[] }) {
+/** Tag chips filter a compact list of pieces. */
+export function TopicBrowser({ items, tags }: { items: BrowseItem[]; tags: { tag: string; count: number }[] }) {
   const [topic, setTopic] = useState("All");
   const shown = (topic === "All" ? items : items.filter((i) => i.tag === topic)).slice(0, 8);
   return (
-    <>
+    <div className={s.browse}>
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring browser chrome to a chip row */}
       <div role="group" aria-label="Filter by topic" className={s.chips}>
-        {[{ tag: "All", tone: null, count: items.length }, ...tags].map((c) => (
-          <button key={c.tag} type="button" className={s.chip} aria-pressed={topic === c.tag} data-tone={c.tone ?? "ink"} onClick={() => setTopic(c.tag)}>
-            <span className={s.dot} />{c.tag}<span className={s.chipN}>{c.count}</span>
+        {[{ tag: "All", count: items.length }, ...tags].map((c) => (
+          <button key={c.tag} type="button" className={s.chip} aria-pressed={topic === c.tag} onClick={() => setTopic(c.tag)}>
+            {c.tag}<span className={s.chipN}>{c.count}</span>
           </button>
         ))}
       </div>
-      <div className={s.browseGrid}>
+      <ul className={s.rows}>
         {shown.map((p) => (
-          <Link key={p.href} href={p.href} className={s.browseItem} data-tone={p.tone}>
-            <span className={s.browseMark}>{markOf(p.title)}</span>
-            <span className={s.browseText}>
-              <span className={s.browseTitle}>{p.title}</span>
-              <span className={s.browseMeta}>{p.kind} · {p.date}</span>
-            </span>
-          </Link>
+          <li key={p.href}>
+            <Link href={p.href} className={s.row}>
+              <span className={s.rowTitle}>{p.title}</span>
+              <span className={s.rowMeta}>{p.tag} · {p.kind} · {p.date}</span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </>
+      </ul>
+    </div>
   );
 }

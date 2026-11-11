@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/site/icons";
+import { PixelShades } from "@/components/site/PixelShades";
 import { useReader } from "@/components/site/ReaderProvider";
 import { SignOutButton } from "@/components/site/SignOutButton";
+import { SavedSkeleton } from "@/components/site/Skeletons";
 import type { SavedEntry } from "@/lib/reader-selectors";
 import s from "./saved.module.scss";
 
-const GROUPS: { prefix: string; label: string }[] = [
-  { prefix: "/blog", label: "Essays" },
-  { prefix: "/explainers", label: "Explainers" },
-  { prefix: "/learn", label: "Notes" },
-];
+function kindOf(href: string) {
+  if (href.startsWith("/explainers")) return "Explainer";
+  if (href.startsWith("/learn")) return "Notes";
+  return "Essay";
+}
 
 function ago(ts: number) {
   const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
@@ -32,12 +34,14 @@ export function SavedClient() {
     return (
       <div className={`wrap ${s.page}`}>
         <div className={`darkCard ${s.gate}`}>
-          <div className="glow" />
-          <div className={s.gateText}>
-            <span className="eyebrow">Saved</span>
-            <b>Your reading queue lives on your account.</b>
+          <span className="glow" aria-hidden="true" />
+          <PixelShades className={s.gateShades} width={88} />
+          <h1 className={s.gateTitle}>Your reading list lives on your account.</h1>
+          <p className={s.gateP}>Sign in to see what you saved. Pieces you bookmark follow you to every device.</p>
+          <div className={s.actions}>
+            <Link href="/signin?next=/saved" className="btnAccent btnLg">Sign in</Link>
+            <Link href="/signup?next=/saved" className="btnGhost btnLg">Create account</Link>
           </div>
-          <Link href="/signin?next=/saved" className="btnAccent">Sign in →</Link>
         </div>
       </div>
     );
@@ -45,55 +49,63 @@ export function SavedClient() {
 
   return (
     <div className={`wrap ${s.page}`}>
-      <div className={s.head}>
-        <div>
-          <span className="eyebrow">Reading queue</span>
+      <header className={s.head}>
+        <div className={s.headCopy}>
           <h1 className={s.h1}>Saved</h1>
+          <p className={s.lede}>Essays, explainers and notes you bookmarked to come back to.</p>
         </div>
-        {ready && <span className={`mono ${s.count}`}>{count} {count === 1 ? "item" : "items"}</span>}
-      </div>
-
-      {ready && (
-        <div className={`card ${s.account}`}>
-          <SignOutButton />
-        </div>
-      )}
+        {ready && (
+          <div className={s.meta}>
+            <span className={`mono ${s.count}`}>{count} {count === 1 ? "piece" : "pieces"}</span>
+            <SignOutButton />
+          </div>
+        )}
+      </header>
 
       {!ready ? (
-        <div aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className={s.skel} />)}</div>
+        <SavedSkeleton />
       ) : count === 0 ? (
-        <div className={`card ${s.empty}`}>
-          <b>Nothing saved yet</b>
-          <p>Tap the bookmark on any piece and it lands here.</p>
-          <div className={s.emptyLinks}><Link href="/blog" className="btnPrimary">Browse essays</Link><Link href="/explainers" className="btnGhost">Explainers</Link></div>
+        <div className={s.empty}>
+          <svg className={s.art} viewBox="0 0 280 200" fill="none" aria-hidden="true">
+            <rect x="60" y="34" width="150" height="150" rx="14" fill="var(--bg)" stroke="currentColor" strokeWidth="2" transform="rotate(-8 135 109)" />
+            <rect x="72" y="26" width="150" height="150" rx="14" fill="var(--bg)" stroke="currentColor" strokeWidth="2" transform="rotate(4 147 101)" />
+            <rect x="84" y="18" width="150" height="150" rx="14" fill="var(--card)" stroke="currentColor" strokeWidth="2" />
+            <g stroke="var(--line-strong)" strokeWidth="6" strokeLinecap="round">
+              <path d="M104 78h70M104 98h92M104 118h56" />
+            </g>
+            <path d="M196 18v70l-16-11-16 11V18z" fill="var(--acc)" />
+            <g fill="var(--acc)" opacity="0.3"><rect x="240" y="150" width="8" height="8" /><rect x="40" y="60" width="8" height="8" /><rect x="52" y="72" width="8" height="8" /></g>
+          </svg>
+          <div className={s.emptyCopy}>
+            <h2 className={s.emptyTitle}>Nothing saved yet.</h2>
+            <p className={s.emptyP}>Tap the bookmark on any essay or explainer and it lands here, ready for when you have the time.</p>
+            <div className={s.actions}>
+              <Link href="/blog" className="btnAccent btnLg">Browse writing</Link>
+              <Link href="/explainers" className="btnGhost btnLg">See explainers</Link>
+            </div>
+          </div>
         </div>
       ) : (
-        GROUPS.map(({ prefix, label }) => {
-          const list = items.filter((it) => it.href.startsWith(prefix));
-          if (list.length === 0) return null;
-          return (
-            <section key={prefix} className={s.group}>
-              <span className={`eyebrow ${s.groupH}`}>{label} · {list.length}</span>
-              {list.map((it) => <Row key={it.slug} item={it} onRemove={() => void toggleSaved(it)} />)}
-            </section>
-          );
-        })
+        <div className={s.grid}>
+          {items.map((it) => <Item key={it.slug} item={it} onRemove={() => void toggleSaved(it)} />)}
+        </div>
       )}
     </div>
   );
 }
 
-function Row({ item, onRemove }: { item: SavedEntry; onRemove: () => void }) {
+function Item({ item, onRemove }: { item: SavedEntry; onRemove: () => void }) {
   return (
-    <div className={`card ${s.row}`}>
-      <div className={s.rowBody}>
-        <Link href={item.href} className={s.rowTitle}>{item.title}</Link>
-        {item.minutes > 0 && <span className={s.rowMeta}>{item.minutes} min</span>}
+    <article className={`card ${s.item}`}>
+      <span className={`tag ${s.kind}`}>{kindOf(item.href)}</span>
+      <Link href={item.href} className={s.title}>{item.title}</Link>
+      <div className={s.foot}>
+        {item.minutes > 0 && <span>{item.minutes} min read</span>}
+        <span className={`mono ${s.when}`}>{ago(item.savedAt)}</span>
+        <button type="button" className={s.remove} onClick={onRemove} aria-label={`Remove "${item.title}" from saved`} title="Remove from saved">
+          <Icon name="bookmark" size={15} fill="currentColor" />
+        </button>
       </div>
-      <span className={`mono ${s.rowTime}`}>added {ago(item.savedAt)}</span>
-      <button type="button" className={s.remove} onClick={onRemove} aria-label={`Remove "${item.title}" from saved`} title="Remove">
-        <Icon name="bookmark" size={15} fill="currentColor" />
-      </button>
-    </div>
+    </article>
   );
 }

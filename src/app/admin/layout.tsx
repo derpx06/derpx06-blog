@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AdminCrumb, AdminSidebar, AdminTabs } from "@/components/admin/AdminNav";
+import "@/components/admin/admin.css";
+import { AdminSidebar, AdminTabs, AdminTop } from "@/components/admin/AdminNav";
 import { countByStatus, SECTIONS } from "@/lib/admin/content-writes";
 import { listCoursesForAdmin } from "@/lib/admin/course-writes";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -40,27 +40,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const all = sections.reduce((sum, s) => sum + s.count, 0);
 
   return (
-    <div className="ds-admin">
+    <div className="adm">
       <AdminSidebar
         email={user.email}
         counts={{ "/admin/content": all, "/admin/courses": courses.length }}
         sections={sections}
       />
-      <div className="ds-admin-col">
-        <header className="ds-admin-top">
-          <Link href="/admin" className="ds-admin-brand">
-            {/* biome-ignore lint/performance/noImgElement: 24px pixel icon */}
-            <img src="/icon.png" alt="" width={24} height={24} />
-          </Link>
-          <AdminCrumb />
-          <div className="ds-admin-top-actions">
-            <Link href="/admin/content/new" className="ds-admin-btn is-ink">
-              New piece
-            </Link>
-          </div>
-        </header>
+      <div className="adm-col">
+        <AdminTop />
         <AdminTabs />
-        <main id="main" className="ds-admin-main">
+        <main id="main" className="adm-main">
           {children}
         </main>
       </div>
