@@ -41,6 +41,7 @@ export function SiteFooter() {
         </div>
       </div>
 
+      <div className={s.stage}>
       <div id="subscribe" className={s.body}>
         <div className={s.inner}>
           <div className={s.head} data-keep-clear>
@@ -63,13 +64,12 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <FooterStickers />
       </div>
 
       <div className={s.mark} aria-hidden="true">
-        {/* biome-ignore lint/performance/noImgElement: pixel-art face must stay unfiltered */}
-        <img src="/icon.png" alt="" width={120} height={120} className={s.markFace} />
-        <span className={s.markText}>derpx06</span>
+        <span className={s.markText} data-keep-clear>derpx06</span>
+      </div>
+        <FooterStickers />
       </div>
 
       <div className={s.status}>
