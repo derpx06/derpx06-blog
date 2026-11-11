@@ -1,0 +1,14 @@
+/* sits over the footer body (below the ticker, above the status bar); only the stickers take pointer events */
+.layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.item {
+  position: absolute; display: inline-block; line-height: 0; cursor: grab; user-select: none; touch-action: none; pointer-events: auto;
+  transform: rotate(var(--rot, 0deg));
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4)) drop-shadow(0 7px 7px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s var(--ease, cubic-bezier(0.16, 1, 0.3, 1)), filter 0.3s;
+}
+.item:hover { transform: rotate(calc(var(--rot, 0deg) * -1)) scale(1.14); }
+.item.dragging { cursor: grabbing; transform: rotate(0deg) scale(1.22); transition: none; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.55)); }
+.shuffle { position: absolute; z-index: 3; right: var(--gutter, 24px); bottom: 10px; height: 26px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(15, 13, 20, 0.7); color: #b9b4c4; font: 500 11.5px/1 var(--font-jbmono), monospace; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.shuffle:hover { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.34); }
+@media (max-width: 720px) { .hideSm { display: none; } }
+@media (prefers-reduced-motion: reduce) { .item, .item:hover { transition: none; } }

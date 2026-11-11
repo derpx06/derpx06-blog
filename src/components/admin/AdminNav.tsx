@@ -1,5 +1,6 @@
 "use client";
 
+import { Sticker } from "@/components/site/Sticker";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/site/theme";
@@ -74,6 +75,7 @@ export function AdminSidebar({
         ))}
       </nav>
       <div className="adm-who">
+        <Sticker name="duck" size={34} rotate={8} tone="amber" className="adm-duck" />
         <b title={email}>{email}</b>
         <small>Owner</small>
       </div>

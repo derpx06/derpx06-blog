@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AdminIcon } from "@/components/admin/AdminIcon";
 import { fmtDate } from "@/components/admin/format";
+import { AdminIcon, type ICONS } from "@/components/admin/AdminIcon";
 import { EmptyState, StatusBadge } from "@/components/admin/ui";
 import { countByStatus, listContent } from "@/lib/admin/content-writes";
 import { listCoursesForAdmin, validateCourseReferences } from "@/lib/admin/course-writes";
@@ -36,12 +36,14 @@ export default async function AdminOverview() {
   const lessons = courses.reduce((n, course) => n + course.lessonCount, 0);
   const share = (n: number) => (total ? Math.round((n / total) * 100) : 0);
 
-  const stats = [
+  const stats: { label: string; value: number; note: string; color: string; tone: string; icon: keyof typeof ICONS; pct: number; href: string }[] = [
     {
       label: "Published",
       value: published,
       note: total ? `${share(published)}% of ${total} pieces` : "Nothing yet",
       color: "var(--ok)",
+      tone: "teal",
+      icon: "eye",
       pct: share(published),
       href: "/admin/content?status=published",
     },
@@ -52,6 +54,8 @@ export default async function AdminOverview() {
         ? `Last edit ${fmtDate(drafts.items[0]?.updatedAt)}`
         : "All caught up",
       color: "var(--warn)",
+      tone: "amber",
+      icon: "edit",
       pct: share(draftCount),
       href: "/admin/drafts",
     },
@@ -60,6 +64,8 @@ export default async function AdminOverview() {
       value: archived,
       note: archived ? "Off the site, recoverable" : "None archived",
       color: "var(--faint)",
+      tone: "blue",
+      icon: "archive",
       pct: share(archived),
       href: "/admin/content?status=archived",
     },
@@ -68,6 +74,8 @@ export default async function AdminOverview() {
       value: courses.length,
       note: `${lessons} lesson${lessons === 1 ? "" : "s"}${broken.length ? ` · ${broken.length} broken` : ""}`,
       color: "var(--acc)",
+      tone: "violet",
+      icon: "course",
       pct: 0,
       href: "/admin/courses",
     },
@@ -101,10 +109,13 @@ export default async function AdminOverview() {
             key={stat.label}
             href={stat.href}
             className="adm-stat"
+            data-tone={stat.tone}
             style={{ "--dot-c": stat.color } as React.CSSProperties}
           >
             <span className="adm-stat-label">
-              <i />
+              <span className="adm-stat-chip">
+                <AdminIcon name={stat.icon} size={14} />
+              </span>
               {stat.label}
             </span>
             <span className="adm-stat-n">{stat.value}</span>
@@ -207,7 +218,7 @@ export default async function AdminOverview() {
               {draftCount > 5 && <Link href="/admin/drafts">All {draftCount}</Link>}
             </div>
             {drafts.items.length === 0 ? (
-              <EmptyState icon="check" title="No drafts" compact>
+              <EmptyState icon="check" sticker="sparkle" title="No drafts" compact>
                 Everything you have written is published or archived.
               </EmptyState>
             ) : (

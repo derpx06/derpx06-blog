@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AdminEdit } from "@/components/site/AdminEdit";
 import { Icon } from "@/components/site/icons";
 import { Reveal } from "@/components/site/Reveal";
+import { Sticker } from "@/components/site/Sticker";
 import { useReader } from "@/components/site/ReaderProvider";
 import { type CourseData, summarize } from "./course-data";
 import s from "./learn.module.scss";
@@ -32,7 +33,7 @@ export function CourseClient({ course }: { course: CourseData }) {
 
   return (
     <>
-      <header className={s.courseHead}>
+      <header className={s.courseHead} data-tone="teal">
         <div className={`wrap ${s.courseHeadIn}`}>
           <div className={s.courseCopy}>
             <nav aria-label="Breadcrumb" className={s.crumbs}>
@@ -55,7 +56,7 @@ export function CourseClient({ course }: { course: CourseData }) {
         </div>
       </header>
 
-      <section className={s.track} aria-label="Your progress">
+      <section className={s.track} aria-label="Your progress" data-tone="teal">
         <div className={`wrap ${s.trackIn}`}>
           <div className={s.ring}>
             <svg viewBox="0 0 120 120" width="112" height="112" role="progressbar" aria-valuenow={sm.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress">
@@ -63,6 +64,7 @@ export function CourseClient({ course }: { course: CourseData }) {
               <circle cx="60" cy="60" r={R} className={s.ringFg} strokeDasharray={C} strokeDashoffset={C * (1 - sm.pct / 100)} transform="rotate(-90 60 60)" />
             </svg>
             <span className={s.ringNum}>{sm.pct}<small>%</small></span>
+            <Sticker name={sm.pct >= 100 ? "trophy" : "rocket"} size={42} rotate={sm.pct >= 100 ? -10 : 12} tone={sm.pct >= 100 ? "amber" : "violet"} className={s.ringSticker} />
           </div>
           <div className={s.trackCopy}>
             <b>{!ready ? "Loading your place" : started ? `${sm.doneCount} of ${course.total} lessons done` : "Not started yet"}</b>
@@ -78,7 +80,7 @@ export function CourseClient({ course }: { course: CourseData }) {
         </div>
       </section>
 
-      <section id="syllabus" aria-label="Syllabus" className={s.syllabusBand}>
+      <section id="syllabus" aria-label="Syllabus" className={s.syllabusBand} data-tone="teal">
         <div className={`wrap ${s.syllabus}`}>
         {course.parts.map((p, pi) => {
           const d = p.lessons.filter((l) => isDone(l.slug)).length;
@@ -88,6 +90,7 @@ export function CourseClient({ course }: { course: CourseData }) {
               <button type="button" className={s.partBtn} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? open.filter((x) => x !== pi) : [...open, pi])}>
                 <span className={s.partNum}>{pi + 1}</span>
                 <span className={s.partName}>{p.title}</span>
+                {d === p.lessons.length && d > 0 && <Sticker name="trophy" size={30} rotate={-9} tone="amber" className={s.partSticker} />}
                 <span className={s.partCount}>{d}/{p.lessons.length}</span>
                 <Icon name="chevronDown" size={16} className={`${s.chev} ${isOpen ? s.chevOpen : ""}`} />
               </button>

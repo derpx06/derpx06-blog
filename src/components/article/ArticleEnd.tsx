@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/site/icons";
 import { useReader } from "@/components/site/ReaderProvider";
+import { Sticker } from "@/components/site/Sticker";
 import s from "./article.module.scss";
 
 export function ShareRow({ title, url }: { title: string; url: string }) {
@@ -97,6 +98,7 @@ export function LessonEnd({
   return (
     <div className={s.end}>
       <div className={`${s.complete} ${done ? s.done : ""}`}>
+        {done && <Sticker name="trophy" size={52} rotate={-8} tone="amber" className={s.doneSticker} />}
         <div className={s.completeText}>
           <span>
             {done ? "Lesson done" : signedIn ? "Finished reading?" : "Track your progress"}

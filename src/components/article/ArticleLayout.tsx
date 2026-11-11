@@ -7,6 +7,8 @@ import type { Heading } from "@/lib/headings";
 import { formatShortDate } from "@/lib/site-data";
 import { baseURL, editorial, learn, person } from "@/resources";
 import { SaveButton } from "@/components/site/SaveButton";
+import { Sticker } from "@/components/site/Sticker";
+import { toneOf } from "@/lib/tone";
 import { CopyLinkButton, LessonEnd, ShareRow } from "./ArticleEnd";
 import { ArticleReader, type LessonOutline } from "./ArticleReader";
 import { LessonBar } from "./LessonBar";
@@ -71,24 +73,38 @@ export function ArticleLayout({
     </nav>
   );
 
+  // Section hue: notes teal, explainers violet, writing amber.
+  const tone = lesson ? "teal" : piece.href.startsWith("/explainers") ? "violet" : "amber";
+  const words = piece.title.trim().split(/\s+/);
+  const lastWord = words.length > 2 ? words.pop() : null;
+
   return (
-    <div className={s.page} id="top">
+    <div className={s.page} id="top" data-tone={tone}>
       <div className="wrap">
         {lesson && <LessonCrumb lesson={lesson} />}
 
         <header className={s.header}>
+          <Sticker name={lesson ? "terminal" : tone === "violet" ? "codetag" : "laptop"} size={52} rotate={9} tone={tone} className={s.hdrSticker} />
           {!lesson && (
             <nav aria-label="Breadcrumb" className={s.crumbs}>
               <Link href={back.href}>{back.label}</Link>
               {piece.tag && (
                 <>
                   <span aria-hidden="true">/</span>
-                  <span className={s.crumbTag}>{piece.tag}</span>
+                  <span className={s.crumbTag} data-tone={toneOf(piece.tag)}>{piece.tag}</span>
                 </>
               )}
             </nav>
           )}
-          <h1 className={s.h1}>{piece.title}</h1>
+          <h1 className={s.h1}>
+            {lastWord ? (
+              <>
+                {words.join(" ")} <mark className={s.mark}>{lastWord}</mark>
+              </>
+            ) : (
+              piece.title
+            )}
+          </h1>
           {summary && <p className={s.summary}>{summary}</p>}
           {image && !lesson && (
             <figure className={s.hero}>
@@ -129,6 +145,7 @@ export function ArticleLayout({
               <>
                 <ShareRow title={piece.title} url={url} />
                 <div className={s.author}>
+                  <Sticker name="mug" size={44} rotate={-9} tone="amber" className={s.authorSticker} />
                   <Image src={person.avatar} alt="" width={56} height={56} sizes="56px" />
                   <div className={s.authorText}>
                     <b>Written by {person.name}</b>
