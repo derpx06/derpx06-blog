@@ -9,7 +9,7 @@
 @media (prefers-reduced-motion: reduce) { .page :global(.ds-progress > i) { transition: none; } }
 
 /* ---------- lesson breadcrumb bar ---------- */
-.crumb {
+.crumb { max-width: 1120px; margin-inline: auto; width: 100%;
   display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px;
   padding: 10px 18px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1);
 }
@@ -24,8 +24,8 @@
 .pct { color: var(--accInk); font-weight: 600; }
 
 /* ---------- header ---------- */
-.header { margin: 0 auto; padding: clamp(40px, 7vw, 88px) 0 clamp(32px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
-.header > :not(.hero) { max-width: 900px; }
+.header { max-width: 1120px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) 0 clamp(32px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
+.header > :not(.hero) { width: 100%; max-width: 860px; margin-inline: auto; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 14px/1 var(--font-archivo); color: var(--faint); }
 .crumbs a { color: var(--mute); text-decoration: none; transition: color var(--dur-1); }
 .crumbs a:hover { color: var(--ink); }
@@ -56,9 +56,20 @@
 
 /* ---------- grid: contents | article | tools ---------- */
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; justify-content: center; padding-top: clamp(8px, 2vw, 24px); }
+.page > :global(.wrap) { max-width: 1480px; }
+/* 1024-1279: contents rail + article; the right rail folds away */
 @media (min-width: 1024px) {
-  .grid { grid-template-columns: minmax(0, 210px) minmax(0, 700px) minmax(0, 210px); gap: clamp(28px, 4vw, 56px); }
+  .grid { grid-template-columns: 230px minmax(0, 1fr); gap: 40px; }
+  .grid > .aside:last-child { display: none; }
   .aside { position: sticky; top: 96px; max-height: calc(100vh - 116px); overflow-y: auto; scrollbar-width: thin; }
+  .content { max-width: 820px; }
+}
+/* 1280+: the article column is centred on the page; the rails hug it from either side */
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 860px) minmax(0, 1fr); gap: clamp(32px, 3.4vw, 56px); }
+  .grid > .aside:first-child { justify-self: end; width: 100%; max-width: 250px; }
+  .grid > .aside:last-child { display: flex; justify-self: start; width: 100%; max-width: 200px; }
+  .content { max-width: none; }
 }
 .aside { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 @media (max-width: 1023px) { .aside { display: none; } }
