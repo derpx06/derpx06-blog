@@ -11,7 +11,7 @@
 /* ---- body: text in the middle, stickers scattered over the whole band ---- */
 .body { position: relative; scroll-margin-top: 90px; }
 .inner { position: relative; z-index: 1; pointer-events: none; max-width: var(--wrap); margin: 0 auto; padding: clamp(72px, 8vw, 104px) var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
-.head { display: flex; flex-direction: column; gap: 8px; }
+.head { display: flex; flex-direction: column; gap: 8px; width: fit-content; max-width: 100%; }
 .big { font: 800 clamp(26px, 3vw, 40px)/1 var(--font-archivo); font-stretch: 88%; letter-spacing: -0.04em; color: #f3f2f2; text-wrap: balance; }
 .big, .blurb, .colH, .col a { text-shadow: 0 1px 10px #0f0d14, 0 0 3px #0f0d14; }
 .inner a, .inner input, .inner button { pointer-events: auto; }
@@ -37,10 +37,16 @@
 
 /* ---- giant wordmark, cropped at the bottom edge ---- */
 .mark { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(12px, 2.4vw, 32px); height: clamp(100px, 16vw, 230px); overflow: hidden; padding: 0 var(--gutter); user-select: none; }
-.markFace { width: clamp(70px, 12vw, 170px); height: auto; image-rendering: pixelated; margin-bottom: 4%; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5)); animation: bob 4.5s ease-in-out infinite; }
+.markFace { width: clamp(70px, 12vw, 170px); height: auto; image-rendering: pixelated; margin-bottom: 4%; cursor: grab;
+  /* die-cut sticker edge: a white outline built from offset shadows, then a soft drop shadow */
+  filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
+    drop-shadow(4px 4px 0 #fff) drop-shadow(-4px 4px 0 #fff) drop-shadow(4px -4px 0 #fff) drop-shadow(-4px -4px 0 #fff)
+    drop-shadow(0 1px 0 rgba(23, 20, 31, 0.4)) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5));
+  animation: bob 4.5s ease-in-out infinite; transition: scale 0.35s var(--ease); }
+.markFace:hover { scale: 1.08; }
 .markText { font: 800 clamp(70px, 17.5vw, 250px)/0.78 var(--font-archivo); font-stretch: 86%; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28); transform: translateY(14%); white-space: nowrap; transition: color 0.5s, -webkit-text-stroke-color 0.5s; }
 .mark:hover .markText { color: rgba(185, 157, 251, 0.14); -webkit-text-stroke-color: rgba(185, 157, 251, 0.7); }
-@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-7deg); } 50% { transform: translateY(-8px) rotate(-2deg); } }
 
 /* ---- vim-style status bar ---- */
 .status { background: #09080d; border-top: 1px solid var(--f-line); }

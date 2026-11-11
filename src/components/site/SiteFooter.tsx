@@ -43,20 +43,20 @@ export function SiteFooter() {
 
       <div id="subscribe" className={s.body}>
         <div className={s.inner}>
-          <div className={s.head}>
+          <div className={s.head} data-keep-clear>
             <p className={s.big}>Learning in <span>public.</span></p>
             <p className={s.blurb}>A student&apos;s notebook on system design, distributed systems and databases. Shared as I learn.</p>
           </div>
           <div className={s.links}>
-            <nav className={s.col} aria-label="Read">
+            <nav className={s.col} aria-label="Read" data-keep-clear>
               <span className={s.colH}>Read</span>
               {read.map((l) => (<Link key={l.href} href={l.href}>{l.label}</Link>))}
             </nav>
-            <nav className={s.col} aria-label="Elsewhere">
+            <nav className={s.col} aria-label="Elsewhere" data-keep-clear>
               <span className={s.colH}>Elsewhere</span>
               {elsewhere.map((x) => (<a key={x.link} href={x.link} target="_blank" rel="noopener">{x.name}</a>))}
             </nav>
-            <div className={s.col}>
+            <div className={s.col} data-keep-clear>
               <span className={s.colH}>Say hello</span>
               <a href={`mailto:${person.email}`}>{person.email}</a>
               {action && <FooterLetter action={action} />}
