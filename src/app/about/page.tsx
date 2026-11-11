@@ -4,6 +4,8 @@ import Image from "next/image";
 import s from "@/components/about/about.module.scss";
 import { CopyEmail, LocalTime } from "@/components/about/AboutClient";
 import { Reveal } from "@/components/site/Reveal";
+import { Sticker } from "@/components/site/Sticker";
+import { toneOf } from "@/lib/tone";
 import { JsonLd } from "@/components/site/JsonLd";
 import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
@@ -45,10 +47,10 @@ export default function About() {
         author={{ name: person.name, url: `${baseURL}${about.path}`, image: person.avatar }}
       />
 
-      <header className={s.head}>
+      <header className={s.head} data-tone="rose">
         <div className={`wrap ${s.headIn}`}>
           <div className={s.headCopy}>
-            <h1 className={s.h1}>A student, learning in public.</h1>
+            <h1 className={s.h1}>A student, learning in <mark className={s.mark}>public.</mark></h1>
             <p className={s.lede}>
               I&apos;m derpx06, a student working through system design, distributed systems and databases. I&apos;m not a tutor; this is my notebook. I write
               down what I read, what I got wrong, and what finally made it click, so others studying the same thing can skip a few dead ends.
@@ -60,14 +62,22 @@ export default function About() {
           </div>
           {portrait && (
             <div className={s.portrait}>
-              <Image src={portrait} alt={person.name} width={400} height={400} priority className={s.avatar} />
+              <div className={s.lid}>
+                <Image src={portrait} alt={person.name} width={400} height={400} priority className={s.avatar} />
+                <Sticker name="laptop" size={56} rotate={-12} tone="blue" className={`${s.lidSt} ${s.st1}`} />
+                <Sticker name="git" size={44} rotate={10} tone="amber" className={`${s.lidSt} ${s.st2}`} />
+                <Sticker name="duck" size={46} rotate={-6} tone="amber" className={`${s.lidSt} ${s.st3}`} />
+                <Sticker name="mug" size={42} rotate={13} tone="teal" className={`${s.lidSt} ${s.st4}`} />
+                <Sticker name="bug" size={40} rotate={-14} tone="rose" className={`${s.lidSt} ${s.st5}`} />
+                <Sticker name="coin" size={34} rotate={8} tone="amber" className={`${s.lidSt} ${s.st6}`} />
+              </div>
               <span className={s.place}>{person.location}</span>
             </div>
           )}
         </div>
       </header>
 
-      <section className={s.band}>
+      <section className={s.band} data-tone="rose">
         <div className={`wrap ${s.cols}`}>
         <section aria-labelledby="exp-h" className={s.col}>
           <h2 id="exp-h" className={s.h2}>Experience</h2>
@@ -93,11 +103,11 @@ export default function About() {
         </section>
 
         <section aria-labelledby="skills-h" className={`${s.col} ${s.skills}`}>
-          <h2 id="skills-h" className={s.h2}>Tools I use</h2>
+          <h2 id="skills-h" className={s.h2}>Tools I <mark className={s.mark}>use</mark> <Sticker name="chip" size={34} rotate={9} tone="violet" className={s.hSticker} /></h2>
           {about.technical.skills.map((k) => (
             <div key={k.title} className={s.group}>
               <span className={s.groupTitle}>{k.title}</span>
-              <div className={s.tags}>{(k.tags ?? []).map((t) => <span key={t.name} className={s.tag}>{t.name}</span>)}</div>
+              <div className={s.tags}>{(k.tags ?? []).map((t) => <span key={t.name} className={s.tag} data-tone={toneOf(t.name)}>{t.name}</span>)}</div>
             </div>
           ))}
           {person.languages?.length ? (
@@ -110,9 +120,9 @@ export default function About() {
         </div>
       </section>
 
-      <section id="projects" aria-labelledby="proj-h" className={s.block}>
+      <section id="projects" aria-labelledby="proj-h" className={s.block} data-tone="rose">
         <div className={`wrap ${s.blockIn}`}>
-        <h2 id="proj-h" className={s.h2}>Built outside work</h2>
+        <h2 id="proj-h" className={s.h2}>Built outside <mark className={s.mark}>work</mark> <Sticker name="rocket" size={36} rotate={-10} tone="violet" className={s.hSticker} /></h2>
         <div className={s.cards}>
           {projects.map((p, i) => (
             <Reveal key={p.name} delay={(i % 3) * 70}>
@@ -134,7 +144,7 @@ export default function About() {
         </div>
       </section>
 
-      <section id="contact" aria-labelledby="contact-h" className={s.contact}>
+      <section id="contact" aria-labelledby="contact-h" className={s.contact} data-tone="rose">
         <div className={`wrap ${s.contactIn}`}>
           <h2 id="contact-h" className={s.contactH}>Interesting problem, teaching collab, or a correction?</h2>
           <p className={s.lede}>All three are welcome. I read everything. {city}, <LocalTime timeZone={person.timeZone} /> local time.</p>

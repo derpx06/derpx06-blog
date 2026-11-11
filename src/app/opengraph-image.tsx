@@ -1,4 +1,5 @@
 import { OG } from "@/resources/og-palette";
+import { OG_FACE } from "@/resources/og-face";
 import { ImageResponse } from "next/og";
 
 export const alt = "Derpx06 — AI, agents, research, and engineering";
@@ -25,22 +26,7 @@ export default function OpenGraphImage() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-        <div
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 36,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: OG.accent,
-            color: OG.onAccent,
-            fontSize: 34,
-            fontWeight: 800,
-          }}
-        >
-          D6
-        </div>
+        <img src={OG_FACE} width={76} height={76} alt="" style={{ imageRendering: "pixelated" }} />
         <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>derpx06.online</div>
       </div>
 

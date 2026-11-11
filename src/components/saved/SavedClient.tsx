@@ -6,6 +6,8 @@ import { PixelShades } from "@/components/site/PixelShades";
 import { useReader } from "@/components/site/ReaderProvider";
 import { SignOutButton } from "@/components/site/SignOutButton";
 import { SavedSkeleton } from "@/components/site/Skeletons";
+import { Sticker } from "@/components/site/Sticker";
+import { toneOf } from "@/lib/tone";
 import type { SavedEntry } from "@/lib/reader-selectors";
 import s from "./saved.module.scss";
 
@@ -36,6 +38,11 @@ export function SavedClient() {
         <div className={`darkCard ${s.gate}`}>
           <span className="glow" aria-hidden="true" />
           <PixelShades className={s.gateShades} width={88} />
+          <div className={s.gateStickers} aria-hidden="true">
+            <Sticker name="padlock" size={64} rotate={8} tone="amber" float />
+            <Sticker name="key" size={52} rotate={-14} tone="teal" />
+            <Sticker name="sparkle" size={30} tone="violet" />
+          </div>
           <h1 className={s.gateTitle}>Your reading list lives on your account.</h1>
           <p className={s.gateP}>Sign in to see what you saved. Pieces you bookmark follow you to every device.</p>
           <div className={s.actions}>
@@ -66,16 +73,12 @@ export function SavedClient() {
         <SavedSkeleton />
       ) : count === 0 ? (
         <div className={s.empty}>
-          <svg className={s.art} viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="60" y="34" width="150" height="150" rx="14" fill="var(--bg)" stroke="currentColor" strokeWidth="2" transform="rotate(-8 135 109)" />
-            <rect x="72" y="26" width="150" height="150" rx="14" fill="var(--bg)" stroke="currentColor" strokeWidth="2" transform="rotate(4 147 101)" />
-            <rect x="84" y="18" width="150" height="150" rx="14" fill="var(--card)" stroke="currentColor" strokeWidth="2" />
-            <g stroke="var(--line-strong)" strokeWidth="6" strokeLinecap="round">
-              <path d="M104 78h70M104 98h92M104 118h56" />
-            </g>
-            <path d="M196 18v70l-16-11-16 11V18z" fill="var(--acc)" />
-            <g fill="var(--acc)" opacity="0.3"><rect x="240" y="150" width="8" height="8" /><rect x="40" y="60" width="8" height="8" /><rect x="52" y="72" width="8" height="8" /></g>
-          </svg>
+          <div className={s.art} aria-hidden="true">
+            <Sticker name="book" size={92} rotate={-6} tone="blue" className={s.a1} />
+            <Sticker name="heart" size={56} rotate={12} tone="rose" className={s.a2} float />
+            <Sticker name="ghost" size={64} rotate={-9} tone="violet" className={s.a3} />
+            <Sticker name="sparkle" size={34} tone="amber" className={s.a4} />
+          </div>
           <div className={s.emptyCopy}>
             <h2 className={s.emptyTitle}>Nothing saved yet.</h2>
             <p className={s.emptyP}>Tap the bookmark on any essay or explainer and it lands here, ready for when you have the time.</p>
@@ -96,7 +99,7 @@ export function SavedClient() {
 
 function Item({ item, onRemove }: { item: SavedEntry; onRemove: () => void }) {
   return (
-    <article className={`card ${s.item}`}>
+    <article className={`card ${s.item}`} data-tone={toneOf(kindOf(item.href))}>
       <span className={`tag ${s.kind}`}>{kindOf(item.href)}</span>
       <Link href={item.href} className={s.title}>{item.title}</Link>
       <div className={s.foot}>

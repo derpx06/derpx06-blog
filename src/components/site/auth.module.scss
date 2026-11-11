@@ -1,9 +1,20 @@
 /* Sign-in / sign-up / locked. Split layout: dark value panel + form on the page surface. */
 .page { padding-top: 32px; padding-bottom: 72px; }
-.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--sh-3); background: var(--card); border: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: var(--r-xl); box-shadow: var(--sh-3); background: var(--card); border: 1px solid var(--line); }
 @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
 
-.split > .panel { border-radius: 0; }
+.split > .panel { border-radius: var(--r-xl) 0 0 var(--r-xl); overflow: visible; }
+.formSide { border-radius: 0 var(--r-xl) var(--r-xl) 0; }
+@media (max-width: 860px) { .split > .panel { border-radius: var(--r-xl) var(--r-xl) 0 0; } .formSide { border-radius: 0 0 var(--r-xl) var(--r-xl); } }
+.clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.stickers { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.stickers > * { position: absolute; pointer-events: auto; }
+.s1 { top: -18px; right: 28px; }
+.s2 { top: 34%; right: -22px; }
+.s3 { bottom: 28%; right: 30px; }
+.s4 { bottom: -16px; right: 22%; }
+.s5 { top: 12px; left: -14px; }
+@media (max-width: 860px) { .s2 { right: 10px; top: auto; bottom: -18px; } .s4 { right: 38%; } .s3, .s5 { display: none; } }
 .panel { position: relative; padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 360px; }
 .panelInner { position: relative; display: flex; flex-direction: column; gap: 18px; }
 .shades { color: var(--on-dark); height: auto; align-self: flex-start; margin-bottom: 6px; }
@@ -12,9 +23,9 @@
 .perks { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .perks li { display: flex; gap: 12px; align-items: flex-start; font: 400 14px/1.5 var(--font-archivo); color: var(--on-dark-mute); }
 .perks b { display: block; font-weight: 600; color: var(--on-dark); }
-.perkIcon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in oklch, var(--acc) 30%, transparent); color: var(--on-dark); }
+.perkIcon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in oklch, var(--t, var(--acc)) 34%, transparent); color: var(--on-dark); }
 
-.formSide { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.formSide { background: var(--card); padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 24px; }
 .formHead { display: flex; flex-direction: column; gap: 6px; }
 .formTitle { margin: 0; font: 800 26px/1.1 var(--font-archivo); letter-spacing: -0.03em; color: var(--ink); }
 .formSub { margin: 0; font: 400 14px/1.5 var(--font-archivo); color: var(--mute); }

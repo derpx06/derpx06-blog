@@ -13,6 +13,7 @@ export function ExplainerList({ items, adminHref }: { items: ListItem[]; adminHr
         desc: "Papers I've read closely, written up the way I wish someone had explained them to me.",
         search: "Search papers",
         tone: "violet",
+        stickers: [["laptop", 58, -8, 34, "7%"], ["codetag", 48, 11, 150, "18%"], ["chip", 42, -10, 76, "27%"]],
         adminHref,
       }}
     />

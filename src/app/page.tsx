@@ -8,6 +8,8 @@ import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
 import { courseLessonCount, formatShortDate, getSiteSummary, type Piece } from "@/lib/site-data";
 import { Reveal } from "@/components/site/Reveal";
+import { Sticker } from "@/components/site/Sticker";
+import { toneOf } from "@/lib/tone";
 import { about, baseURL, home, person, social } from "@/resources";
 import s from "./home.module.scss";
 
@@ -47,7 +49,7 @@ export default async function Home() {
     .map(([tag, list]) => ({ tag, list, href: `${listOf(list[0].href)}?tag=${encodeURIComponent(tag)}` }))
     .sort((a, b) => b.list.length - a.list.length || a.tag.localeCompare(b.tag));
   const chips = topics.slice(0, 8).map((t) => ({ tag: t.tag, count: t.list.length }));
-  const browse = all.map((p) => ({ href: p.href, title: p.title, kind: p.kind, tag: p.tag, date: formatShortDate(p.publishedAt) }));
+  const browse = all.map((p) => ({ href: p.href, title: p.title, kind: p.kind, tag: p.tag, date: formatShortDate(p.publishedAt), summary: p.summary, image: p.resolved ?? "", minutes: p.minutes }));
   const socials = social.filter((item) => !item.link.startsWith("mailto:"));
 
   return (
@@ -61,7 +63,7 @@ export default async function Home() {
         author={{ name: person.name, url: `${baseURL}${about.path}`, image: person.avatar }}
       />
 
-      <section className={s.hero} aria-labelledby="hero-h">
+      <section className={s.hero} data-tone="violet" aria-labelledby="hero-h">
         <div className={s.col}>
           <div className={s.heroRow}>
             <div className={s.heroCopy}>
@@ -80,7 +82,9 @@ export default async function Home() {
               </p>
             </div>
             {featured && (
-              <Link href={featured.href} className={s.cover} style={{ "--i": 2 } as React.CSSProperties}>
+              <Link href={featured.href} className={s.cover} data-tone={toneOf(featured.tag || featured.title)} style={{ "--i": 2 } as React.CSSProperties}>
+                <Sticker name="laptop" size={58} rotate={11} float className={s.stk} style={{ top: -26, right: -18 }} />
+                <Sticker name="duck" size={44} rotate={-12} className={`${s.stk} ${s.keep}`} style={{ top: "calc(min(100%, 320px) - 70px)", left: -18 }} />
                 <span className={s.coverImg} style={bg(featured.resolved)}>
                   {!featured.resolved && <b>{featured.title.charAt(0)}</b>}
                 </span>
@@ -95,10 +99,12 @@ export default async function Home() {
       </section>
 
       {all.length > 0 && (
-        <section id="topics" className={`${s.band} ${s.bandAlt}`} aria-labelledby="topics-h">
+        <section id="topics" className={`${s.band} ${s.bandAlt}`} data-tone="violet" aria-labelledby="topics-h">
+          <Sticker name="terminal" size={52} rotate={-7} className={s.stk} style={{ top: -26, right: "9%" }} />
+          <Sticker name="codetag" size={44} rotate={9} className={s.stk} style={{ top: -20, right: "20%" }} />
           <div className={s.col}>
             <Reveal className={s.head}>
-              <h2 id="topics-h" className={s.h2}>What I&apos;m studying</h2>
+              <h2 id="topics-h" className={s.h2}>What I&apos;m <span className={s.mk}>studying</span></h2>
               <p className={s.sub}>Pick a subject and see everything I&apos;ve written about it.</p>
             </Reveal>
             <Reveal delay={80}>
@@ -109,19 +115,22 @@ export default async function Home() {
       )}
 
       {recent.length > 0 && (
-        <section className={s.band} aria-labelledby="latest-h">
+        <section className={`${s.band} ${s.bandLatest}`} data-tone="amber" aria-labelledby="latest-h">
+          <Sticker name="git" size={46} rotate={10} className={s.stk} style={{ top: -22, right: "8%" }} />
+          <Sticker name="mug" size={42} rotate={-9} className={s.stk} style={{ top: -18, right: "19%" }} />
           <div className={s.col}>
             <Reveal className={s.headRow}>
-              <h2 id="latest-h" className={s.h2}>Latest from the notebook</h2>
+              <h2 id="latest-h" className={s.h2}>Latest from the <span className={s.mk}>notebook</span></h2>
               <Link href="/blog" className={s.more}>All writing</Link>
             </Reveal>
             <div className={s.latest}>
               {recent.map((p, i) => (
                 <Reveal key={p.href} delay={i * 90} className={`${s.post} ${i === 0 ? s.postLead : ""}`}>
+                  {i === 0 && <Sticker name="bug" size={50} rotate={-12} className={`${s.stk} ${s.keep}`} style={{ top: -22, left: -14, zIndex: 2 }} />}
                   <Link href={p.href} className={s.postLink}>
-                    <span className={s.postImg} style={bg(p.resolved)}>{!p.resolved && <b>{p.title.charAt(0)}</b>}</span>
+                    <span className={s.postImg} data-tone={toneOf(p.tag || p.title)} style={bg(p.resolved)}>{!p.resolved && <b>{p.title.charAt(0)}</b>}</span>
                     <span className={s.postBody}>
-                      <span className={s.mono}>{p.kind} · {formatShortDate(p.publishedAt)}</span>
+                      <span className={s.mono}>{p.tag && <em className={s.kindTag} data-tone={toneOf(p.tag)}>{p.tag}</em>}{p.kind} · {formatShortDate(p.publishedAt)}</span>
                       <span className={s.postTitle}>{p.title}</span>
                       <span className={s.postSum}>{p.summary}</span>
                     </span>
@@ -135,11 +144,13 @@ export default async function Home() {
       )}
 
       {courses.length > 0 && (
-        <section className={`${s.band} ${s.dark}`} aria-labelledby="notes-h">
+        <section className={`${s.band} ${s.dark}`} data-tone="teal" aria-labelledby="notes-h">
+          <Sticker name="database" size={50} rotate={8} className={s.stk} style={{ top: -24, right: "10%" }} />
+          <Sticker name="padlock" size={40} rotate={-10} className={s.stk} style={{ top: -16, right: "21%" }} />
           <div className={s.col}>
             <Reveal className={s.headRow}>
               <div>
-                <h2 id="notes-h" className={s.h2}>Notebooks, in the order I learned them</h2>
+                <h2 id="notes-h" className={s.h2}>Notebooks, in the order I <span className={s.mk}>learned</span> them</h2>
               </div>
               <Link href="/learn" className={s.more}>All notebooks</Link>
             </Reveal>
@@ -148,7 +159,7 @@ export default async function Home() {
                 const img = resolveImage(c.image);
                 return (
                   <Reveal key={c.id} delay={i * 90}>
-                    <Link href={`/learn/${c.slug}`} className={s.book}>
+                    <Link href={`/learn/${c.slug}`} className={s.book} data-tone={toneOf(c.title)}>
                       <span className={s.bookImg} style={bg(img)} />
                       <span className={s.bookTitle}>{c.title}</span>
                       <span className={s.bookSum}>{c.description}</span>
@@ -162,13 +173,15 @@ export default async function Home() {
         </section>
       )}
 
-      <section className={`${s.band} ${s.bandAlt}`} aria-labelledby="contact-h">
+      <section className={`${s.band} ${s.bandAlt}`} data-tone="rose" aria-labelledby="contact-h">
+        <Sticker name="octo" size={50} rotate={9} className={`${s.stk} ${s.keep}`} style={{ top: -26, right: "8%" }} />
+        <Sticker name="heart" size={38} rotate={-11} className={s.stk} style={{ top: -16, right: "19%" }} />
         <div className={s.col}>
           <Reveal className={s.contact}>
             <div className={s.contactCopy}>
               {/* biome-ignore lint/performance/noImgElement: pixel-art icon, must stay unfiltered */}
               <img src="/icon.png" alt="" width={48} height={48} loading="lazy" className={s.contactIcon} />
-              <h2 id="contact-h" className={s.contactH}>Spotted a mistake, or learning the same thing?</h2>
+              <h2 id="contact-h" className={s.contactH}>Spotted a mistake, or <span className={s.mk}>learning</span> the same thing?</h2>
               <p className={s.sub}>Corrections, questions or study buddies. I read every email.</p>
             </div>
             <div className={s.contactSide}>

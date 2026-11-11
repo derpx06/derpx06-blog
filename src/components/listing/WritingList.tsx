@@ -4,7 +4,9 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { AdminEdit } from "@/components/site/AdminEdit";
 import { Icon } from "@/components/site/icons";
+import type { PixelName } from "@/components/site/Pixel";
 import { Reveal } from "@/components/site/Reveal";
+import { Sticker } from "@/components/site/Sticker";
 import type { Piece } from "@/lib/pieces";
 import { formatShortDate } from "@/lib/pieces";
 import { SaveIcon } from "./SaveIcon";
@@ -49,6 +51,8 @@ export type ListConfig = {
   desc: string;
   search: string;
   tone: Tone;
+  /** [sprite, size, tilt, top, right] — stickers on the header band, right side only. */
+  stickers?: [PixelName, number, number, number | string, number | string][];
   adminHref?: string;
 };
 
@@ -94,8 +98,11 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
   return (
     <div style={toneVars(cfg.tone)}>
       <header className={s.head}>
+        {cfg.stickers?.map(([n, size, rot, top, right], i) => (
+          <Sticker key={n} name={n} size={size} rotate={rot} float={i === 0} className={`${s.stk} ${i > 1 ? "" : s.keep}`} style={{ top, right }} />
+        ))}
         <div className={`wrap ${s.headIn}`}>
-          <h1 className={s.h1}>{cfg.title} <span>{cfg.accent}</span></h1>
+          <h1 className={s.h1}>{cfg.title} <span className={s.mk}>{cfg.accent}</span></h1>
           <p className={s.desc}>{cfg.desc}</p>
           <div className={s.tools}>
             <label className={s.search}>
@@ -125,6 +132,8 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
         <div className={`wrap ${s.bodyIn}`}>
           {feat && (
             <Reveal>
+              <div className={s.featWrap}>
+              <Sticker name="rocket" size={48} rotate={-12} className={s.stk} style={{ top: -22, left: -14 }} />
               <article className={s.feat} style={tone(feat.tag)}>
                 <div className={s.featMedia}>
                   {feat.image ? (
@@ -145,11 +154,13 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
                   </span>
                 </div>
               </article>
+              </div>
             </Reveal>
           )}
 
           {shown.length === 0 && (
             <div className={s.empty}>
+              <Sticker name="err404" size={64} rotate={-6} />
               <b>Nothing matches &ldquo;{query || tag}&rdquo;</b>
               <span>Try a shorter word, or clear the filters to see all {items.length} {cfg.unit}.</span>
               <button type="button" className="btn btnPrimary" onClick={reset}>Clear filters</button>
@@ -191,6 +202,7 @@ export function WritingList({ items, adminHref }: { items: ListItem[]; adminHref
         desc: "Essays on things I've been figuring out — distributed systems, databases, infrastructure. Each one starts from something I got wrong.",
         search: "Search essays",
         tone: "amber",
+        stickers: [["terminal", 58, 8, 34, "7%"], ["bug", 46, -12, 150, "18%"], ["mug", 42, 11, 76, "27%"]],
         adminHref,
       }}
     />

@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { AdminEdit } from "@/components/site/AdminEdit";
 import { Reveal } from "@/components/site/Reveal";
+import { Sticker } from "@/components/site/Sticker";
+import type { PixelName } from "@/components/site/Pixel";
 import { useReader } from "@/components/site/ReaderProvider";
 import { type CourseData, summarize } from "./course-data";
 import s from "./learn.module.scss";
+
+const stickerFor = (title: string, i: number): PixelName =>
+  /data|sql|mongo|redis|storage/i.test(title) ? "database" : /system|distribut|network|cloud/i.test(title) ? "laptop" : (["terminal", "git", "chip", "bug"] as const)[i % 4];
 
 export function LearnClient({ courses }: { courses: CourseData[] }) {
   const { ready, lessons } = useReader();
@@ -13,9 +18,11 @@ export function LearnClient({ courses }: { courses: CourseData[] }) {
 
   return (
     <>
-      <header className={s.indexHead}>
+      <header className={s.indexHead} data-tone="teal">
+        <Sticker name="terminal" size={58} rotate={-8} tone="teal" className={s.headSticker} />
+        <Sticker name="mug" size={44} rotate={10} tone="amber" className={s.headSticker2} />
         <div className={`wrap ${s.indexHeadIn}`}>
-          <h1 className={s.h1}>Study notebooks</h1>
+          <h1 className={s.h1}>Study <mark className={s.mark}>notebooks</mark></h1>
           <p className={s.lede}>
             The notes I keep while working through a topic, in the order I learned it. {courses.length} notebooks, {total} lessons so far.
             Follow along if you are studying the same thing.
@@ -24,7 +31,7 @@ export function LearnClient({ courses }: { courses: CourseData[] }) {
         </div>
       </header>
 
-      <section className={s.books} aria-label="Notebooks">
+      <section className={s.books} data-tone="teal" aria-label="Notebooks">
         <div className={`wrap ${s.booksIn}`}>
           {courses.length === 0 && (
             <div className={s.empty}><b>No notebooks yet</b><span>The first one is being written. Check back soon.</span></div>
@@ -38,8 +45,9 @@ export function LearnClient({ courses }: { courses: CourseData[] }) {
             const cta = !started ? "Open notebook" : sm.next ? `Continue at ${pi + 1}.${li + 1}` : "Review notebook";
             return (
               <Reveal key={c.slug} delay={i * 60}>
-                <article className={`${s.book} ${i % 2 ? s.flip : ""}`}>
+                <article className={`${s.book} ${i % 2 ? s.flip : ""}`} data-tone={(["teal", "violet", "amber", "rose"] as const)[i % 4]}>
                   <span className={s.cover}>
+                    <Sticker name={stickerFor(c.title, i)} size={54} rotate={i % 2 ? 11 : -10} tone={(["teal", "violet", "amber", "rose"] as const)[i % 4]} className={s.coverSticker} />
                     {c.image ? (
                       // biome-ignore lint/performance/noImgElement: cover art, fixed crop
                       <img src={c.image} alt="" loading="lazy" />

@@ -8,7 +8,8 @@
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .item { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 18px; min-width: 0; }
-.kind { align-self: flex-start; }
+.kind { align-self: flex-start; background: var(--ts); color: var(--ti); }
+.item { background: color-mix(in oklch, var(--ts) 38%, var(--card)); &:hover { border-color: var(--tm); } }
 .title { font: 700 20px/1.25 var(--font-archivo); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere;
   /* whole card is the link target */
   &::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
@@ -24,7 +25,9 @@
 /* empty + signed-out states */
 .empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 32px 56px; padding: clamp(28px, 5vw, 56px); border-radius: var(--r-xl); background: var(--bg-2); border: 1px dashed var(--line-strong); }
 @media (max-width: 720px) { .empty { grid-template-columns: 1fr; } }
-.art { color: var(--ink); width: 100%; max-width: 280px; height: auto; justify-self: center; }
+.art { position: relative; width: 100%; max-width: 280px; aspect-ratio: 7 / 5; justify-self: center; }
+.art > * { position: absolute; }
+.a1 { left: 26%; top: 12%; } .a2 { right: 12%; top: 6%; } .a3 { left: 8%; bottom: 6%; } .a4 { right: 22%; bottom: 14%; }
 .emptyCopy { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .emptyTitle { margin: 0; font: 800 clamp(26px, 3.4vw, 36px)/1.05 var(--font-archivo); letter-spacing: -0.035em; text-wrap: balance; }
 .emptyP { margin: 0; max-width: 40ch; font: 400 15.5px/1.6 var(--font-archivo); color: var(--mute); text-wrap: pretty; }
@@ -35,5 +38,7 @@
 .gateTitle { margin: 0; max-width: 16ch; font: 800 clamp(34px, 5.4vw, 64px)/1 var(--font-archivo); letter-spacing: -0.04em; text-wrap: balance; }
 .gateP { margin: 0; max-width: 44ch; font: 400 16px/1.6 var(--font-archivo); color: var(--on-dark-mute); }
 .gateShades { color: var(--on-dark); height: auto; }
+.gateStickers { position: absolute !important; right: clamp(20px, 5vw, 64px); top: clamp(20px, 4vw, 48px); display: flex; align-items: flex-end; gap: 10px; }
+@media (max-width: 640px) { .gateStickers { position: static !important; } }
 
 @media (prefers-reduced-motion: reduce) { .remove { transition: none; } }

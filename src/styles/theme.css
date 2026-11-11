@@ -241,3 +241,10 @@ html:not([data-js]) [data-reveal] { opacity: 1; transform: none; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .skeleton::after { animation: none; }
 }
+
+/* ---------- tone scale: any element with data-tone exposes --t (solid), --ti (ink), --ts (soft), --tm (mark) ---------- */
+[data-tone="violet"] { --t: var(--acc); --ti: var(--accInk); --ts: var(--accSoft); --tm: var(--accMark); }
+[data-tone="blue"] { --t: var(--blue); --ti: var(--blueInk); --ts: var(--blueSoft); --tm: var(--blueMark); }
+[data-tone="teal"] { --t: var(--teal); --ti: var(--tealInk); --ts: var(--tealSoft); --tm: var(--tealMark); }
+[data-tone="amber"] { --t: var(--amber); --ti: var(--amberInk); --ts: var(--amberSoft); --tm: var(--amberSoft); }
+[data-tone="rose"] { --t: var(--rose); --ti: var(--roseInk); --ts: var(--roseSoft); --tm: var(--roseSoft); }

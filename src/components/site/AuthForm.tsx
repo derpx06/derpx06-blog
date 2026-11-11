@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { Icon } from "./icons";
 import { LogoMark } from "./Logo";
 import { PixelShades } from "./PixelShades";
+import { Sticker } from "./Sticker";
 import s from "./auth.module.scss";
 
 type Mode = "signin" | "signup";
@@ -72,7 +73,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <div className={`wrap ${s.page}`}>
       <div className={s.split}>
         <aside className={`darkCard ${s.panel}`}>
-          <span className="glow" aria-hidden="true" />
+          <span className={s.clip} aria-hidden="true"><span className="glow" /></span>
+          <div className={s.stickers} aria-hidden="true">
+            <Sticker name="laptop" size={54} rotate={-8} tone="blue" className={s.s1} />
+            <Sticker name="rocket" size={46} rotate={10} tone="violet" className={s.s2} />
+            <Sticker name="terminal" size={48} rotate={-5} tone="teal" className={s.s3} />
+            <Sticker name="padlock" size={40} rotate={9} tone="amber" className={s.s4} />
+            <Sticker name="duck" size={44} rotate={-10} tone="amber" className={s.s5} />
+          </div>
           <div className={s.panelInner}>
             <PixelShades className={s.shades} width={96} />
             <h1 className={s.h1}>{c.title}</h1>
@@ -80,11 +88,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </div>
           <ul className={s.perks}>
             <li>
-              <span className={s.perkIcon}><Icon name="bookmark" size={16} /></span>
+              <span className={s.perkIcon} data-tone="amber"><Icon name="bookmark" size={16} /></span>
               <span><b>Saved pieces</b>Bookmark an essay or explainer and find it again.</span>
             </li>
             <li>
-              <span className={s.perkIcon}><Icon name="check" size={16} /></span>
+              <span className={s.perkIcon} data-tone="teal"><Icon name="check" size={16} /></span>
               <span><b>Your place in each notebook</b>Finished lessons stay ticked, wherever you read.</span>
             </li>
           </ul>

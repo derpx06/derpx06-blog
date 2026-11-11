@@ -6,6 +6,7 @@ import type { Piece } from "@/lib/site-data";
 import { blog, explainers, learn, work } from "@/resources";
 import type { ContentBodyFormat } from "@/types/content.types";
 import { ArticleBody } from "./ArticleBody";
+import { Sticker } from "./Sticker";
 import s from "@/components/article/article.module.scss";
 
 export type ArticleViewProps = {
@@ -64,7 +65,7 @@ export function ArticleView({
       aside={
         startHere.length > 0 && (
           <div>
-            <div className={s.asideH}>Start here</div>
+            <div className={`${s.asideH} ${s.startH}`}>Start here <Sticker name="rocket" size={30} rotate={11} tone="violet" /></div>
             <div className={s.start}>
               {startHere.map((item, index) => (
                 <Link key={item.slug} href={item.href}>

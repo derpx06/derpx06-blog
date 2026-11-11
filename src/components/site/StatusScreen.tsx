@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PixelShades } from "./PixelShades";
+import { Sticker } from "./Sticker";
 import s from "./status.module.scss";
 
 const WHERE = [
@@ -29,6 +30,12 @@ export function StatusScreen({
       <section className={`darkCard ${s.card}`}>
         <span className="glow" aria-hidden="true" />
         <PixelShades className={s.shades} width={168} />
+        <div className={s.stickers} aria-hidden="true">
+          <Sticker name={code === "404" ? "err404" : "bug"} size={72} rotate={-7} tone="rose" float />
+          <Sticker name="ghost" size={54} rotate={9} tone="violet" />
+          <Sticker name="terminal" size={58} rotate={-4} tone="teal" />
+          <Sticker name={code === "404" ? "bug" : "padlock"} size={44} rotate={12} tone="amber" />
+        </div>
         <p className={s.code} aria-hidden="true">{code}</p>
         <div className={s.copy}>
           <h1 className={s.h1}>{title}</h1>
