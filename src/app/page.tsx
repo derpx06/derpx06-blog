@@ -84,7 +84,7 @@ export default async function Home() {
             {featured && (
               <Link href={featured.href} className={s.cover} data-tone={toneOf(featured.tag || featured.title)} style={{ "--i": 2 } as React.CSSProperties}>
                 <Sticker name="laptop" size={58} rotate={11} float className={s.stk} style={{ top: -26, right: -18 }} />
-                <Sticker name="duck" size={44} rotate={-12} className={`${s.stk} ${s.keep}`} style={{ top: "calc(min(100%, 320px) - 70px)", left: -18 }} />
+                <Sticker name="duck" size={44} rotate={-12} className={s.stk} style={{ top: "calc(min(100%, 320px) - 70px)", left: -18 }} />
                 <span className={s.coverImg} style={bg(featured.resolved)}>
                   {!featured.resolved && <b>{featured.title.charAt(0)}</b>}
                 </span>
