@@ -1,0 +1,7 @@
+.poster { position: relative; width: 100%; height: 100%; min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: clamp(24px, 3.4vw, 44px); color: var(--ink); }
+.title { max-width: 11ch; font: 800 clamp(34px, 4vw, 52px)/0.96 var(--font-archivo); font-stretch: 80%; letter-spacing: -0.04em; text-wrap: balance; color: var(--ti); }
+.art { width: 100%; max-height: 240px; margin-top: auto; overflow: visible; }
+.svgText { font: 500 11px var(--font-jbmono), monospace; fill: var(--ti); }
+.svgLabel { font: 700 14px var(--font-archivo); fill: var(--ink); }
+.svgOn { font: 700 14px var(--font-archivo); fill: var(--on-acc, #fff); }
+.code text { font: 500 15px var(--font-jbmono), monospace; fill: var(--ink); }

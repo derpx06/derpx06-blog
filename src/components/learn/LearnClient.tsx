@@ -7,6 +7,7 @@ import { Sticker } from "@/components/site/Sticker";
 import type { PixelName } from "@/components/site/Pixel";
 import { useReader } from "@/components/site/ReaderProvider";
 import { type CourseData, summarize } from "./course-data";
+import { CourseCover } from "./CourseCover";
 import s from "./learn.module.scss";
 
 const stickerFor = (title: string, i: number): PixelName =>
@@ -48,19 +49,7 @@ export function LearnClient({ courses }: { courses: CourseData[] }) {
                 <article className={`${s.book} ${i % 2 ? s.flip : ""}`} data-tone={(["teal", "violet", "amber", "rose"] as const)[i % 4]}>
                   <span className={s.cover}>
                     <Sticker name={stickerFor(c.title, i)} size={54} rotate={i % 2 ? 11 : -10} tone={(["teal", "violet", "amber", "rose"] as const)[i % 4]} className={s.coverSticker} />
-                    <span className={s.sheet} aria-hidden="true">
-                      <span className={s.rings}>{Array.from({ length: 7 }, (_, k) => <i key={k} />)}</span>
-                      <span className={s.sheetTitle}>{c.title}</span>
-                      <span className={s.sheetRows}>
-                        {c.parts.flatMap((p) => p.lessons).slice(0, 4).map((l, k) => (
-                          <span key={l.slug} className={s.sheetRow}>
-                            <b>{String(k + 1).padStart(2, "0")}</b>
-                            <span>{l.title}</span>
-                          </span>
-                        ))}
-                      </span>
-                      <span className={s.sheetFoot}>First lessons · {c.total} in total</span>
-                    </span>
+                    <CourseCover title={c.title} />
                   </span>
                   <div className={s.bookBody}>
                     <span className={s.meta}>{c.parts.length} parts · {c.total} lessons</span>
