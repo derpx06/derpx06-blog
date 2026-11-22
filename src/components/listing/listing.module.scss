@@ -66,6 +66,13 @@
 .feat:hover .featMedia img, .cardItem:hover .media img { transform: scale(1.03); }
 .featMedia { position: relative; min-height: 340px; background: var(--t); display: grid; place-items: center; overflow: hidden; }
 .featMedia .initial { width: 140px; height: 140px; font-size: 56px; }
+.feat { animation: slideIn 0.5s var(--ease) both; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.dots { display: flex; gap: 8px; padding-top: 6px; }
+.dot { width: 28px; height: 6px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line2); cursor: pointer; transition: background var(--dur-2), width var(--dur-2) var(--ease); }
+.dot[aria-current="true"] { width: 44px; background: var(--t); }
+.dot:hover { background: var(--faint); }
+@media (prefers-reduced-motion: reduce) { .feat { animation: none; } }
 .featBody { padding: clamp(24px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; }
 .featTitle { font: 800 clamp(28px, 3.4vw, 44px)/1.04 var(--font-archivo); font-stretch: 86%; letter-spacing: -0.03em; text-wrap: balance; }
 .featBody .summary { font-size: 17px; line-height: 1.6; }
