@@ -52,8 +52,8 @@ const home: Home = {
   path: "/",
   image: "/images/og/home.jpg",
   label: "Home",
-  title: `${person.name} — Notes on systems, models & learning`,
-  description: `Writing, explainers and courses on retrieval systems, LLM plumbing and the long way round to understanding them.`,
+  title: `${person.name} — Notes on how software and AI work`,
+  description: `Essays, plain-English explainers and step-by-step courses on how search, databases and AI models work.`,
   headline: <>Turning problems into possibilities</>,
   featured: {
     display: true,
@@ -67,7 +67,7 @@ const about: About = {
   path: "/about",
   label: "About",
   title: `About – ${person.name}`,
-  description: `${person.role} building production mobile apps, backend services and agentic AI systems, from ${person.location}.`,
+  description: `${person.role} from ${person.location}. I build mobile apps, backend services and AI tools that people actually use.`,
   tableOfContent: { display: true, subItems: false },
   avatar: { display: true },
   calendar: { display: false, link: "" },
@@ -76,10 +76,10 @@ const about: About = {
     title: "Introduction",
     description: (
       <>
-        I build production mobile applications, scalable backend services and agentic AI systems —
-        React Native and Jetpack Compose on the front, Node.js and FastAPI behind them, and
-        retrieval and multi-agent workflows where the two meet. App Development Lead, four-time
-        hackathon winner, and the person who ships the whole thing rather than a slice of it.
+        I build mobile apps, the backend services behind them, and AI tools that can search and
+        take actions. I use React Native and Jetpack Compose for the apps, and Node.js and FastAPI
+        for the servers. I lead app development, I have won four hackathons, and I like to
+        build the whole thing, not just one piece of it.
       </>
     ),
   },
@@ -94,12 +94,12 @@ const about: About = {
         role: "App Development Lead Intern",
         achievements: [
           <>
-            Lead development of MFD Stack&apos;s production mobile application — feature
-            architecture, API integration, performance and release-ready implementation.
+            Lead the building of MFD Stack&apos;s live mobile app: planning its features, connecting it
+            to the server, keeping it fast, and getting it ready to release.
           </>,
           <>
-            Contribute the backend services, API workflows and data handling that keep end-to-end
-            CRM operations reliable.
+            Build the server code and data handling that keep the customer-management (CRM) system
+            running smoothly from start to finish.
           </>,
         ],
         images: [],
@@ -111,12 +111,12 @@ const about: About = {
         role: "App Developer Intern",
         achievements: [
           <>
-            Built RealEdge from the ground up: a production CRM for real-estate professionals,
-            shipped on Google Play.
+            Built RealEdge from scratch: a customer-management (CRM) app for real-estate
+            professionals, now live on Google Play.
           </>,
           <>
-            Improved UI responsiveness, cross-device stability and real-time data flow through
-            production-focused development and testing.
+            Made the app faster and more stable on different phones, and made live data updates
+            work reliably, by building carefully and testing a lot.
           </>,
         ],
         images: [],
@@ -140,7 +140,7 @@ const about: About = {
       {
         title: "Mobile products",
         description: (
-          <>Production React Native and Jetpack Compose apps, shipped and maintained on store.</>
+          <>React Native and Jetpack Compose apps that are live in the app stores and kept up to date.</>
         ),
         tags: [
           { name: "React Native" },
@@ -153,7 +153,7 @@ const about: About = {
       },
       {
         title: "Backend & data",
-        description: <>APIs, services and the storage decisions that decide how they age.</>,
+        description: <>APIs, servers, and the choices about where to store data that decide how well a system lasts.</>,
         tags: [
           { name: "Node.js" },
           { name: "Express.js" },
@@ -167,7 +167,7 @@ const about: About = {
       },
       {
         title: "Agentic AI",
-        description: <>Retrieval, multi-agent workflows, and evaluation you can actually trust.</>,
+        description: <>AI that can look things up, several AI helpers working together, and tests you can trust.</>,
         tags: [
           { name: "LangChain" },
           { name: "LangGraph" },
@@ -181,7 +181,7 @@ const about: About = {
       },
       {
         title: "Cloud & delivery",
-        description: <>Containers, pipelines and the boring plumbing that makes releases dull.</>,
+        description: <>Packaging apps, automatic build-and-deploy steps, and the unexciting setup that makes releases smooth.</>,
         tags: [
           { name: "Docker" },
           { name: "Kubernetes" },
@@ -205,35 +205,35 @@ const projects = [
     href: "https://github.com/derpx06/webgenie",
     stack: "TypeScript · React · Chrome MV3 · Multi-agent",
     description:
-      "Local-first browser automation agent with planner, navigator and validator loops, compressed DOM context, persistent task state and sandboxed browser actions.",
+      "An AI helper that runs on your own computer and does tasks in your browser. It plans the steps, clicks through pages, checks its own work, remembers where it left off, and runs inside a safe sandbox.",
   },
   {
     name: "Outreach AI",
     href: "https://github.com/derpx06/Outreach_bot",
     stack: "Python · FastAPI · LangGraph · Ollama",
     description:
-      "Local-first multi-agent outreach platform: prospect research, profiling, multi-channel drafting, RAG, memory, streaming and critic-based quality checks.",
+      "A tool that runs on your own computer to help write outreach messages. It researches a person, writes drafts for different channels, remembers past context, and has a second AI check the quality.",
   },
   {
     name: "AssistFlow AI",
     href: "https://github.com/derpx06/AssistFlow-Ai",
     stack: "Node.js · React · MongoDB · RAG",
     description:
-      "API-first support platform with an embeddable chat widget on npm — site crawling, vector search, AI-to-human handoff, ticketing and per-site knowledge bases.",
+      "A customer-support tool with a chat box you can add to any website (published on npm). It reads your site, finds answers, hands over to a human when needed, and keeps support tickets.",
   },
   {
     name: "The Interview Room",
     href: "https://theinterviewroom.in/",
     stack: "Full-stack · Community · 210K+ visitors",
     description:
-      "A platform where students share company-specific interview experiences, hiring rounds and preparation notes. Grew past 210,000 unique visitors.",
+      "A site where students share how interviews went at different companies, what the rounds were, and how to prepare. More than 210,000 different people have visited.",
   },
   {
     name: "CollabSphere",
     href: "https://github.com/ParagD1606/CollabSphere",
     stack: "React · Node.js · Socket.IO · Semantic search",
     description:
-      "Developer collaboration platform with real-time chat, AI-assisted planning, skill-gap analysis and semantic candidate matching.",
+      "A place for developers to work together, with live chat, AI help with planning, a check for missing skills, and matching people to teammates by what they know.",
   },
 ];
 
@@ -251,8 +251,8 @@ const achievements: Array<{ label: string; href?: string }> = [
 const blog: Blog = {
   path: "/blog",
   label: "Blog",
-  title: "Writing about AI and agents..",
-  description: `Read what ${person.name} has been up to recently`,
+  title: "Writing about AI and how it works",
+  description: `The latest things I have been writing and learning`,
   // Create new blog posts by adding a new .mdx file to app/blog/posts
   // All posts will be listed on the /blog route
 };
@@ -261,14 +261,14 @@ const explainers: Blog = {
   label: "Explainers",
   title: "Explainers",
 
-  description: "Simple Explanations to various research papers",
+  description: "Research papers explained in simple words",
 };
 
 const learn: Blog = {
   path: "/learn",
   label: "Learn",
   title: `Learn with ${person.name}`,
-  description: `Courses and tutorials by ${person.name}`,
+  description: `Step-by-step notebooks and lessons by ${person.name}`,
 };
 
 const work: Work = {

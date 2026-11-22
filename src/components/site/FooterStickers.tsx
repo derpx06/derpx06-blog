@@ -91,7 +91,10 @@ export function FooterStickers() {
     let t: ReturnType<typeof setTimeout>;
     const on = () => { clearTimeout(t); t = setTimeout(() => settle(false, false), 160); };
     window.addEventListener("resize", on);
-    return () => { window.removeEventListener("resize", on); clearTimeout(t); };
+    // Web fonts swap in after first paint and move the text; re-measure once they land.
+    document.fonts?.ready.then(on);
+    window.addEventListener("load", on);
+    return () => { window.removeEventListener("resize", on); window.removeEventListener("load", on); clearTimeout(t); };
   }, [settle]);
 
   const onDown = (e: React.PointerEvent, it: Item) => {

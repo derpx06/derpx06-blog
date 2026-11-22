@@ -44,8 +44,8 @@ const fonts: FontsConfig = { serif, sans, mono, pixel };
 /* ---------------------------------------------------------------- editorial */
 
 const editorial: EditorialConfig = {
-  tagline: "Notes on systems, models & learning",
-  footerBlurb: "Notes in public — systems, models, and the long way round to understanding them.",
+  tagline: "Notes on how software and AI work",
+  footerBlurb: "My study notes, shared in public: how software systems and AI models work, explained slowly.",
   footerColumns: [
     {
       title: "Read",
@@ -77,7 +77,7 @@ const editorial: EditorialConfig = {
     },
   ],
   authorBlurb:
-    "A developer working on retrieval systems and the plumbing around models — teaching what I got wrong first.",
+    "A developer who builds AI search tools and the code around them. I explain what I got wrong first, so you can skip it.",
   wordsPerMinute: 220,
 };
 
