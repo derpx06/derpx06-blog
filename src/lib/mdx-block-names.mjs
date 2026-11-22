@@ -43,4 +43,10 @@ export const MDX_BLOCK_NAMES = [
   "Sources",
   "Badge",
   "Kbd",
+  "Analogy",
+  "Bars",
+  "Layers",
+  "Tokens",
+  "BeforeAfter",
+  "Loop",
 ];

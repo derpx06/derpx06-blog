@@ -185,3 +185,94 @@ export function Video({ src, title, caption }: { src: string; title: string; cap
     </figure>
   );
 }
+
+const list = (v: string) => v.split("|").map((x) => x.trim()).filter(Boolean);
+
+/** An everyday comparison that makes an idea click: <Analogy title="Think of it like…">…</Analogy>. */
+export function Analogy({ title = "Think of it like this", children }: Kids & { title?: string }) {
+  return (
+    <aside className={s.analogy}>
+      <span className={s.analogyTitle}>{title}</span>
+      {children}
+    </aside>
+  );
+}
+
+/** A bar chart from one string: data="Small model: 40 | Big model: 80". Bars scale to the biggest value. */
+export function Bars({ data, unit = "", caption }: { data: string; unit?: string; caption?: string }) {
+  const rows = list(data).map((r) => {
+    const i = r.lastIndexOf(":");
+    return { label: i < 0 ? r : r.slice(0, i).trim(), value: i < 0 ? 0 : Number.parseFloat(r.slice(i + 1)) || 0 };
+  });
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <figure className={s.bars}>
+      {rows.map((r, i) => (
+        <div key={r.label} className={`${s.barRow} ${s[TONES[i % TONES.length]]}`}>
+          <span className={s.barLabel}>{r.label}</span>
+          <span className={s.barTrack}><i style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></span>
+          <b className={s.barValue}>{r.value}{unit}</b>
+        </div>
+      ))}
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Stacked boxes, top to bottom: items="Your app | Framework | Operating system". */
+export function Layers({ items, caption }: { items: string; caption?: string }) {
+  return (
+    <figure className={s.layers}>
+      {list(items).map((x, i) => (
+        <div key={x} className={s[TONES[i % TONES.length]]}>{x}</div>
+      ))}
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Shows how text is cut into pieces: text="un | believ | able". */
+export function Tokens({ text, caption }: { text: string; caption?: string }) {
+  return (
+    <figure className={s.tokens}>
+      <div>
+        {list(text).map((x, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the same piece can repeat
+          <span key={`${i}-${x}`} className={s[TONES[i % TONES.length]]}>{x}</span>
+        ))}
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Two states side by side with an arrow: <BeforeAfter before="Slow" after="Fast" />. */
+export function BeforeAfter({ before, after, beforeLabel = "Before", afterLabel = "After", caption }: { before: string; after: string; beforeLabel?: string; afterLabel?: string; caption?: string }) {
+  return (
+    <figure className={s.ba}>
+      <div className={s.baRow}>
+        <div className={s.pink}><small>{beforeLabel}</small>{before}</div>
+        <span className={s.baArrow} aria-hidden="true">→</span>
+        <div className={s.green}><small>{afterLabel}</small>{after}</div>
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** A cycle that repeats: steps="Guess -> Check -> Fix". Same format as <Flow>, with a way back to the start. */
+export function Loop({ steps, caption }: { steps: string; caption?: string }) {
+  const parts = steps.split(/\s*(?:->|→|>)\s*/).filter(Boolean);
+  return (
+    <figure className={s.loop}>
+      <div className={s.loopRow}>
+        {parts.map((x, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a step name can repeat
+          <div key={`${i}-${x}`} className={s[TONES[i % TONES.length]]}>{x}</div>
+        ))}
+      </div>
+      <div className={s.loopBack}><span>↺ repeat</span></div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
