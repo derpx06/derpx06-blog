@@ -53,7 +53,7 @@ const home: Home = {
   image: "/images/og/home.jpg",
   label: "Home",
   title: `${person.name} — Notes on how software and AI work`,
-  description: `Essays, plain-English explainers and step-by-step courses on how search, databases and AI models work.`,
+  description: `Articles, plain-English explainers and step-by-step courses on how search, databases and AI models work.`,
   headline: <>Turning problems into possibilities</>,
   featured: {
     display: true,

@@ -89,7 +89,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <ul className={s.perks}>
             <li>
               <span className={s.perkIcon} data-tone="amber"><Icon name="bookmark" size={16} /></span>
-              <span><b>Saved pieces</b>Bookmark an essay or explainer and find it again.</span>
+              <span><b>Saved pieces</b>Bookmark an article or explainer and find it again.</span>
             </li>
             <li>
               <span className={s.perkIcon} data-tone="teal"><Icon name="check" size={16} /></span>

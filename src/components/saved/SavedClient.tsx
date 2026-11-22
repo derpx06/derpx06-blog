@@ -14,7 +14,7 @@ import s from "./saved.module.scss";
 function kindOf(href: string) {
   if (href.startsWith("/explainers")) return "Explainer";
   if (href.startsWith("/learn")) return "Notes";
-  return "Essay";
+  return "Article";
 }
 
 function ago(ts: number) {
@@ -59,7 +59,7 @@ export function SavedClient() {
       <header className={s.head}>
         <div className={s.headCopy}>
           <h1 className={s.h1}>Saved</h1>
-          <p className={s.lede}>Essays, explainers and notes you bookmarked to come back to.</p>
+          <p className={s.lede}>Articles, explainers and notes you bookmarked to come back to.</p>
         </div>
         {ready && (
           <div className={s.meta}>
@@ -81,7 +81,7 @@ export function SavedClient() {
           </div>
           <div className={s.emptyCopy}>
             <h2 className={s.emptyTitle}>Nothing saved yet.</h2>
-            <p className={s.emptyP}>Tap the bookmark on any essay or explainer and it lands here, ready for when you have the time.</p>
+            <p className={s.emptyP}>Tap the bookmark on any article or explainer and it lands here, ready for when you have the time.</p>
             <div className={s.actions}>
               <Link href="/blog" className="btnAccent btnLg">Browse writing</Link>
               <Link href="/explainers" className="btnGhost btnLg">See explainers</Link>

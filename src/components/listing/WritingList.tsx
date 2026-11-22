@@ -92,7 +92,20 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
   const shown = items.filter((it) => (tag === "All" || it.tag === tag) && matches(it, query));
   const filtered = shown.length !== items.length;
   // The lead piece is only "latest" while nothing is filtered out.
-  const [feat, ...rest] = shown;
+  // Unfiltered, the lead card is a slideshow of the latest few; filtered, it is just the best match.
+  const slides = filtered ? shown.slice(0, 1) : shown.slice(0, 4);
+  const rest = shown.slice(slides.length);
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = slides.length;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restart on a new slide list
+  useEffect(() => { setSlide(0); }, [count, tag, query]);
+  useEffect(() => {
+    if (count < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setSlide((i) => (i + 1) % count), 6000);
+    return () => clearInterval(id);
+  }, [count, paused]);
+  const feat = slides[Math.min(slide, count - 1)];
   const reset = () => { setQ(""); setTag("All"); };
 
   return (
@@ -134,7 +147,7 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
             <Reveal>
               <div className={s.featWrap}>
               <Sticker name="rocket" size={48} rotate={-12} className={s.stk} style={{ top: -22, left: -14 }} />
-              <article className={s.feat} style={tone(feat.tag)}>
+              <article key={feat.slug} className={s.feat} style={tone(feat.tag)} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
                 <div className={s.featMedia}>
                   {feat.image ? (
                     // biome-ignore lint/performance/noImgElement: SVG diagrams, object-fit contain
@@ -152,6 +165,13 @@ export function ListPage({ items, cfg }: { items: ListItem[]; cfg: ListConfig })
                     <span className="btn btnPrimary btnLg">Read it</span>
                     <span className={s.date}>{formatShortDate(feat.publishedAt)} · {feat.minutes} min</span>
                   </span>
+                  {count > 1 && (
+                    <span className={s.dots} role="group" aria-label="Choose a featured article">
+                      {slides.map((sl, i) => (
+                        <button key={sl.slug} type="button" className={s.dot} aria-label={`Show: ${sl.title}`} aria-current={i === slide} onClick={() => setSlide(i)} />
+                      ))}
+                    </span>
+                  )}
                 </div>
               </article>
               </div>
@@ -196,11 +216,11 @@ export function WritingList({ items, adminHref }: { items: ListItem[]; adminHref
     <ListPage
       items={items}
       cfg={{
-        unit: "essays",
-        title: "Essays on what I",
+        unit: "articles",
+        title: "Articles on what I",
         accent: "got wrong.",
-        desc: "Essays on things I've been figuring out — distributed systems, databases, infrastructure. Each one starts from something I got wrong.",
-        search: "Search essays",
+        desc: "Articles on things I've been figuring out — distributed systems, databases, infrastructure. Each one starts from something I got wrong.",
+        search: "Search articles",
         tone: "amber",
         stickers: [["terminal", 58, 8, 34, "7%"], ["bug", 46, -12, 150, "18%"], ["mug", 42, 11, 76, "27%"]],
         adminHref,

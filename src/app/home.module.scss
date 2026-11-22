@@ -12,7 +12,7 @@
 .h1, .lede, .actions, .counts, .cover { animation: rise 0.9s var(--ease) both; animation-delay: calc(var(--i, 0) * 120ms + 60ms); }
 
 /* ---------- hero ---------- */
-.hero { background: linear-gradient(180deg, color-mix(in oklab, var(--ts) 50%, var(--bg)), var(--bg) 85%); padding: clamp(28px, 4.5vw, 56px) 0 clamp(36px, 5vw, 64px); }
+.hero { background: linear-gradient(180deg, color-mix(in oklab, var(--ts) 50%, var(--bg)), var(--bg) 85%); padding: clamp(24px, 3.5vw, 44px) 0 clamp(20px, 2.5vw, 32px); }
 .heroRow { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .heroCopy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .h1 { font: 800 clamp(40px, 5.6vw, 72px)/0.98 var(--font-archivo); font-stretch: 90%; letter-spacing: -0.04em; text-wrap: balance; max-width: 15ch; }
@@ -37,7 +37,7 @@
 }
 
 /* ---------- bands ---------- */
-.band { position: relative; padding: clamp(72px, 10vw, 136px) 0; }
+.band { position: relative; padding: clamp(44px, 6vw, 84px) 0; }
 .bandAlt { background: color-mix(in oklab, var(--ts) 45%, var(--bg)); }
 .bandLatest { background: var(--bg); }
 .head { max-width: 640px; display: flex; flex-direction: column; gap: 14px; margin-bottom: clamp(32px, 4vw, 52px); }

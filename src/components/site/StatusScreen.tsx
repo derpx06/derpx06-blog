@@ -5,7 +5,7 @@ import { Sticker } from "./Sticker";
 import s from "./status.module.scss";
 
 const WHERE = [
-  { label: "Writing", href: "/blog", hint: "Essays that start from something I got wrong." },
+  { label: "Writing", href: "/blog", hint: "Articles that start from something I got wrong." },
   { label: "Explainers", href: "/explainers", hint: "One paper or idea, walked through slowly." },
   { label: "Notes", href: "/learn", hint: "Notebook courses you can follow in order." },
   { label: "Home", href: "/", hint: "Start again from the top." },

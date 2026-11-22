@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
 import { courseLessonCount, formatShortDate, getSiteSummary, type Piece } from "@/lib/site-data";
+import { CoverSlideshow } from "@/components/site/CoverSlideshow";
 import { Reveal } from "@/components/site/Reveal";
 import { Sticker } from "@/components/site/Sticker";
 import { toneOf } from "@/lib/tone";
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const kindOf = (piece: Piece) => (piece.href.startsWith("/explainers") ? "Explainer" : "Essay");
+const kindOf = (piece: Piece) => (piece.href.startsWith("/explainers") ? "Explainer" : "Article");
 const bg = (url: string | null) => (url ? { backgroundImage: `url(${url})` } : undefined);
 const listOf = (href: string) => (href.startsWith("/explainers") ? "/explainers" : "/blog");
 
@@ -36,6 +37,10 @@ export default async function Home() {
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
   const featured = all.find((p) => p.kind === "Explainer" && p.resolved) ?? all.find((p) => p.resolved) ?? all[0];
+  const slides = [featured, ...all.filter((p) => p !== featured && p.resolved)]
+    .filter((p): p is NonNullable<typeof p> => !!p)
+    .slice(0, 5)
+    .map((p) => ({ href: p.href, title: p.title, image: p.resolved, tone: toneOf(p.tag || p.title), meta: `${p.kind} · ${p.minutes} min · ${formatShortDate(p.publishedAt)}` }));
   const rest = all.filter((p) => p !== featured);
   const recent = [...rest.filter((p) => p.resolved), ...rest.filter((p) => !p.resolved)].slice(0, 3);
   const lessons = courses.reduce((total, c) => total + courseLessonCount(c), 0);
@@ -78,21 +83,15 @@ export default async function Home() {
                 <Link href="/learn" className="btn btnGhost btnLg">Open a notebook</Link>
               </div>
               <p className={s.counts} style={{ "--i": 3 } as React.CSSProperties}>
-                <b>{writing.length}</b> essays <i /> <b>{explainers.length}</b> explainers <i /> <b>{lessons}</b> notebook entries
+                <b>{writing.length}</b> articles <i /> <b>{explainers.length}</b> explainers <i /> <b>{lessons}</b> notebook entries
               </p>
             </div>
-            {featured && (
-              <Link href={featured.href} className={s.cover} data-tone={toneOf(featured.tag || featured.title)} style={{ "--i": 2 } as React.CSSProperties}>
+            {slides.length > 0 && (
+              <div className={s.cover} style={{ "--i": 2 } as React.CSSProperties}>
                 <Sticker name="laptop" size={58} rotate={11} float className={s.stk} style={{ top: -26, right: -18 }} />
                 <Sticker name="duck" size={44} rotate={-12} className={s.stk} style={{ top: "calc(min(100%, 320px) - 70px)", left: -18 }} />
-                <span className={s.coverImg} style={bg(featured.resolved)}>
-                  {!featured.resolved && <b>{featured.title.charAt(0)}</b>}
-                </span>
-                <span className={s.coverCap}>
-                  <span className={s.coverTitle}>{featured.title}</span>
-                  <span className={s.mono}>{featured.kind} · {featured.minutes} min · {formatShortDate(featured.publishedAt)}</span>
-                </span>
-              </Link>
+                <CoverSlideshow slides={slides} />
+              </div>
             )}
           </div>
         </div>
