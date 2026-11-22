@@ -29,6 +29,17 @@
 .cover { position: relative; display: block; min-height: 380px; overflow: hidden; background: var(--ts); }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-3) var(--ease); }
 .book:hover .cover img { transform: scale(1.03); }
+.cover { display: grid; place-items: center; padding: clamp(28px, 4vw, 48px); background: radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, var(--t) 22%, transparent), transparent 60%), var(--ts); }
+.sheet { position: relative; width: min(100%, 380px); display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 20px 46px; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--sh-3); transform: rotate(-1.6deg); transition: transform var(--dur-3) var(--ease); }
+.book:hover .sheet { transform: rotate(0deg) translateY(-3px); }
+.rings { position: absolute; left: 12px; top: 22px; bottom: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.rings i { width: 16px; height: 6px; border-radius: 3px; background: var(--t); opacity: 0.8; }
+.sheetTitle { font: 800 24px/1.05 var(--font-archivo); font-stretch: 82%; letter-spacing: -0.03em; text-wrap: balance; }
+.sheetRows { display: flex; flex-direction: column; }
+.sheetRow { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font: 500 13px/1.3 var(--font-archivo); }
+.sheetRow b { font: 600 11px/1 var(--font-jbmono), monospace; color: var(--ti); }
+.sheetRow small { font: 400 11px/1 var(--font-jbmono), monospace; color: var(--mute); }
+.sheetFoot { padding-top: 10px; border-top: 1px dashed var(--line2); font: 500 11.5px/1 var(--font-jbmono), monospace; color: var(--ti); }
 .coverText { position: absolute; inset: 0; padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font: 500 15px/1.6 var(--font-jbmono), monospace; color: var(--ti); }
 .coverText span:first-child { color: var(--ti); font-size: 28px; }
 .bookBody { padding: clamp(24px, 4vw, 52px); display: flex; flex-direction: column; gap: 16px; min-width: 0; justify-content: center; }
