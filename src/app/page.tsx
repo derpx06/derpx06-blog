@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { resolveImage } from "@/lib/images";
 import { generateMeta } from "@/lib/metadata";
 import { courseLessonCount, formatShortDate, getSiteSummary, type Piece } from "@/lib/site-data";
+import { CourseCover } from "@/components/learn/CourseCover";
 import { CoverSlideshow } from "@/components/site/CoverSlideshow";
 import { Reveal } from "@/components/site/Reveal";
 import { Sticker } from "@/components/site/Sticker";
@@ -155,11 +156,10 @@ export default async function Home() {
             </Reveal>
             <div className={s.books}>
               {courses.map((c, i) => {
-                const img = resolveImage(c.image);
                 return (
                   <Reveal key={c.id} delay={i * 90}>
                     <Link href={`/learn/${c.slug}`} className={s.book} data-tone={toneOf(c.title)}>
-                      <span className={s.bookImg} style={bg(img)} />
+                      <span className={s.bookImg}><CourseCover title={c.title} /></span>
                       <span className={s.bookTitle}>{c.title}</span>
                       <span className={s.bookSum}>{c.description}</span>
                       <span className={s.bookMeta}>{c.topics.length} parts · {courseLessonCount(c)} entries</span>
