@@ -7,11 +7,11 @@ export function ExplainerList({ items, adminHref }: { items: ListItem[]; adminHr
     <ListPage
       items={items}
       cfg={{
-        unit: "explainers",
-        title: "How things",
-        accent: "really work.",
-        desc: "Plain-words guides to AI papers and the tools you use every day, like Git, Docker and DNS. One idea at a time, with diagrams you can play with.",
-        search: "Search explainers",
+        unit: "papers",
+        title: "Papers I read",
+        accent: "closely.",
+        desc: "Research papers explained in plain words, one idea at a time, with diagrams you can play with.",
+        search: "Search papers",
         tone: "violet",
         stickers: [["laptop", 58, -8, 34, "7%"], ["codetag", 48, 11, 150, "18%"], ["chip", 42, -10, 76, "27%"]],
         adminHref,
