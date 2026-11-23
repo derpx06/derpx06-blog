@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import s from "./coverSlideshow.module.scss";
 
-export type Slide = { href: string; title: string; meta: string; image: string | null; tone: string };
+export type Slide = { href: string; title: string; meta: string; summary: string; tag: string; image: string | null; tone: string };
 
 /** The home hero's featured piece: rotates through the latest few, pauses on hover or focus, and never moves for reduced-motion readers. */
 export function CoverSlideshow({ slides }: { slides: Slide[] }) {
@@ -28,8 +28,10 @@ export function CoverSlideshow({ slides }: { slides: Slide[] }) {
           {!cur.image && <b>{cur.title.charAt(0)}</b>}
         </span>
         <span className={s.cap}>
+          <span className={s.tag}>{cur.tag ? `New · ${cur.tag}` : "New"}</span>
           <span className={s.title}>{cur.title}</span>
-          <span className={s.meta}>{cur.meta}</span>
+          {cur.summary && <span className={s.sum}>{cur.summary}</span>}
+          <span className={s.meta}>{cur.meta} <b>Read →</b></span>
         </span>
       </Link>
       {n > 1 && (
