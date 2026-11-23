@@ -38,10 +38,11 @@ export default async function Home() {
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
   const featured = all.find((p) => p.kind === "Explainer" && p.resolved) ?? all.find((p) => p.resolved) ?? all[0];
-  const slides = [featured, ...all.filter((p) => p !== featured && p.resolved)]
-    .filter((p): p is NonNullable<typeof p> => !!p)
+  // Newest first, so the slideshow always shows what was published most recently.
+  const slides = [...all]
+    .sort((x, y) => +new Date(y.publishedAt ?? 0) - +new Date(x.publishedAt ?? 0))
     .slice(0, 5)
-    .map((p) => ({ href: p.href, title: p.title, image: p.resolved, tone: toneOf(p.tag || p.title), meta: `${p.kind} · ${p.minutes} min · ${formatShortDate(p.publishedAt)}` }));
+    .map((p) => ({ href: p.href, title: p.title, summary: p.summary ?? "", tag: p.tag ?? "", image: p.resolved, tone: toneOf(p.tag || p.title), meta: `${p.kind} · ${p.minutes} min · ${formatShortDate(p.publishedAt)}` }));
   const rest = all.filter((p) => p !== featured);
   const recent = [...rest.filter((p) => p.resolved), ...rest.filter((p) => !p.resolved)].slice(0, 3);
   const lessons = courses.reduce((total, c) => total + courseLessonCount(c), 0);
