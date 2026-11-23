@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle" fill="#a89f8e">
+<text x="120" y="30" opacity="0.85">BEFORE DELETE</text>
+<text x="360" y="30" opacity="0.85">AFTER DELETE</text>
+<text x="120" y="82" opacity="0.8">NAME</text>
+<text x="360" y="82" opacity="0.7">NAME</text>
+<text x="240" y="232" opacity="0.95">DELETE REMOVES THE POINTER, NOT THE DATA</text>
+</g>
+<rect x="85" y="92" width="70" height="26" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<rect x="325" y="92" width="70" height="26" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" stroke-dasharray="4 4" opacity="0.7"/>
+<line x1="120" y1="118" x2="120" y2="150" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<line x1="344" y1="124" x2="376" y2="146" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="376" y1="124" x2="344" y2="146" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round"/>
+<g fill="none" stroke-width="1.9">
+<rect x="60" y="156" width="30" height="36" rx="2" stroke="#a89f8e" opacity="0.75"/>
+<rect x="95" y="156" width="30" height="36" rx="2" stroke="#a89f8e" opacity="0.75"/>
+<rect x="130" y="156" width="30" height="36" rx="2" stroke="#a89f8e" opacity="0.75"/>
+<rect x="165" y="156" width="30" height="36" rx="2" stroke="#a89f8e" opacity="0.75"/>
+<rect x="300" y="156" width="30" height="36" rx="2" stroke="#d99a1f"/>
+<rect x="335" y="156" width="30" height="36" rx="2" stroke="#d99a1f"/>
+<rect x="370" y="156" width="30" height="36" rx="2" stroke="#d99a1f"/>
+<rect x="405" y="156" width="30" height="36" rx="2" stroke="#d99a1f"/>
+</g>
+<text x="360" y="212" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4">STILL THERE</text>
+<line x1="240" y1="50" x2="240" y2="200" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+</svg>

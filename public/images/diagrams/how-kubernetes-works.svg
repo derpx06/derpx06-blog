@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="95" y="30" fill="#a89f8e" opacity="0.85">DESIRED: 3</text>
+<text x="385" y="30" fill="#a89f8e" opacity="0.85">ACTUAL: 2</text>
+<text x="240" y="30" fill="#d99a1f">COMPARE</text>
+</g>
+<g fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75">
+<rect x="45" y="60" width="32" height="32" rx="3"/><rect x="85" y="60" width="32" height="32" rx="3"/><rect x="125" y="60" width="32" height="32" rx="3"/>
+<rect x="335" y="60" width="32" height="32" rx="3"/><rect x="375" y="60" width="32" height="32" rx="3"/>
+</g>
+<rect x="415" y="60" width="32" height="32" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9" stroke-dasharray="4 3"/>
+<line x1="165" y1="76" x2="320" y2="76" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-dasharray="3 4"/>
+<path d="M431 100 L431 140 Q431 160 411 160 L69 160 Q49 160 49 140 L49 100" fill="none" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" opacity="0.9"/>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="240" y="150" fill="#d99a1f">SPOT GAP, FIX, REPEAT</text>
+<text x="431" y="108" fill="#d99a1f">NEW POD</text>
+<text x="240" y="238" fill="#a89f8e" opacity="0.95">KUBERNETES KEEPS CHECKING WHAT YOU ASKED FOR</text>
+</g>
+</svg>

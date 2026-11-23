@@ -217,9 +217,9 @@ export function WritingList({ items, adminHref }: { items: ListItem[]; adminHref
       items={items}
       cfg={{
         unit: "articles",
-        title: "Articles on what I",
-        accent: "got wrong.",
-        desc: "Articles on things I've been figuring out — distributed systems, databases, infrastructure. Each one starts from something I got wrong.",
+        title: "Articles on how things",
+        accent: "work inside.",
+        desc: "Simple articles on how databases, servers and the internet work under the hood, and how big systems grow. Each one starts from a question you have probably wondered about.",
         search: "Search articles",
         tone: "amber",
         stickers: [["terminal", 58, 8, 34, "7%"], ["bug", 46, -12, 150, "18%"], ["mug", 42, 11, 76, "27%"]],

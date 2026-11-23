@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="120" y="30" fill="#a89f8e" opacity="0.85">HONEST: SAYS NOTHING</text>
+<text x="360" y="30" fill="#d99a1f">GUESSER: SAYS SOMETHING</text>
+<line x1="250" y1="50" x2="250" y2="190" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<rect x="70" y="60" width="100" height="36" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<text x="120" y="82" fill="#a89f8e" opacity="0.9">QUESTION</text>
+<line x1="120" y1="98" x2="120" y2="130" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<rect x="70" y="134" width="100" height="36" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-dasharray="3 3"/>
+<text x="120" y="156" fill="#a89f8e" opacity="0.9">SCORE 0</text>
+<rect x="310" y="60" width="100" height="36" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<text x="360" y="82" fill="#a89f8e" opacity="0.9">QUESTION</text>
+<line x1="360" y1="98" x2="360" y2="130" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<rect x="310" y="134" width="100" height="36" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<text x="360" y="156" fill="#d99a1f">GUESS: MAYBE +1</text>
+<text x="240" y="226" fill="#a89f8e" opacity="0.95">WRONG COSTS NOTHING, SO GUESSING WINS</text>
+</g>
+</svg>

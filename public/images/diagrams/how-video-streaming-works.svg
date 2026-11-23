@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9e7418"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="8.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="240" y="30" fill="#82796a" opacity="0.85">ONE VIDEO, MANY SMALL PIECES</text>
+<text x="70" y="78" fill="#82796a" opacity="0.85">LOW</text>
+<text x="70" y="108" fill="#82796a" opacity="0.85">MED</text>
+<text x="70" y="138" fill="#82796a" opacity="0.85">HIGH</text>
+</g>
+<g fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.6">
+<rect x="100" y="66" width="40" height="16" rx="2"/><rect x="148" y="66" width="40" height="16" rx="2"/><rect x="196" y="66" width="40" height="16" rx="2"/><rect x="244" y="66" width="40" height="16" rx="2"/><rect x="292" y="66" width="40" height="16" rx="2"/>
+<rect x="100" y="96" width="40" height="16" rx="2"/><rect x="148" y="96" width="40" height="16" rx="2"/><rect x="196" y="96" width="40" height="16" rx="2"/><rect x="244" y="96" width="40" height="16" rx="2"/><rect x="292" y="96" width="40" height="16" rx="2"/>
+<rect x="100" y="126" width="40" height="16" rx="2"/><rect x="148" y="126" width="40" height="16" rx="2"/><rect x="196" y="126" width="40" height="16" rx="2"/><rect x="244" y="126" width="40" height="16" rx="2"/><rect x="292" y="126" width="40" height="16" rx="2"/>
+</g>
+<g fill="none" stroke="#9e7418" stroke-width="1.6">
+<rect x="100" y="126" width="40" height="16" rx="2"/><rect x="148" y="96" width="40" height="16" rx="2"/><rect x="196" y="66" width="40" height="16" rx="2"/><rect x="244" y="96" width="40" height="16" rx="2"/><rect x="292" y="126" width="40" height="16" rx="2"/>
+</g>
+<path d="M120 124 L168 114 M168 94 L216 84 M216 84 L264 94 M264 114 L312 124" stroke="#9e7418" stroke-width="1.2" fill="none" opacity="0.6"/>
+<rect x="372" y="86" width="58" height="42" rx="4" fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.75"/>
+<path d="M334 104 L368 106" stroke="#9e7418" stroke-width="1.4" marker-end="url(#a-acc)" fill="none"/>
+<text x="401" y="150" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">PLAYER</text>
+<line x1="60" y1="188" x2="420" y2="188" stroke="#82796a" stroke-width="1.5" opacity="0.35" stroke-linecap="round"/>
+<text x="240" y="214" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.95">PICK THE QUALITY OF EACH PIECE AS YOU GO</text>
+</svg>

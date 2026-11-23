@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="120" y="30" fill="#a89f8e" opacity="0.85">ROAD BY ROAD</text>
+<text x="360" y="30" fill="#a89f8e" opacity="0.85">WITH A SHORTCUT</text>
+<text x="240" y="240" fill="#a89f8e" opacity="0.95">SKIP THE MIDDLE, PLAN IN ADVANCE</text>
+</g>
+<line x1="250" y1="60" x2="250" y2="200" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<g fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round">
+<line x1="50" y1="120" x2="85" y2="95"/><line x1="85" y1="95" x2="120" y2="125"/><line x1="120" y1="125" x2="155" y2="95"/><line x1="155" y1="95" x2="190" y2="120"/>
+<line x1="85" y1="95" x2="100" y2="165" opacity="0.7"/><line x1="155" y1="95" x2="150" y2="170" opacity="0.7"/><line x1="120" y1="125" x2="100" y2="165" opacity="0.7"/>
+<circle cx="50" cy="120" r="4"/><circle cx="85" cy="95" r="4"/><circle cx="120" cy="125" r="4"/><circle cx="155" cy="95" r="4"/><circle cx="190" cy="120" r="4"/><circle cx="100" cy="165" r="4"/><circle cx="150" cy="170" r="4"/>
+</g>
+<g fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round">
+<line x1="290" y1="120" x2="325" y2="95"/><line x1="325" y1="95" x2="360" y2="125"/><line x1="360" y1="125" x2="395" y2="95"/><line x1="395" y1="95" x2="430" y2="120"/>
+<circle cx="290" cy="120" r="4"/><circle cx="325" cy="95" r="4"/><circle cx="360" cy="125" r="4"/><circle cx="395" cy="95" r="4"/><circle cx="430" cy="120" r="4"/>
+</g>
+<path d="M290 116 Q360 50 430 116" fill="none" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<text x="360" y="68" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4">SHORTCUT</text>
+</svg>

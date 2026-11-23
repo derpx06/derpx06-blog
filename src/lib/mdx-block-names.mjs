@@ -49,4 +49,9 @@ export const MDX_BLOCK_NAMES = [
   "Tokens",
   "BeforeAfter",
   "Loop",
+  "Packets",
+  "Stepper",
+  "ServerSlider",
+  "KeyShuffle",
+  "Latency",
 ];

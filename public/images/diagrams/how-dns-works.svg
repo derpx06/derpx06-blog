@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle" fill="#a89f8e">
+<rect x="20" y="95" width="70" height="40" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<text x="55" y="119" fill="#d99a1f">YOU</text>
+<rect x="130" y="95" width="70" height="40" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".75"/>
+<text x="165" y="119" opacity=".9">RESOLVER</text>
+<rect x="250" y="40" width="70" height="30" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".75"/>
+<text x="285" y="59" opacity=".9">ROOT</text>
+<rect x="250" y="100" width="70" height="30" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<text x="285" y="119" opacity=".9">.COM</text>
+<rect x="250" y="160" width="70" height="30" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".45"/>
+<text x="285" y="179" opacity=".9">EXAMPLE</text>
+<line x1="92" y1="115" x2="128" y2="115" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<line x1="202" y1="105" x2="248" y2="60" stroke="#a89f8e" stroke-width="1.9" opacity=".7" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="202" y1="115" x2="248" y2="115" stroke="#a89f8e" stroke-width="1.9" opacity=".7" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="202" y1="125" x2="248" y2="172" stroke="#a89f8e" stroke-width="1.9" opacity=".7" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<rect x="370" y="100" width="90" height="30" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<text x="415" y="119" fill="#d99a1f">93.x.x.x</text>
+<line x1="322" y1="175" x2="368" y2="130" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<text x="165" y="150" opacity=".6">REMEMBERS (TTL)</text>
+<text x="240" y="232" opacity=".95">A CHAIN OF OFFICES, EACH POINTS TO THE NEXT</text>
+</g>
+</svg>

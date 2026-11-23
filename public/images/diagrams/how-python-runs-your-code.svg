@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="60" y="64" fill="#a89f8e" opacity="0.85">.PY FILE</text>
+<text x="240" y="64" fill="#d99a1f">BYTECODE</text>
+<text x="420" y="64" fill="#a89f8e" opacity="0.85">VM LOOP</text>
+<text x="240" y="200" fill="#a89f8e" opacity="0.8">PUSH, POP, REPEAT</text>
+<text x="240" y="238" fill="#a89f8e" opacity="0.95">SOURCE, THEN BYTECODE, THEN A LOOP RUNS IT</text>
+</g>
+<rect x="30" y="80" width="60" height="70" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<line x1="40" y1="96" x2="80" y2="96" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<line x1="40" y1="110" x2="72" y2="110" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<line x1="40" y1="124" x2="78" y2="124" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<line x1="40" y1="138" x2="66" y2="138" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<line x1="100" y1="115" x2="196" y2="115" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<rect x="206" y="80" width="68" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<rect x="206" y="98" width="68" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9" opacity="0.7"/>
+<rect x="206" y="116" width="68" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9" opacity="0.7"/>
+<rect x="206" y="134" width="68" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9" opacity="0.7"/>
+<line x1="284" y1="115" x2="376" y2="115" stroke="#a89f8e" stroke-width="1.9" marker-end="url(#a-ink)" stroke-linecap="round" opacity="0.75"/>
+<circle cx="420" cy="115" r="32" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<path d="M440 98 A22 22 0 1 1 398 104" fill="none" stroke="#a89f8e" stroke-width="1.9" marker-end="url(#a-ink)" stroke-linecap="round" opacity="0.7"/>
+<rect x="212" y="162" width="56" height="8" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="212" y="172" width="56" height="8" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="212" y="182" width="56" height="8" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.9"/>
+</svg>

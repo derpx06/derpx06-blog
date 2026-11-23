@@ -261,7 +261,7 @@ const explainers: Blog = {
   label: "Explainers",
   title: "Explainers",
 
-  description: "Research papers explained in simple words",
+  description: "Papers and everyday tools explained in simple words",
 };
 
 const learn: Blog = {
