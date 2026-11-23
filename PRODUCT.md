@@ -26,7 +26,7 @@ Content lives in MongoDB and is authored through a private `/admin` CMS (live MD
 
 - Next.js App Router site (Next 16, React 19), SCSS modules, MongoDB-only content via `src/lib/site-data.ts`; pages never query Mongo directly.
 - Light and dark themes, responsive down to phone width, `prefers-reduced-motion` respected.
-- Real content at time of writing: 20 articles, 26 explainers, 3 notebooks (Finetuning an LLM, LangChain Mastery, Python Overview), 88 lessons.
+- Real content at time of writing: 33 articles, 13 paper explainers, 3 notebooks (Finetuning an LLM, LangChain Mastery, Python Overview), 88 lessons.
 - Not live yet: the weekly email letter (signup shows "Coming soon") and any view/"most read" counts. Neither may be presented as real until built.
 - Terminology: "Writing" = essays, "Explainers" = paper/idea walk-throughs, "Notes" = notebooks and lessons.
 
