@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<text x="50" y="34" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" opacity="0.85">MISS: THE LONG WAY</text>
+<rect x="50" y="48" width="56" height="34" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<text x="78" y="69" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">YOU</text>
+<rect x="374" y="48" width="56" height="34" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<text x="402" y="69" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">DATABASE</text>
+<line x1="112" y1="65" x2="366" y2="65" stroke="#a89f8e" stroke-width="1.9" stroke-dasharray="3 5" opacity="0.7" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="60" y1="120" x2="420" y2="120" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<text x="50" y="154" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4">HIT: THE SHORT WAY</text>
+<rect x="50" y="168" width="56" height="34" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
+<text x="78" y="189" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">YOU</text>
+<rect x="150" y="168" width="56" height="34" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<text x="178" y="189" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle">CACHE</text>
+<rect x="374" y="168" width="56" height="34" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<text x="402" y="189" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.7">DATABASE</text>
+<line x1="112" y1="185" x2="142" y2="185" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<text x="290" y="189" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.7">NOT NEEDED</text>
+<text x="240" y="236" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.95">A CACHE IS A BET YOU WILL ASK AGAIN</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="#a89f8e">
+<text x="120" y="30" text-anchor="middle" opacity="0.85">VM</text>
+<text x="360" y="30" text-anchor="middle" fill="#d99a1f">CONTAINERS</text>
+<text x="120" y="130" text-anchor="middle" opacity="0.75">OWN OS</text>
+<text x="360" y="86" text-anchor="middle" fill="#d99a1f">PROCESS</text>
+<text x="360" y="176" text-anchor="middle" opacity="0.9">ONE SHARED KERNEL</text>
+<text x="240" y="236" text-anchor="middle" opacity="0.95">A CONTAINER IS A PROCESS, NOT A TINY COMPUTER</text>
+</g>
+<g fill="none" stroke="#a89f8e" stroke-width="1.9" stroke-linecap="round">
+<rect x="50" y="46" width="140" height="150" rx="3" opacity="0.7"/>
+<rect x="62" y="58" width="116" height="34" rx="2" opacity="0.7"/>
+<rect x="62" y="100" width="116" height="34" rx="2" opacity="0.7"/>
+<line x1="62" y1="150" x2="178" y2="150" opacity="0.7"/>
+<line x1="62" y1="164" x2="178" y2="164" opacity="0.7"/>
+<line x1="250" y1="60" x2="250" y2="200" opacity="0.7"/>
+<rect x="290" y="150" width="140" height="34" rx="2" opacity="0.75"/>
+</g>
+<g fill="none" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 3">
+<rect x="292" y="98" width="40" height="40" rx="3"/>
+<rect x="340" y="98" width="40" height="40" rx="3"/>
+<rect x="388" y="98" width="40" height="40" rx="3"/>
+</g>
+<g fill="none" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round">
+<line x1="312" y1="138" x2="312" y2="150"/>
+<line x1="360" y1="138" x2="360" y2="150"/>
+<line x1="408" y1="138" x2="408" y2="150"/>
+</g>
+</svg>

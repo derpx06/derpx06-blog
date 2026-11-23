@@ -77,8 +77,8 @@ export function Stats({ children }: Kids) {
   return <div className={s.stats}>{children}</div>;
 }
 
-type Tone = "violet" | "blue" | "green" | "amber" | "pink";
-const TONES: Tone[] = ["violet", "blue", "green", "amber", "pink"];
+export type Tone = "violet" | "blue" | "green" | "amber" | "pink";
+export const TONES: Tone[] = ["violet", "blue", "green", "amber", "pink"];
 
 /** A coloured left-to-right pipeline from one string: steps="Input -> Embed -> Retrieve -> Answer". */
 export function Flow({ steps, caption }: { steps: string; caption?: string }) {
@@ -186,7 +186,7 @@ export function Video({ src, title, caption }: { src: string; title: string; cap
   );
 }
 
-const list = (v: string) => v.split("|").map((x) => x.trim()).filter(Boolean);
+export const list = (v: string) => v.split("|").map((x) => x.trim()).filter(Boolean);
 
 /** An everyday comparison that makes an idea click: <Analogy title="Think of it like…">…</Analogy>. */
 export function Analogy({ title = "Think of it like this", children }: Kids & { title?: string }) {

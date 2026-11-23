@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#82796a"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9e7418"/></marker>
+</defs>
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="8.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="95" y="40" fill="#82796a" opacity="0.85">YOUR CHANGE</text>
+<rect x="60" y="52" width="70" height="30" rx="2" fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.75"/>
+<line x1="95" y1="84" x2="95" y2="112" stroke="#9e7418" stroke-width="1.4" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<text x="140" y="102" fill="#9e7418" text-anchor="start">1. LOG FIRST</text>
+<text x="95" y="132" fill="#82796a" opacity="0.85">THE LOG</text>
+<rect x="30" y="140" width="130" height="14" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5"/>
+<rect x="30" y="158" width="130" height="14" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5" opacity="0.7"/>
+<rect x="30" y="176" width="130" height="14" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5" opacity="0.45"/>
+<line x1="170" y1="165" x2="300" y2="165" stroke="#82796a" stroke-width="1.5" opacity="0.6" stroke-dasharray="4 4" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<text x="235" y="155" fill="#82796a" opacity="0.85">2. LATER</text>
+<text x="360" y="132" fill="#82796a" opacity="0.85">THE TABLES</text>
+<rect x="300" y="140" width="120" height="50" rx="2" fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.75"/>
+<line x1="300" y1="157" x2="420" y2="157" stroke="#82796a" stroke-width="1.5" opacity="0.4"/>
+<line x1="300" y1="174" x2="420" y2="174" stroke="#82796a" stroke-width="1.5" opacity="0.4"/>
+<path d="M95 192 L95 214 L360 214 L360 192" fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.35" stroke-linecap="round" marker-end="url(#a-ink)"/>
+<text x="228" y="206" fill="#82796a" opacity="0.85">CRASH? REPLAY</text>
+<text x="240" y="244" fill="#82796a" opacity="0.95">WRITE THE PLAN DOWN BEFORE YOU DO IT</text>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="8.5" font-weight="500" letter-spacing="1.4" fill="#82796a" text-anchor="middle">
+<text x="120" y="30" opacity="0.85">HASH MOD N</text>
+<text x="360" y="30" opacity="0.85">RING</text>
+<text x="240" y="244" opacity="0.95">ADD A SERVER, MOVE ONLY ONE SLICE</text>
+</g>
+<g fill="none" stroke="#82796a" stroke-width="1.5" stroke-linecap="round">
+<line x1="250" y1="60" x2="250" y2="200" opacity="0.25"/>
+<rect x="50" y="60" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="95" y="60" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="140" y="60" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="185" y="60" width="26" height="26" rx="2" opacity="0.7" stroke="#9e7418"/>
+<rect x="50" y="150" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="95" y="150" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="140" y="150" width="26" height="26" rx="2" opacity="0.7"/>
+<rect x="185" y="150" width="26" height="26" rx="2" opacity="0.7" stroke="#9e7418"/>
+<circle cx="360" cy="125" r="62" opacity="0.5"/>
+<circle cx="360" cy="63" r="5" opacity="0.8"/>
+<circle cx="414" cy="156" r="5" opacity="0.8"/>
+<circle cx="306" cy="156" r="5" opacity="0.8"/>
+<path d="M414 156 A62 62 0 0 1 360 187" stroke="#9e7418" stroke-width="2.5"/>
+<circle cx="360" cy="187" r="5" stroke="#9e7418"/>
+</g>
+<g stroke="#9e7418" stroke-width="1.2" fill="none" opacity="0.8" stroke-linecap="round">
+<path d="M63 88 L102 148"/><path d="M108 88 L147 148"/><path d="M153 88 L66 148"/><path d="M198 88 L198 148"/>
+</g>
+<text x="120" y="120" fill="#9e7418" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4">MOST KEYS MOVE</text>
+<text x="360" y="224" fill="#9e7418" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4">NEW NODE</text>
+</svg>

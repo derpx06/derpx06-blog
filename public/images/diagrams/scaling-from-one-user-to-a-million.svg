@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#82796a"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9e7418"/></marker>
+</defs>
+<text x="70" y="30" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">ONE SERVER</text>
+<rect x="40" y="90" width="60" height="70" rx="3" fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.75"/>
+<line x1="48" y1="112" x2="92" y2="112" stroke="#82796a" stroke-width="1.5" opacity="0.5"/>
+<line x1="48" y1="130" x2="92" y2="130" stroke="#82796a" stroke-width="1.5" opacity="0.5"/>
+<line x1="10" y1="125" x2="38" y2="125" stroke="#82796a" stroke-width="1.5" opacity="0.6" marker-end="url(#a-ink)"/>
+<line x1="125" y1="125" x2="165" y2="125" stroke="#9e7418" stroke-width="1.5" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<text x="145" y="112" fill="#9e7418" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle">GROWS</text>
+<text x="330" y="30" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">MANY SERVERS, ONE FRONT DOOR</text>
+<rect x="180" y="108" width="40" height="34" rx="3" fill="none" stroke="#9e7418" stroke-width="1.5"/>
+<text x="200" y="128" fill="#9e7418" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle">LB</text>
+<g fill="none" stroke="#82796a" stroke-width="1.5" opacity="0.75">
+<rect x="270" y="60" width="44" height="26" rx="3"/>
+<rect x="270" y="112" width="44" height="26" rx="3"/>
+<rect x="270" y="164" width="44" height="26" rx="3"/>
+<rect x="350" y="92" width="44" height="26" rx="3"/>
+<rect x="350" y="138" width="44" height="26" rx="3"/>
+<ellipse cx="445" cy="125" rx="22" ry="9"/>
+<path d="M423 125 v28 a22 9 0 0 0 44 0 v-28"/>
+</g>
+<g stroke="#82796a" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#a-ink)">
+<line x1="222" y1="118" x2="268" y2="76"/>
+<line x1="222" y1="125" x2="268" y2="125"/>
+<line x1="222" y1="132" x2="268" y2="178"/>
+</g>
+<text x="332" y="82" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="start" opacity="0.7">CACHE</text>
+<text x="445" y="180" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.85">DATABASE</text>
+<text x="240" y="236" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="0.95">FIX THE ONE BOTTLENECK, THEN FIND THE NEXT</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<text x="240" y="28" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity=".85">BLOOM FILTER</text>
+<rect x="112" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="128" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="144" y="120" width="14" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/><line x1="147" y1="123" x2="155" y2="131" stroke="#d99a1f" stroke-width="1.9" opacity=".9"/>
+<rect x="160" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="176" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="192" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="208" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="224" y="120" width="14" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/><line x1="227" y1="123" x2="235" y2="131" stroke="#d99a1f" stroke-width="1.9" opacity=".9"/>
+<rect x="240" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="256" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="272" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="288" y="120" width="14" height="14" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/><line x1="291" y1="123" x2="299" y2="131" stroke="#d99a1f" stroke-width="1.9" opacity=".9"/>
+<rect x="304" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="320" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="336" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<rect x="352" y="120" width="14" height="14" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity=".6"/>
+<text x="240" y="58" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="1">ADD: CHAI</text>
+<line x1="240" y1="66" x2="151" y2="116" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round" opacity=".8"/>
+<line x1="240" y1="66" x2="295" y2="116" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round" opacity=".8"/>
+<line x1="240" y1="66" x2="231" y2="116" stroke="#d99a1f" stroke-width="1.9" stroke-linecap="round" opacity=".8"/>
+<text x="130" y="200" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity=".85">ASK: SAMOSA</text>
+<text x="130" y="212" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity=".95">A BIT IS 0 = DEFINITELY NOT</text>
+<line x1="183" y1="190" x2="183" y2="140" stroke="#a89f8e" stroke-width="1.9" opacity=".6" stroke-linecap="round" stroke-dasharray="3 3"/>
+<text x="350" y="200" fill="#d99a1f" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity="1">ALL BITS 1 = PROBABLY YES</text>
+<text x="240" y="244" fill="#a89f8e" font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle" opacity=".95">NO IS A PROMISE. YES IS A SHRUG.</text>
+</svg>

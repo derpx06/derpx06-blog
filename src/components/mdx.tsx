@@ -13,6 +13,7 @@ import { SafeCodeBlock } from "@/components/SafeCodeBlock";
 import { Mermaid } from "@/components/site/Mermaid";
 import { Quiz } from "@/components/site/Quiz";
 import { Analogy, Bars, BeforeAfter, Layers, Loop, Tokens, Badge, Checklist, Compare, Cons, Definition, Flow, Gallery, Kbd, LinkCard, Pros, PullQuote, Sources, Stat, Stats, Steps, Takeaways, Video } from "@/components/site/mdx-extras";
+import { KeyShuffle, Latency, Packets, ServerSlider, Stepper } from "@/components/site/mdx-interactive";
 import { Tab, Tabs } from "@/components/site/Tabs";
 import {
   Accordion,
@@ -530,6 +531,11 @@ const customComponents: Record<MdxBlockName, React.ComponentType<any>> = {
   Tokens,
   BeforeAfter,
   Loop,
+  Packets,
+  Stepper,
+  ServerSlider,
+  KeyShuffle,
+  Latency,
   Quiz,
   Tabs,
   Tab,

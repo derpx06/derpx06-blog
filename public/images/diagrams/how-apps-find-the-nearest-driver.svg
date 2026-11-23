@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<g fill="none" stroke="#82796a" stroke-width="1.5" stroke-linecap="round">
+<text x="120" y="30" fill="#82796a" stroke="none" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4" opacity="0.85">CHECK EVERYONE</text>
+<circle cx="60" cy="70" r="4" opacity=".6"/><circle cx="95" cy="62" r="4" opacity=".6"/><circle cx="140" cy="75" r="4" opacity=".6"/><circle cx="180" cy="60" r="4" opacity=".6"/>
+<circle cx="70" cy="110" r="4" opacity=".6"/><circle cx="110" cy="125" r="4" opacity=".6"/><circle cx="165" cy="115" r="4" opacity=".6"/><circle cx="190" cy="140" r="4" opacity=".6"/>
+<circle cx="55" cy="150" r="4" opacity=".6"/><circle cx="125" cy="160" r="4" opacity=".6"/><circle cx="85" cy="175" r="4" opacity=".6"/><circle cx="170" cy="170" r="4" opacity=".6"/>
+<circle cx="120" cy="108" r="5" stroke="#9e7418"/>
+<line x1="120" y1="108" x2="60" y2="70" opacity=".3"/><line x1="120" y1="108" x2="180" y2="60" opacity=".3"/><line x1="120" y1="108" x2="55" y2="150" opacity=".3"/><line x1="120" y1="108" x2="190" y2="140" opacity=".3"/><line x1="120" y1="108" x2="85" y2="175" opacity=".3"/>
+<line x1="250" y1="50" x2="250" y2="200" opacity=".25"/>
+<text x="360" y="30" fill="#82796a" stroke="none" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4" opacity="0.85">ONLY NEARBY BOXES</text>
+<path d="M270 50h180v140H270zM270 97h180M270 143h180M330 50v140M390 50v140" opacity=".4"/>
+<path d="M330 97h60v46h-60z" stroke="#9e7418"/>
+<path d="M330 50h60v47h-60zM270 97h60v46h-60zM390 97h60v46h-60zM330 143h60v47h-60z" stroke="#9e7418" opacity=".5"/>
+<circle cx="360" cy="120" r="5" stroke="#9e7418"/><circle cx="345" cy="110" r="3.5" opacity=".7"/><circle cx="375" cy="130" r="3.5" opacity=".7"/><circle cx="300" cy="75" r="3.5" opacity=".4"/><circle cx="425" cy="170" r="3.5" opacity=".4"/>
+</g>
+<text x="240" y="232" fill="#82796a" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" text-anchor="middle" letter-spacing="1.4" opacity="0.95">NAME THE BOXES, SEARCH ONLY YOUR BOX AND ITS NEIGHBOURS</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
+<defs>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+</defs>
+<g font-size="10.5" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="500" letter-spacing="1.4" text-anchor="middle">
+<text x="240" y="30" fill="#a89f8e" opacity="0.85">ONE CORE, TAKING TURNS</text>
+<rect x="40" y="50" width="52" height="34" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="92" y="50" width="52" height="34" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<rect x="144" y="50" width="52" height="34" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="196" y="50" width="52" height="34" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<rect x="248" y="50" width="52" height="34" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="300" y="50" width="52" height="34" rx="2" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
+<rect x="352" y="50" width="52" height="34" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<text x="66" y="71" fill="#a89f8e" opacity="0.9">A</text>
+<text x="118" y="71" fill="#d99a1f">B</text>
+<text x="170" y="71" fill="#a89f8e" opacity="0.9">C</text>
+<text x="222" y="71" fill="#d99a1f">A</text>
+<text x="274" y="71" fill="#a89f8e" opacity="0.9">B</text>
+<text x="326" y="71" fill="#d99a1f">C</text>
+<text x="378" y="71" fill="#a89f8e" opacity="0.9">A</text>
+<line x1="40" y1="104" x2="404" y2="104" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round" marker-end="url(#a-acc)"/>
+<text x="240" y="122" fill="#d99a1f">TIME</text>
+<line x1="60" y1="148" x2="420" y2="148" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" stroke-linecap="round"/>
+<text x="240" y="170" fill="#a89f8e" opacity="0.85">EACH PROGRAM SEES ITS OWN PRIVATE MEMORY MAP</text>
+<rect x="70" y="182" width="90" height="26" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="195" y="182" width="90" height="26" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<rect x="320" y="182" width="90" height="26" rx="2" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.7"/>
+<text x="115" y="199" fill="#a89f8e" opacity="0.9">A</text>
+<text x="240" y="199" fill="#a89f8e" opacity="0.9">B</text>
+<text x="365" y="199" fill="#a89f8e" opacity="0.9">C</text>
+<text x="240" y="240" fill="#d99a1f">IT LOOKS PARALLEL. IT IS A VERY FAST SWAP.</text>
+</g>
+</svg>

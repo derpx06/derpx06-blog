@@ -3,6 +3,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { Quiz } from "@/components/site/Quiz";
 import { Analogy, Bars, BeforeAfter, Layers, Loop, Tokens, Badge, Checklist, Compare, Cons, Definition, Flow, Gallery, Kbd, LinkCard, Pros, PullQuote, Sources, Stat, Stats, Steps, Takeaways, Video } from "@/components/site/mdx-extras";
+import { KeyShuffle, Latency, Packets, ServerSlider, Stepper } from "@/components/site/mdx-interactive";
 import { Button, Card, Column, Feedback, Grid, Icon, InlineCode, Line, Media, Row, Text } from "@/components/site/mdx-kit";
 
 /**
@@ -38,7 +39,7 @@ export const PREVIEWS: Record<string, Any> = {
   Feedback, Card, Grid, Row, Column, Text, Button, Icon, InlineCode, Line, Media,
   Accordion: OpenAccordion,
   AccordionGroup: ({ children }: { children?: ReactNode }) => <div className="ds-accordion-group">{children}</div>,
-  Steps, Takeaways, Definition, PullQuote, Compare, Pros, Cons, Stats, Stat, Flow, Kbd, Quiz, Analogy, Bars, Layers, Tokens, BeforeAfter, Loop,
+  Steps, Takeaways, Definition, PullQuote, Compare, Pros, Cons, Stats, Stat, Flow, Kbd, Quiz, Analogy, Bars, Layers, Tokens, BeforeAfter, Loop, Packets, Stepper, ServerSlider, KeyShuffle, Latency,
   Tab: EditorTab, Video, Gallery, LinkCard, Checklist, Sources, Badge,
 };
 
