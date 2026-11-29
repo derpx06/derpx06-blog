@@ -50,7 +50,7 @@ const social: Social = [
 
 const home: Home = {
   path: "/",
-  image: "/api/og/generate?title=derpx06.dev",
+  image: "/images/og/home.png",
   label: "Home",
   title: `${person.name} — Notes on how software and AI work`,
   description: `Articles, plain-English explainers and step-by-step courses on how search, databases and AI models work.`,
