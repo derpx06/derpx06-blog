@@ -27,10 +27,10 @@ export async function generateMetadata() {
       description: home.description,
       url: baseURL,
       siteName: "derpx06.dev",
-      images: [{ url: home.image, width: 1200, height: 630, alt: home.title }],
+      images: [{ url: `${baseURL}${home.image}`, width: 1200, height: 630, alt: home.title }],
       type: "website",
     },
-    twitter: { card: "summary_large_image", title: home.title, description: home.description, images: [home.image] },
+    twitter: { card: "summary_large_image", title: home.title, description: home.description, images: [`${baseURL}${home.image}`] },
   };
 }
 

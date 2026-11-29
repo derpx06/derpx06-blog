@@ -12,7 +12,7 @@ import { home, person } from "./content";
 import { Archivo, DM_Serif_Display, JetBrains_Mono, VT323 } from "next/font/google";
 
 // Used for SEO in meta tags, schema, sitemap and canonical URLs.
-const baseURL: string = "https://derpx06.dev";
+const baseURL: string = "https://www.derpx06.online";
 
 const routes: RoutesConfig = {
   "/": true,

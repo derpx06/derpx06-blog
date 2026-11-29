@@ -38,7 +38,7 @@ const social: Social = [
 
 const home: Home = {
   path: "/",
-  image: "/images/og/home.jpg",
+  image: "/api/og/generate?title=derpx06.dev",
   label: "Home",
   title: "derpx06.dev — systems, models and learning notes",
   description: "Essays, paper explainers and learning notes on systems and AI by Manas Khairnar.",
