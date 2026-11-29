@@ -75,7 +75,7 @@ export default async function Home() {
           <div className={s.heroRow}>
             <div className={s.heroCopy}>
               <h1 id="hero-h" className={s.h1} style={{ "--i": 0 } as React.CSSProperties}>
-                Learning how real systems are built, <span>in public.</span>
+                Everything I learn, <span>from first principles.</span>
               </h1>
               <p className={s.lede} style={{ "--i": 1 } as React.CSSProperties}>
                 I&apos;m a student working through system design, distributed systems and databases. These are my notes: what I read, what I got wrong, and what finally made it click.
