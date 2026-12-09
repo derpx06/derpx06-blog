@@ -7,9 +7,13 @@ tag: "Postmortems"
 status: "published"
 ---
 
-Picture the worst Monday-morning bug you've ever shipped. Now give it a company credit card and let it run for 45 minutes.
+**How can a company lose over $460 million in 45 minutes without being hacked?**
 
-That's pretty much what happened to Knight Capital on **1 August 2012** (a Wednesday, if you're counting). No hacker. No crash. Their software just started buying and selling shares and wouldn't stop.
+No attacker. No crash. The software did what it was told. So who told it, and why could nobody make it stop?
+
+## The setup
+
+On **1 August 2012**, Knight Capital's software started buying and selling shares and wouldn't stop.
 
 <Stats>
 <Stat value="212" label="small customer orders came in" tone="blue" />
@@ -18,8 +22,6 @@ That's pretty much what happened to Knight Capital on **1 August 2012** (a Wedne
 </Stats>
 
 The US market regulator, the SEC, later wrote an official order about it. Everything here comes from that. (Knight settled without admitting or denying the findings.)
-
-## The setup
 
 Knight handled share orders for other firms. The program that sent those orders to the stock markets is called a **router**. It took one customer order (the "parent") and chopped it into smaller **child orders**.
 

@@ -1,19 +1,19 @@
 ---
 title: "CrowdStrike: the day one file crashed millions of PCs"
-summary: "On 19 July 2024 a routine update sent Windows machines to the blue screen. The bug comes down to this: 20 things in a list, and code asking for number 21."
+summary: "How can one small data file crash millions of computers at once? The answer comes down to this: 20 things in a list, and code that asked for the 21st."
 publishedAt: "2026-12-10T00:00:00.000Z"
 image: "/images/diagrams/crowdstrike-one-file-outage.svg"
 tag: "Engineering"
 status: "published"
 ---
 
-Picture this. You walk up to your work PC and it's showing a blue screen. So is the one next to it. So is the one at the front desk.
+**How can one small file, with no new program in it, crash millions of computers at once?**
 
-On 19 July 2024, that happened for real. Microsoft estimated that a CrowdStrike update affected **8.5 million Windows devices**. That's under 1% of all Windows machines, but they were running a lot of important things.
-
-So what was in the update? Not a new program. A **configuration file**: data that tells existing software what to look for.
+It wasn't a virus and nobody was attacked. And the file had to get past checks that were built to stop exactly this. So what slipped through?
 
 ## The setup
+
+On 19 July 2024, a CrowdStrike update affected **8.5 million Windows devices**, by Microsoft's estimate. That's under 1% of all Windows machines, but they were running a lot of important things. The update was a **configuration file**: data that tells existing software what to look for.
 
 CrowdStrike sells security software called the Falcon sensor. Part of it runs in the Windows **kernel**, the core of the operating system with access to everything. From there it can watch what's happening and block bad stuff. It also starts early in boot, to catch malware that starts early.
 

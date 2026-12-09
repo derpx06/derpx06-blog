@@ -7,9 +7,9 @@ tag: "Distributed Systems"
 status: "published"
 ---
 
-At midnight on New Year's, going into 2017, some of Cloudflare's DNS lookups started failing. The cause? Code that assumed **time can't go backwards**.
+**Can time on a computer go backwards?**
 
-It can. Let's see how your computer tells time, and why you shouldn't trust it too much.
+It can. So how does your computer know what time it is at all, and how much should your code trust it?
 
 ## It counts wobbles
 
@@ -46,6 +46,8 @@ Time gets passed down in levels called **strata**:
 The NTP spec puts typical precision at a few **tens of milliseconds**, and much tighter (a few hundred millionths of a second) on a fast local network. Great for humans. Not the same as *equal*.
 
 ## Where it bites
+
+At midnight going into 2017, some of Cloudflare's DNS lookups started failing. The cause: code that assumed time can't go backwards.
 
 Two servers, A and B. B's clock is 50 ms behind (that gap is called **clock skew**).
 

@@ -7,11 +7,11 @@ tag: "Research Papers"
 status: "published"
 ---
 
-Picture taking notes in a lecture, but you get exactly one sticky note. You can't write everything. You have to decide what earns a spot.
+**Does a language model really need to compare every word with every other word?**
 
-Most of today's language models don't decide. They're **Transformers**, and they use **attention**: every **token** (a word or word piece) gets compared with the others. Double the text, four times that work, and memory keeps growing. Faster options existed, but they were worse at language.
+Most of today's models do. They're **Transformers**, and they use **attention**: every **token** (a word or word piece) gets compared with the others. Double the text, four times that work, and memory keeps growing. Faster options existed, but they were worse at language.
 
-Mamba is the sticky note that learned what to write down.
+Mamba keeps a small fixed-size memory instead, and learns what is worth writing into it.
 
 <Definition term="Paper">
 Mamba: Linear-Time Sequence Modeling with Selective State Spaces. Albert Gu (Carnegie Mellon University) and Tri Dao (Princeton University). arXiv:2312.00752, December 2023 (v2 May 2024). Read it at [arxiv.org/abs/2312.00752](https://arxiv.org/abs/2312.00752).

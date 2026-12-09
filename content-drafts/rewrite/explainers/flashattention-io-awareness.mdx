@@ -7,11 +7,9 @@ tag: "Research Papers"
 status: "published"
 ---
 
-Picture a cook with a tiny chopping board and a fridge down the hall. Chopping is quick. The walking is what kills dinner.
+**Why did so many tricks that cut the maths of AI models fail to make them faster?**
 
-That's a GPU (a chip made for many small calculations at once) running **attention**, the step where every word in a text looks at every other word. Double the text, four times the work. Lots of papers tried to do less math, and many didn't actually run faster.
-
-Why? They were optimising the chopping. The problem was the walking.
+The slow step was never mainly the maths. It was the carrying. A GPU (a chip made for many small calculations at once) running **attention**, the step where every word looks at every other word, spends much of its time moving numbers back and forth. Think of a cook with a tiny chopping board and a fridge down the hall.
 
 <Definition term="Paper">
 

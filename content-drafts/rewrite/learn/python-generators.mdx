@@ -7,9 +7,9 @@ tag: ""
 status: "published"
 ---
 
-Picture this. You have a log file with fifty million lines, and you want the first line that contains `ERROR`. It is near the top.
+**How do you search a file with fifty million lines without loading all of it?**
 
-You could read the whole file into a list and then search it. Your program would load millions of lines it never looks at, and might run out of memory first. What you really want is to say: *give me one line. Now the next one. Stop, I found it.*
+Say you want the first line that contains `ERROR`, and it is near the top. Reading everything into a list loads millions of lines you never look at. What you really want is: *give me one line. Now the next one. Stop, I found it.*
 
 That is what a generator does. (Anything you can pull values from one at a time like this is called an **iterator**. A generator is the easiest one to make.)
 

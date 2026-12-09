@@ -14,3 +14,8 @@ test("moves sources to the top and drops the Paper box", () => {
 test("leaves a body without sources alone", () => {
   assert.equal(papersOnTop("## How\n\ntext\n"), "## How\n\ntext\n");
 });
+
+test("a box listing several papers is dropped too", () => {
+  const out = papersOnTop('Q?\n\n<Definition term="Papers">\nX\n</Definition>\n\n## How\n\n## Sources\n\n- [P](https://a.b)\n');
+  assert.ok(!out.includes('term="Papers"'));
+});

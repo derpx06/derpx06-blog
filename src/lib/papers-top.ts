@@ -10,7 +10,7 @@ export function papersOnTop(body: string): string {
 
   const rest = body
     .replace(section[0], "")
-    .replace(/^<Definition term="Paper">[\s\S]*?^<\/Definition>[ \t]*\n/m, "")
+    .replace(/^<Definition term="Papers?">[\s\S]*?^<\/Definition>[ \t]*\n/m, "")
     .trim();
 
   return `<Sources title="Read the research">\n\n${list}\n\n</Sources>\n\n${rest}\n`;

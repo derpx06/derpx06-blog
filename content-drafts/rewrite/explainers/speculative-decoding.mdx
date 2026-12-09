@@ -7,11 +7,9 @@ tag: "Inference"
 status: "published"
 ---
 
-Watch a chatbot type. Word, word, word. Why not faster?
+**A model has to write word 1 before word 2. So how can it produce several words in one step?**
 
-A language model writes one **token** (a word or word piece) at a time, and each token needs a full run of the model. You can't just do them side by side, because each one depends on the one before.
-
-Or can you? Here's the trick: *guess* ahead, then check.
+A language model writes one **token** (a word or word piece) at a time, and each token needs a full run of the model. The trick: *guess* ahead, then check.
 
 <Definition term="Paper">
 **Fast Inference from Transformers via Speculative Decoding.** Yaniv Leviathan, Matan Kalman, Yossi Matias (Google Research). ICML 2023. [arXiv:2211.17192](https://arxiv.org/abs/2211.17192). A team at DeepMind, Chen et al., published the same idea independently: [arXiv:2302.01318](https://arxiv.org/abs/2302.01318).

@@ -7,11 +7,11 @@ tag: "Inference"
 status: "published"
 ---
 
-Picture being told to write down prices, but you only get 16 possible values. Fine for coffee and bus tickets. Now add one house to the list. Your 16 values stretch to cover the house, and coffee and bus tickets both become "0".
-
-That is the whole drama of quantization.
+**If you squeeze every number in an AI model into just 4 bits, what breaks?**
 
 Language models hold billions of numbers called **weights**, usually 16 bits each. (A **bit** is a single 0 or 1. And "7B" means a model with 7 billion weights.) **Quantization** stores numbers in fewer bits, like 8 or 4, so the model needs less memory and fewer GPUs (graphics chips).
+
+The catch: with 4 bits you get only 16 possible values. Fine for the price of coffee and bus tickets. Add one house to the list, and the 16 values stretch so far that coffee and bus tickets both become "0".
 
 <Definition term="Papers">
 **LLM.int8()**: Dettmers, Lewis, Belkada, Zettlemoyer, 2022. [arxiv.org/abs/2208.07339](https://arxiv.org/abs/2208.07339). NeurIPS 2022.
