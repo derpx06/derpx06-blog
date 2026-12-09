@@ -1,0 +1,102 @@
+---
+title: "CrowdStrike: the day one file crashed millions of PCs"
+summary: "On 19 July 2024 a routine update sent Windows machines to the blue screen. The bug comes down to this: 20 things in a list, and code asking for number 21."
+publishedAt: "2026-12-10T00:00:00.000Z"
+image: "/images/diagrams/crowdstrike-one-file-outage.svg"
+tag: "Engineering"
+status: "published"
+---
+
+Picture this. You walk up to your work PC and it's showing a blue screen. So is the one next to it. So is the one at the front desk.
+
+On 19 July 2024, that happened for real. Microsoft estimated that a CrowdStrike update affected **8.5 million Windows devices**. That's under 1% of all Windows machines, but they were running a lot of important things.
+
+So what was in the update? Not a new program. A **configuration file**: data that tells existing software what to look for.
+
+## The setup
+
+CrowdStrike sells security software called the Falcon sensor. Part of it runs in the Windows **kernel**, the core of the operating system with access to everything. From there it can watch what's happening and block bad stuff. It also starts early in boot, to catch malware that starts early.
+
+The catch: when ordinary apps crash, you restart the app. When kernel code touches bad memory, Windows stops the **whole machine**.
+
+New attack tricks show up all the time, so CrowdStrike ships fresh detection rules without shipping new code. They arrive in **channel files**.
+
+Before a file goes out, a program called the **validator** checks it.
+
+<Flow steps="Rules written -> Validator checks them -> Channel file ships -> Sensor reads it in the kernel" caption="Data goes in, and kernel code acts on it." />
+
+## 21 versus 20
+
+In February 2024, a sensor release added a new kind of rule, for watching **named pipes** (a channel Windows programs use to talk to each other). These rules shipped in Channel File 291.
+
+Here's the whole bug, from CrowdStrike's own Root Cause Analysis:
+
+- The rule definition said there are **21** inputs to check.
+- The sensor code actually handed over **20**.
+
+<Tokens text="input 1 | input 2 | ... | input 19 | input 20 | ??? " caption="A rule could ask about input 21. There is no input 21." />
+
+## Wait, how did that ship in February and only break in July?
+
+Because nobody asked for number 21.
+
+For that last slot, rules used a **wildcard**, meaning "match anything". If anything is fine, there's nothing to compare. So the missing value was never touched. The testing used a wildcard there too, and so did the first rules sent to customers.
+
+Then on 19 July, two new rules went out. One of them actually cared what input 21 was.
+
+<Stepper nodes="Channel File 291 | Sensor in kernel | List of 20 inputs | Windows" steps="The new file arrives with a rule about input 21: 0,1 | A program creates a named pipe, and the sensor gets notified: 1,3 | The sensor gathers 20 inputs for the rules to check: 1,2 | The rule says to compare input 21: 0,1 | The code reads past the end of the list and gets a junk address: 2 | Reading from that address is illegal, and Windows stops with a blue screen: 3" caption="Click through the crash." />
+
+Reading past the end of a list is called an **out-of-bounds read**. Most languages you've used would raise a tidy error. This was C++ with no **bounds check** (a test that asks "is this number still inside the list?"), so it just read whatever sat next door.
+
+<Analogy title="Think of it like this">
+A form says "see the answer in box 21". The page only has 20 boxes. A person would stop and ask. The code kept reading off the edge of the page and treated the scribble on the desk as an address to visit.
+</Analogy>
+
+## But there were checks!
+
+Several. Here's why each one missed it.
+
+| Check | Why it passed |
+| --- | --- |
+| Building the sensor | Nothing compared the two field counts |
+| Automated tests (12 cases) | Wildcard in field 21 every time |
+| Stress test of the new rule type | Used a test rule that didn't expose it |
+| Content Validator | Assumed there would be 21 inputs |
+
+Look at the last one. The checker believed the **definition**, not the **code**. It carefully confirmed the file matched a description that was wrong.
+
+<Quiz question="Which single check would have caught this at the source?" options="A faster stress test | Comparing the number of inputs the code supplies with the number the definition promises | A bigger channel file" answer="2">
+CrowdStrike added exactly this check to its build tooling.
+</Quiz>
+
+## The fixes
+
+<Steps>
+
+1. Check the field count when the sensor is built.
+2. Check the list bounds while the sensor runs.
+3. Test every field with a real value, not just a wildcard.
+4. Test every new rule, not only the first of its type.
+5. Roll rules out in stages: a small group first, wait, then wider.
+6. Let customers choose when and where these updates land.
+
+</Steps>
+
+Number 5 is the one to steal. Bugs get through. A staged rollout decides whether one hits a handful of machines or millions.
+
+<BeforeAfter before="A bad rule goes out to everyone at once" after="A bad rule crashes a small first group and gets rolled back" beforeLabel="All at once" afterLabel="In stages" />
+
+## Getting back
+
+You can't just restart one app and move on when the whole machine is down. Microsoft sent hundreds of engineers to help customers and published manual repair instructions and scripts. By 29 July, CrowdStrike reported that about 99% of Windows sensors were online again, compared with before the update.
+
+## Don't file this under "silly mistake"
+
+An off-by-one count is easy to make. What turned it into a world event was the stack on top: code in the kernel, a validator that trusted a description, tests that only tried the easy value, and fast delivery everywhere.
+
+<Takeaways>
+- Config is code. It can crash things, so test and roll it out like code.
+- Wildcards and defaults in tests can hide the path real data will take.
+- Check bounds where the data is read, even if something upstream "validated" it.
+- Ship in stages.
+</Takeaways>

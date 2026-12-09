@@ -1,0 +1,150 @@
+---
+title: "How does Raft work? Getting computers to agree"
+summary: "Computers crash and messages vanish. Raft still keeps them agreeing, with one leader, majority votes and a random alarm clock."
+publishedAt: "2026-10-19T09:00:00.000Z"
+image: "/images/diagrams/raft-consensus.svg"
+tag: "Distributed Systems"
+status: "published"
+---
+
+Picture five friends keeping identical copies of one notebook. Messages get lost. Someone dozes off mid-sentence. How do all five notebooks stay the same?
+
+Swap friends for computers and that's **consensus**: a group of computers agreeing on one ordered list of commands, so one broken machine loses nothing.
+
+The widely used older answer, Paxos, was hard to understand and hard to build from. So this paper designed a new one, Raft, with *being understandable* as the main goal. Love that.
+
+<Definition term="Paper">
+**In Search of an Understandable Consensus Algorithm.** Diego Ongaro and John Ousterhout, Stanford University. USENIX Annual Technical Conference (ATC) 2014. Link: [raft.github.io/raft.pdf](https://raft.github.io/raft.pdf) (the extended version).
+</Definition>
+
+## The idea in one sentence
+
+Elect one leader, let only the leader decide the order, and treat a command as final once more than half the servers have stored it.
+
+<Packets nodes="Client | Leader | Followers" caption="Commands go to the leader. The leader passes them on." />
+
+## How it works
+
+Play first. Crash the leader and watch what happens. Then crash two more.
+
+<RaftDemo />
+
+Three words. A **server** is one computer in the group. A **log** is its ordered list of commands. A **majority** (or **quorum**) is more than half the servers. With 5 servers that's 3, so the group keeps working even if any 2 stop. (Raft assumes servers crash or go silent, not that they lie.)
+
+### Step 1: why a majority?
+
+Waiting for everyone is hopeless: one crash and everything stops. So wait for more than half.
+
+Here's the magic. **Any two majorities share at least one server.** With 5 servers, two groups of 3 must overlap (3 + 3 - 5 = 1).
+
+<Stepper nodes="A | B | C | D | E" steps="A, B and C store an entry. That is a majority: 0,1,2 | Later, B, D and E form a group to decide something: 1,3,4 | B was in both. B can tell the new group about the entry: 1" caption="Try any other three. You will always catch A, B or C." />
+
+Elections and saving commands both lean on this.
+
+### Step 2: one leader, numbered terms
+
+Each server is in one of three moods. A **follower** just answers. A **candidate** is asking for votes. A **leader** takes commands from clients and sends them out. The leader also sends regular little "still here!" messages called **heartbeats**.
+
+<Flow steps="Follower -> Hears nothing, becomes Candidate -> Wins a majority -> Leader" caption="A candidate that sees a higher term, or a real leader, goes back to being a follower." />
+
+Time is split into **terms**: 1, 2, 3 and so on. Each starts with an election and has at most one leader. Every message carries a term number. See a higher one? Update yourself, and if you were leader or candidate, step down. Get an older one? Reject it.
+
+### Step 3: the election
+
+No heartbeat before your **election timeout** runs out? Assume the leader is gone. Add 1 to your term, vote for yourself, ask the others. Everyone gets one vote per term, first valid request wins it.
+
+But what if two ask at once and the votes split? Nobody wins. Raft's fix is lovely: each server picks a **random** timeout, say between 150 and 300 ms. Usually one wakes first and wins before the others stir. Split votes become rare, and get sorted quickly.
+
+<Stepper nodes="S1 240ms | S2 170ms | S3 290ms | S4 210ms | S5 leader" steps="S5, the term 4 leader, crashes. The other four have random timers ticking: 0,1,2,3 | At 170 ms S2 wakes first, moves to term 5 and votes for itself: 1 | The others have not voted in term 5, so each gives S2 a vote: 0,2,3 | S2 has 4 votes and needs only 3. New leader! 👑: 1 | Its heartbeats reset the other timers, so S4 never even asks for votes: 0,2,3" caption="Toy example with made-up timeouts." />
+
+Does randomness really matter? The paper tried it on five servers, crashing the leader again and again:
+
+<Stats>
+<Stat value="over 10 s" label="to elect a leader with no randomness" tone="pink" />
+<Stat value="287 ms" label="typical (median) time without a leader with 5 ms of randomness" tone="blue" />
+<Stat value="513 ms" label="worst of 1000 trials with 50 ms of randomness" tone="green" />
+</Stats>
+
+### Step 4: copying the log
+
+Each entry holds a command, the term it was made in, and its position (**index**). The leader appends it (adds it at the end of its log) and sends it out in an **AppendEntries** message.
+
+The clever bit: that message also says *what came just before*. A follower accepts only if its log has that exact entry there. If not, the leader steps back one position and tries again until they agree. The follower then throws away its conflicting tail and copies the leader's.
+
+Entries below are written index:term. The follower has a leftover 3:1 from an old leader.
+
+<Stepper nodes="Leader 1:1 2:1 3:2 4:3 | Follower 1:1 2:1 3:1" steps="Leader sends 4:3 and says the one before it is 3:2. The follower has 3:1 instead: 0,1 | Follower refuses. Leader steps back and sends 3:2 and 4:3, saying the one before is 2:1: 0 | The follower does have 2:1. Match ✅: 1 | It deletes 3:1 and appends 3:2 and 4:3. Identical logs: 0,1" caption="Toy example. The follower gets fixed, never the leader." />
+
+That one check guarantees: if two logs have an entry with the same index and term, they're identical all the way up to it.
+
+An entry is **committed** (safe for good) once the leader that created it has stored it on a majority. The leader tells followers how far things are committed, and each applies those commands, in order, to its own data.
+
+### Step 5: don't elect someone who missed the memo
+
+Say an entry is committed, then the leader dies. If a server *without* that entry took over, it could overwrite it. Yikes.
+
+So a voter says no to any candidate whose log is less up to date than its own. The rule:
+
+<Steps>
+
+1. Compare the term of the last entry. Later term wins.
+2. Same term? The longer log wins.
+
+</Steps>
+
+Say a voter's log is 1:1, 2:1, 3:2, 4:3.
+
+<Compare>
+<Cons title="Candidate X: refused">
+
+Log 1:1, 2:1, 3:2, 4:2, 5:2. Longer, but its last term is 2, older than 3.
+
+</Cons>
+<Pros title="Candidate Y: gets the vote">
+
+Log 1:1, 2:1, 3:2, 4:3, 5:3. Same last term, and longer.
+
+</Pros>
+</Compare>
+
+A committed entry sits on a majority, and a winner needs a majority of votes, so they overlap. The voter only compares last term and length, so overlap alone isn't the whole proof. The paper shows (section 5.4.3), using the next rule too, that a candidate missing a committed entry can't win.
+
+That next rule: a leader never commits an *older* term's entry just by counting copies. It commits one from its own term, and everything before it comes along. Figure 8 of the paper shows how plain counting could lose a committed entry.
+
+<Quiz question="A candidate has a very long log, but its last entry is from an older term than yours. Do you vote for it?" options="Yes, longer wins | No, the later last term beats length" answer="2">
+Term is compared first. Length only breaks a tie.
+</Quiz>
+
+### Step 6: changing the team, trimming the log
+
+To swap servers in or out, Raft passes through **joint consensus**, where decisions need a majority of the old set *and* of the new set. Switching in one jump could briefly allow two separate majorities. And so logs don't grow forever, servers save **snapshots** (a copy of the data as it is right now) and drop the old entries.
+
+## What the paper found
+
+| Test | Result |
+| --- | --- |
+| 43 students at two universities took quizzes on Raft and Paxos | 33 scored higher on Raft. Mean 25.7 vs 20.8, out of 60 |
+| Elections with 12 to 24 ms timeouts | 35 ms on average, longest 152 ms |
+
+On safety: the authors wrote a formal specification (in a language called TLA+). They machine-checked a proof of one key property, Log Completeness, though it relies on assumptions that weren't machine-checked. The proof that servers never apply different commands at the same position was written by hand, informally.
+
+The study shows Raft was easier to learn for that group. The authors note two things favoured Paxos (15 of 43 had seen it before, and its video was 14% longer), and that self-reported opinions may be biased by knowing what was being tested. Raft aims to match multi-Paxos in function and efficiency. It doesn't claim to be faster.
+
+## What to be careful about
+
+- **Safety doesn't depend on timing. Staying available does.** Messages must travel much faster than the election timeout, which must be much shorter than the time between failures. No steady leader, no progress.
+- **One leader is a bottleneck by design.** Everything goes through it, which rules out some speed tricks. The paper names Egalitarian Paxos as faster in some cases.
+- **The smaller side stops.** If the group splits, only the side with a majority carries on.
+
+<Takeaways>
+
+- Consensus means servers agree on one ordered log, even when some fail.
+- Any two majorities overlap, and that powers both elections and commits.
+- One leader per term. Random timeouts make split votes rare and short.
+- Out-of-date candidates can't win, so committed entries stick.
+
+</Takeaways>
+
+## Sources
+
+- Ongaro, Ousterhout. [*In Search of an Understandable Consensus Algorithm (Extended Version)*](https://raft.github.io/raft.pdf). USENIX ATC 2014. Sections 5 to 9 and Figures 2, 8, 14 and 16.

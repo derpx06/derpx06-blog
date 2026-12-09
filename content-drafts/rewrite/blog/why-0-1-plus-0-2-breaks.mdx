@@ -1,0 +1,138 @@
+---
+title: "Why is 0.1 + 0.2 not 0.3 in code?"
+summary: "Your computer says 0.30000000000000004, and it isn't broken. See what it really stores when you type 0.1, and how to stop it biting you."
+publishedAt: "2026-11-21T09:00:00.000Z"
+image: "/images/diagrams/why-0-1-plus-0-2-breaks.svg"
+tag: "Foundations"
+status: "published"
+---
+
+Open a Python shell and ask it something a seven-year-old can do.
+
+```python
+print(0.1 + 0.2)          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)   # False
+```
+
+Excuse me?? 🤨
+
+JavaScript says the same. So do many other languages. It's not a bug. Your computer just never had 0.1 in the first place.
+
+
+Don't take my word for it. Drop three coins in and watch the left side.
+
+<FloatDemo />
+## Some numbers don't fit
+
+Try writing one third as a decimal. 0.3333333... and it never stops. At some point you give up and round.
+
+Computers count in **binary**, only 0s and 1s. So they build fractions out of halves, quarters, eighths, sixteenths and so on. And one tenth can't be built exactly from those, no matter how many you stack.
+
+<Tokens text="0. | 0 | 0011 | 0011 | 0011 | 0011 | ..." caption="0.1 in binary. The 0011 repeats forever." />
+
+So 0.1 is the "one third" of binary. The computer has to cut it off somewhere and round.
+
+## What it really keeps
+
+Most languages store decimals as a **double**: a standard 64-bit format (the standard is called IEEE 754).
+
+<Layers items="1 bit: sign, plus or minus | 11 bits: exponent, how big or small | 52 bits: the digits, plus one free hidden bit" caption="53 bits of precision. After that, rounding." />
+
+53 bits is a lot. Roughly 15 to 17 decimal digits. But "a lot" isn't "forever".
+
+You can ask Python to show exactly what it stored:
+
+```python
+from decimal import Decimal
+
+print(Decimal(0.1))
+# 0.1000000000000000055511151231257827021181583404541015625
+print(Decimal(0.2))
+# 0.200000000000000011102230246251565404236316680908203125
+print(Decimal(0.3))
+# 0.299999999999999988897769753748434595763683319091796875
+print(Decimal(0.1 + 0.2))
+# 0.3000000000000000444089209850062616169452667236328125
+```
+
+Look closely. That's the whole mystery, right there.
+
+<Stepper nodes="0.1 | 0.2 | Their sum | 0.3" steps="0.1 gets stored a hair too big: 0 | 0.2 gets stored a hair too big too: 1 | Add them and round again. The sum lands a hair above 0.3: 0,1,2 | But typing 0.3 stores a value a hair BELOW 0.3: 3 | Two different numbers, so == says False: 2,3" caption="Both sides are close to 0.3. They're just not the same close." />
+
+You normally don't see this because printing rounds to the shortest text that still identifies the number. So `0.1` prints as `0.1`, even though it isn't quite.
+
+## "It's the 17th digit. Who cares?"
+
+Usually, nobody. But tiny errors can pile up.
+
+```python
+total = 0.0
+for _ in range(10):
+    total += 0.1
+
+print(total)         # 0.9999999999999999
+print(total == 1.0)  # False
+```
+
+And once, it mattered enormously. In 1991, during the Gulf War, a Patriot missile battery in Dhahran, Saudi Arabia failed to intercept a Scud. The Scud hit an Army barracks and killed 28 Americans.
+
+The US government's audit office (GAO) found a software problem. The system counted time in tenths of a second, and converting that count to seconds used 24-bit registers (tiny storage slots inside the processor). So one tenth got chopped, just a little. The battery had been running for over 100 hours, and by then its time was off by about a third of a second. For something tracking a missile, that meant looking in the wrong patch of sky, roughly 687 metres off.
+
+Not a double, but the very same troublemaker: **0.1 doesn't fit in binary**.
+
+## Fix 1: counting money? Use whole numbers
+
+Don't store 10.50 dollars. Store 1050 cents. Whole numbers are exact (in JavaScript, up to 2^53 - 1).
+
+```python
+price_cents = 1050
+total_cents = price_cents * 3
+
+print(total_cents)                                   # 3150
+print(f"{total_cents // 100}.{total_cents % 100:02}")  # 31.50
+```
+
+Add the decimal point only when you show it to a human.
+
+## Fix 2: need real decimals? Use a decimal type
+
+```python
+from decimal import Decimal
+
+print(Decimal("0.1") + Decimal("0.2"))   # 0.3
+print(Decimal(0.1) + Decimal(0.2) == Decimal("0.3"))   # False
+```
+
+Spot the quotes! `Decimal("0.1")` is exactly one tenth. `Decimal(0.1)` is a copy of the already-rounded double. Too late by then.
+
+## Fix 3: measurements? Ask "close enough?"
+
+For temperatures, distances and other fuzzy real-world things, don't ask if two numbers are equal. Ask if they're close.
+
+```python
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))   # True
+```
+
+One catch: near zero the default check is too strict, because it measures closeness relative to the size of the numbers. Give it an `abs_tol` there.
+
+```python
+import math
+
+print(math.isclose(1e-12, 0.0))                  # False
+print(math.isclose(1e-12, 0.0, abs_tol=1e-9))    # True
+```
+
+<Quiz question="Which of these can a double store exactly?" options="0.1 | 0.2 | 0.375" answer="3">
+0.375 is 1/4 + 1/8. Built from halves of halves, so it fits perfectly.
+</Quiz>
+
+So no, your computer can't *not* do math. It did the math perfectly on the numbers it had. They just weren't quite the numbers you typed 😌
+
+<Takeaways>
+- 0.1 repeats forever in binary, like 1/3 does in decimal.
+- A double keeps the nearest value that fits in 53 bits.
+- Money goes in whole cents or a decimal type.
+- Compare measurements with a tolerance, not `==`.
+</Takeaways>

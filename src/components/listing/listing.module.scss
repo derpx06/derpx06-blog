@@ -1,7 +1,7 @@
 /* ---------- list pages (writing, explainers) ---------- */
 .stk { position: absolute; z-index: 1; pointer-events: none; }
 @media (max-width: 719px) { .stk:not(.keep) { display: none; } .stk.keep { top: 14px !important; right: 14px !important; width: auto; } }
-.mk { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--d) 22%, transparent) 58%); padding: 0 0.08em; margin: 0 -0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mk { color: inherit; }
 .head { position: relative; overflow: hidden; background: linear-gradient(180deg, color-mix(in oklab, var(--t) 50%, var(--bg)), var(--bg)); padding: clamp(56px, 9vw, 120px) 0 clamp(28px, 4vw, 44px); }
 .headIn { display: flex; flex-direction: column; gap: 24px; }
 .h1 {

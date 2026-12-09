@@ -54,4 +54,10 @@ export const MDX_BLOCK_NAMES = [
   "ServerSlider",
   "KeyShuffle",
   "Latency",
+  "BloomDemo",
+  "BpeDemo",
+  "RetryDemo",
+  "RaftDemo",
+  "CrdtDemo",
+  "FloatDemo",
 ];

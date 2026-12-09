@@ -1,0 +1,117 @@
+---
+title: "*args and **kwargs"
+summary: "Write functions that accept any number of arguments, and pass them along untouched."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+You want a note on screen every time *any* function runs. One takes a single number. Another takes two. A third takes five and a few named options. Do you write a different helper for each?
+
+## The problem
+
+A **wrapper** is a function that runs another function and adds something of its own. Here `with_log` takes a function `f`, builds a new function around it, and hands that back. The inner one remembers which `f` it was given.
+
+```python
+def with_log(f):
+    def wrapped(x):
+        print("calling", f.__name__)   # __name__ is the function's name
+        return f(x)
+    return wrapped                     # no (), we hand back the function itself
+
+def add(x, y):
+    return x + y
+
+try:
+    with_log(add)(1, 2)
+except TypeError:
+    print("wrapped only takes one argument")   # wrapped only takes one argument
+```
+
+`wrapped` was built for exactly one input.
+
+## Catch everything
+
+```python
+def show(*args, **kwargs):
+    print(args)
+    print(kwargs)
+
+show(1, 2, color="red", size="L")
+# prints (1, 2) and then {'color': 'red', 'size': 'L'}
+```
+
+- `*args` collects the **positional** arguments (passed by place) into a tuple.
+- `**kwargs` collects the **keyword** arguments (passed by name) into a dict.
+
+The names are only a habit. The stars do the work.
+
+<Flow steps="show(1, 2, color='red') -> 1 and 2 go into args -> color goes into kwargs" />
+
+| You write | You get | Type |
+| --- | --- | --- |
+| `*args` | arguments without names | tuple |
+| `**kwargs` | arguments with names | dict |
+
+## Spread them back out
+
+In a **call**, the stars do the reverse.
+
+```python
+numbers = [1, 2]
+options = {"y": 10}
+
+print(add(*numbers))        # 3
+print(add(5, **options))    # 15
+```
+
+<BeforeAfter before="In def, stars gather arguments up" after="In a call, stars spread them out" beforeLabel="def" afterLabel="call" />
+
+## Fix the wrapper
+
+Gather on the way in, spread on the way out.
+
+```python
+def with_log(f):
+    def wrapped(*args, **kwargs):
+        print("calling", f.__name__)
+        return f(*args, **kwargs)
+    return wrapped
+
+print(with_log(add)(1, 2))      # calling add, then 3
+print(with_log(add)(x=4, y=1))  # calling add, then 5
+print(with_log(len)("hey"))     # calling len, then 3
+```
+
+<Stepper nodes="You | wrapped | f" steps="You call wrapped with any arguments: 0 | wrapped packs them into args and kwargs: 1 | wrapped spreads them into f: 2 | f returns and wrapped passes the result back to you: 1" />
+
+This is the heart of a **decorator**: a function that wraps another. `@with_log` above a `def` is shorthand for `area = with_log(area)`, using whatever the function is called. You saw the same `@` with `@dataclass`.
+
+```python
+@with_log
+def area(w, h):
+    return w * h
+
+print(area(3, 4))   # calling area, then 12
+```
+
+## Order matters
+
+```python
+def order(dish, *extras, spicy=False, **notes):
+    print(dish, extras, spicy, notes)
+
+order("dosa", "chutney", "sambar", spicy=True, table=4)
+# dosa ('chutney', 'sambar') True {'table': 4}
+```
+
+Normal parameters first, then `*args`, then named ones, then `**kwargs`.
+
+## Do not overuse it
+
+A function that takes `**kwargs` for everything hides what it accepts, and a typo like `spicey=True` slips into `notes` without a word. Use real parameter names when you know them.
+
+<Quiz question="Inside def f(*args), what is args after f(7, 8)?" options="The list [7, 8] | The tuple (7, 8) | The number 7" answer="2">
+Positional extras are always collected into a tuple.
+</Quiz>

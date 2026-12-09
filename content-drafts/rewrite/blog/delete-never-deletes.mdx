@@ -1,0 +1,90 @@
+---
+title: "You hit delete. So where did it go?"
+summary: "Delete mostly means \"stop pointing at this\", not \"destroy this\". Follow your data through disks, SSDs and databases to see when it really goes."
+publishedAt: "2026-11-10T09:00:00.000Z"
+image: "/images/diagrams/delete-never-deletes.svg"
+tag: "Databases"
+status: "published"
+---
+
+Say you post a photo you instantly regret. You hit delete. Poof. Gone.
+
+...is it though? 👀
+
+Mostly, not yet. **Delete usually means "stop pointing at this", not "destroy this".** Let's follow your data down and see.
+
+## Your files: the name goes first
+
+A **file system** is the part of your computer that remembers file names and where each file's bytes sit on the disk.
+
+<Analogy title="Think of a library">
+The catalogue card says which shelf the book is on. Bin the card, and the book is still sitting there. Nobody's looking for it, that's all.
+</Analogy>
+
+On Linux the delete call is literally named `unlink`. Its manual says it "deletes a name". If that was the last name and no program has the file open, the space becomes **available for reuse**. Not wiped. Reusable.
+
+<BeforeAfter before="photo.jpg → bytes on disk" after="(no name) → same bytes, waiting to be written over" beforeLabel="Before delete" afterLabel="After delete" />
+
+(And if a program still has the file open, even the space stays taken. That's why deleting a huge log sometimes frees nothing.)
+
+## SSDs: a polite hint
+
+Your laptop probably uses an **SSD**, storage made of flash chips. Flash can't scribble over old data in place, so the SSD has to clear space before reusing it.
+
+To help, the system can send **TRIM**, a message that says "I'm not using these blocks anymore". The SSD cleans them up on its own time.
+
+When is TRIM sent? Depends on the setup. Linux's ext4 file system, for one, doesn't send it at the moment of deletion by default. A scheduled tool called `fstrim` can do it in batches instead.
+
+## Databases: mark now, sweep later
+
+Surely a database actually deletes? Click through what PostgreSQL does.
+
+<Stepper nodes="You | The row | An older query | VACUUM" steps="You run DELETE: 0,1 | The row is marked as old. It's still on disk: 1 | A query that started earlier can still read it: 1,2 | Later, a cleaner called VACUUM marks the space as reusable: 1,3" caption="Simplified from the PostgreSQL docs." />
+
+Why keep it? Because someone might be halfway through reading it. Yanking a row out from under them would be rude (and wrong).
+
+And **VACUUM** usually doesn't shrink the file. It just frees room inside it for new rows.
+
+## Tombstones: deleting by writing
+
+This one's my favourite. Databases like Cassandra never edit their files on disk. They only write new ones.
+
+So how do you delete something you can't edit? You **write more**: a little note saying "this is dead". It's called a **tombstone** 🪦
+
+<Loop steps="You delete -> A tombstone is written -> It waits -> Compaction throws both away" caption="Compaction means merging old files into new ones and dropping the junk." />
+
+Yes, deleting temporarily uses *more* space.
+
+By default Cassandra keeps a tombstone for at least **10 days**. Lazy? Nope. Your data lives on several machines. Say one is offline when you delete.
+
+<Tabs>
+<Tab label="Tombstone kept">
+The sleepy machine wakes up with the old photo. Others show it the tombstone. "That was deleted, mate." It deletes its copy. 
+</Tab>
+<Tab label="Tombstone thrown away too early">
+The sleepy machine wakes up with the old photo. Others have no photo and no note. It looks like *they* missed something, so repair copies it back. Your deleted photo returns as a **zombie** 🧟
+</Tab>
+</Tabs>
+
+So that machine has to be back and repaired before the tombstone expires.
+
+## Now count the copies
+
+Back to your photo and its caption. In a typical app, how many places might hold them?
+
+<Layers items="The main database | Replicas (live copies on other machines) | Tombstones and dead rows awaiting cleanup | Logs | Backups | Blocks on the SSD" caption="Your DELETE speaks directly to the top one. The rest catch up on their own schedules, or need their own cleanup." />
+
+This gets serious with laws like the EU's **GDPR**. Article 17, the "right to erasure", says personal data must be erased "without undue delay" when certain conditions apply. One SQL command won't cover that list above. Teams need to know every place data goes, and how long each takes to forget.
+
+<Quiz question="You run DELETE on a row in PostgreSQL. What happens right away?" options="The bytes are overwritten with zeros | The row is marked dead and cleaned up later | The database file gets smaller" answer="2">
+The row sticks around until no query can need it and VACUUM comes by.
+</Quiz>
+
+So when something says "deleted", read it as "cleanup started". And if it's truly secret, ask where else it went.
+
+<Takeaways>
+- Deleting a file removes its name. The bytes wait to be overwritten.
+- Databases mark rows dead, or write tombstones, and clean up later.
+- The waiting is on purpose: readers and offline copies need it.
+- Really erasing something means chasing every copy.
+</Takeaways>

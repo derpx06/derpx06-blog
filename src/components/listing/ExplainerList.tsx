@@ -12,7 +12,7 @@ export function ExplainerList({ items, adminHref }: { items: ListItem[]; adminHr
         accent: "closely.",
         desc: "Research papers explained in plain words, one idea at a time, with diagrams you can play with.",
         search: "Search papers",
-        tone: "violet",
+        tone: "blue",
         stickers: [["laptop", 58, -8, 34, "7%"], ["codetag", 48, 11, 150, "18%"], ["chip", 42, -10, 76, "27%"]],
         adminHref,
       }}

@@ -1,0 +1,140 @@
+---
+title: "Chinchilla explained: how big should an AI model be?"
+summary: "A DeepMind study of 400+ models finds that model size and training text should grow together. Its 70B model, Chinchilla, beat the 280B Gopher."
+publishedAt: "2026-08-31T09:00:00.000Z"
+image: "/images/diagrams/chinchilla-compute-optimal-scaling.svg"
+tag: "Research Papers"
+status: "published"
+---
+
+Say you have money for exactly one giant training run. Do you build a bigger brain, or give a smaller one more to read?
+
+For a while, the habit was: make the model bigger, keep roughly the same pile of text. This paper checked the habit. It was wasting compute.
+
+<Definition term="Paper">
+*Training Compute-Optimal Large Language Models*, by Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Laurent Sifre and colleagues at DeepMind. arXiv:2203.15556, March 2022. Read it at [arxiv.org/abs/2203.15556](https://arxiv.org/abs/2203.15556).
+</Definition>
+
+## The idea in one sentence
+
+With a fixed computing budget, grow the model and its training text together, in equal proportion.
+
+To prove it, the team trained more than 400 models, then built **Chinchilla**: 70 billion parameters. It beat DeepMind's own **Gopher**, four times its size, with the same training compute.
+
+<BeforeAfter beforeLabel="Gopher" before="280 billion parameters, 300 billion tokens" afterLabel="Chinchilla" after="70 billion parameters, 1.4 trillion tokens" caption="Same compute, spent differently." />
+
+## How it works
+
+### Two dials, one budget
+
+- **Parameters** ($N$): the adjustable numbers inside the model. Its size.
+- **Tokens** ($D$): the pieces of text (words or word parts) it trains on.
+- **Compute** ($C$): the arithmetic you can afford, counted in FLOPs (math steps).
+
+A common estimate, which the paper checks against a finer count ($10^{22}$ below means a 1 followed by 22 zeros):
+
+$$
+C \approx 6ND
+$$
+
+Budget is fixed, so turning one dial up turns the other down. My own example, with $C = 10^{22}$:
+
+| Model size | Tokens it can read |
+| --- | --- |
+| 1 billion | about 1.67 trillion |
+| 30 billion | about 56 billion |
+
+Same money, very different students.
+
+### Find the bottom of the valley
+
+**Loss** measures how wrong the model's next-word guesses are. Lower is better. Fix a budget, try many sizes, plot the loss, and you get a valley.
+
+<Flow steps="Too small: can't learn enough -> Just right: lowest loss -> Too big: not enough reading" caption="Walking across the valley for one budget." />
+
+The authors hunted for the bottom three different ways, to see if the answers agree:
+
+<Tabs>
+<Tab label="1. Vary the reading">
+Train each model size for four different lengths. For each budget, pick the winning run, then fit a curve through the winners.
+</Tab>
+<Tab label="2. Same-budget slices">
+Pick nine budgets, from $6\times10^{18}$ to $3\times10^{21}$ FLOPs. Train different sizes at each, and find the bottom of each valley. The paper calls these IsoFLOP profiles ("same FLOPs").
+</Tab>
+<Tab label="3. A loss formula">
+
+$$
+\hat L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}
+$$
+
+$E$ is a perfect model's loss. One term punishes being too small, the other punishes too little reading. The numbers are fitted to the runs.
+
+</Tab>
+</Tabs>
+
+All three say the best size grows like budget raised to some power. Near 0.5 means "split the growth equally". A power of 0.5 is just a square root: 100 times the budget gives a model 10 times bigger, reading 10 times more.
+
+<Bars data="Approach 1: 0.50 | Approach 2: 0.49 | Approach 3: 0.46 | Kaplan et al. 2020: 0.73" caption="The power for model size (paper Table 2). For tokens, the three approaches give 0.50, 0.51 and 0.54." />
+
+In plain words: get **10 times** the budget.
+
+| Advice | Parameters | Tokens |
+| --- | --- | --- |
+| This paper (at 0.5 each) | about 3.2x | about 3.2x |
+| Kaplan et al. 2020 | 5.5x | 1.8x |
+
+### So why did the earlier study disagree?
+
+The **learning rate** is how big each learning step is. You normally shrink it as training goes, following a **schedule**.
+
+Kaplan et al. used one fixed schedule for every run. Stop a run early on a long schedule and the model is still taking big, sloppy steps. So short training looked worse than it really is, which tilted the answer toward bigger models. This paper matched each schedule to its run length, and got the best final loss that way.
+
+<Quiz question="You get 10x more compute. What does this paper suggest?" options="Make the model 10x bigger | Read 10x more text, same size | Grow both by about 3.2x" answer="3">
+Both dials, equally. 3.2 times 3.2 is about 10.
+</Quiz>
+
+## What the paper found
+
+Best token counts from Approach 1 (paper Table 3):
+
+| Model size | Best tokens | Tokens per parameter |
+| --- | --- | --- |
+| 1 billion | 20.2 billion | about 20 |
+| 10 billion | 205.1 billion | about 20 |
+| 67 billion | 1.5 trillion | about 22 |
+| 280 billion | 5.9 trillion | about 21 |
+
+You may have heard "20 tokens per parameter". The paper doesn't state that rule. The last column is my own division. The other approaches give different counts (for 10 billion parameters: 219.5 and 410.1 billion tokens, Table A3).
+
+How big were other models' reading lists?
+
+<Bars data="GPT-3 175B: 300 | Jurassic 178B: 300 | Gopher 280B: 300 | MT-NLG 530B: 270 | Chinchilla 70B: 1400" unit="B tokens" caption="Training tokens (paper Table 1)." />
+
+Then the exam. **MMLU** is exam-style questions on 57 subjects, and the models see five solved examples first.
+
+<Bars data="Random: 25.0 | GPT-3: 43.9 | Gopher: 60.0 | Chinchilla: 67.6 | Human experts: 89.8" unit="%" caption="MMLU average accuracy (paper Table 6). The abstract says 67.5% for Chinchilla." />
+
+Chinchilla also beat Gopher, GPT-3, Jurassic-1 and Megatron-Turing NLG on most tasks tested. Bonus: a smaller model needs less memory and compute every time you use it afterwards.
+
+## What to be careful about
+
+- **One big proof.** Chinchilla vs Gopher is the only large-scale pair, with no tests at sizes in between. They also differ in other ways, like the data mix and the optimiser (the rule that updates parameters).
+- **The curve may bend.** At very large budgets the data drifts from the neat power law, so the paper may still overestimate the best size.
+- **Repeating text wasn't studied.** The analysis runs saw less than one full pass over their data (an **epoch**). Chinchilla did repeat two data sources.
+- **You need the data.** 1.4 trillion good tokens don't appear by magic.
+- **Possible test leakage.** With four times more text, Chinchilla may have seen some next-word test passages, so the authors lean on other tests.
+- **Training isn't the whole bill.** If a model gets used a lot, running cost matters too.
+
+<Takeaways>
+
+- One budget, two dials: $C \approx 6ND$.
+- Three methods agree: grow size and text about equally.
+- Chinchilla (70B) beat Gopher (280B) at the same training cost.
+- "20 tokens per parameter" is a rough guide, not a law.
+
+</Takeaways>
+
+## Sources
+
+- Hoffmann et al., [*Training Compute-Optimal Large Language Models*](https://arxiv.org/abs/2203.15556), 2022 (numbers here come from this paper unless marked as my own, including those about Kaplan et al.).
+- Kaplan et al., [*Scaling Laws for Neural Language Models*](https://arxiv.org/abs/2001.08361), 2020.

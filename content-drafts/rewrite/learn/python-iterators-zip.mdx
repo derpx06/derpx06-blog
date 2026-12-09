@@ -1,0 +1,112 @@
+---
+title: "enumerate and zip"
+summary: "Stop juggling index numbers. Number a list, or walk two lists side by side."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+You want to print a race result: "1. Mia", "2. Raj". So you make a counter, add one on each turn, and forget to add it once. Everyone is in first place.
+
+Python can count for you.
+
+## enumerate
+
+```python
+runners = ["Mia", "Raj", "Tao"]
+
+for place, name in enumerate(runners, start=1):
+    print(place, name)   # 1 Mia, 2 Raj, 3 Tao
+```
+
+`enumerate` hands you pairs of (number, item). Without `start`, it counts from 0.
+
+<BeforeAfter before="for i in range(len(runners)), then name = runners[i]" after="for i, name in enumerate(runners)" beforeLabel="Clunky" afterLabel="Pythonic" />
+
+## zip
+
+Now you have times in a second list.
+
+```python
+times = [61, 64, 70]
+
+for name, seconds in zip(runners, times):
+    print(name, seconds)   # Mia 61, Raj 64, Tao 70
+```
+
+`zip` walks the lists together, like the two sides of a zipper.
+
+| Turn | from runners | from times | zip gives |
+| --- | --- | --- | --- |
+| 1 | Mia | 61 | ('Mia', 61) |
+| 2 | Raj | 64 | ('Raj', 64) |
+| 3 | Tao | 70 | ('Tao', 70) |
+
+Like a generator, `zip` produces pairs only when asked. Wrap it in `list` or `dict` to see them all.
+
+```python
+print(list(zip(runners, times)))   # [('Mia', 61), ('Raj', 64), ('Tao', 70)]
+print(dict(zip(runners, times)))   # {'Mia': 61, 'Raj': 64, 'Tao': 70}
+```
+
+## Uneven lists
+
+Here is the trap. `zip` stops at the **shortest** list and says nothing.
+
+```python
+print(list(zip(runners, [61, 64])))   # [('Mia', 61), ('Raj', 64)]
+```
+
+Tao just disappeared. If the lengths must match, say so (Python 3.10 or newer):
+
+```python
+try:
+    list(zip(runners, [61, 64], strict=True))
+except ValueError:
+    print("lengths differ")   # lengths differ
+```
+
+<Stepper nodes="Mia and 61 | Raj and 64 | Tao and nothing" steps="First pair comes out: 0 | Second pair comes out: 1 | times has run out, so zip stops and Tao is dropped. With strict=True you get an error instead: 2" />
+
+## Unzipping
+
+A `*` in a call spreads a list into separate arguments. Combine that with `zip` and you can split pairs apart again.
+
+```python
+results = [("Mia", 61), ("Raj", 64)]
+names, secs = zip(*results)
+
+print(names)   # ('Mia', 'Raj')
+print(secs)    # (61, 64)
+```
+
+`zip(*results)` is the same as `zip(("Mia", 61), ("Raj", 64))`. It groups all the first items, then all the second items.
+
+<Flow steps="list of pairs -> * spreads the pairs -> zip regroups by position -> names and times" />
+
+## Both at once
+
+The `1` here is `start`, passed without its name.
+
+```python
+for place, (name, seconds) in enumerate(zip(runners, times), 1):
+    print(place, name, seconds)   # 1 Mia 61, 2 Raj 64, 3 Tao 70
+```
+
+The brackets around `(name, seconds)` matter: they unpack the inner pair.
+
+## Try it
+
+Given `items = ["tea", "bun"]` and `prices = [10, 25]`, print `1) tea 10` and `2) bun 25`.
+
+<Accordion title="One answer">
+
+```python
+items = ["tea", "bun"]
+prices = [10, 25]
+for n, (item, price) in enumerate(zip(items, prices), 1):
+    print(f"{n}) {item} {price}")   # 1) tea 10, 2) bun 25
+```
+
+</Accordion>

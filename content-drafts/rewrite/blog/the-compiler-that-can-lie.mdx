@@ -1,0 +1,125 @@
+---
+title: "The compiler that can lie to you"
+summary: "You read every line of the source code and it's clean. The program still has a back door. Ken Thompson showed how, and it's a beautiful, nasty trick."
+publishedAt: "2026-12-10T00:00:00.000Z"
+image: "/images/diagrams/the-compiler-that-can-lie.svg"
+tag: "Security"
+status: "published"
+---
+
+Say you're suspicious of a login program. So you read the source. All of it. No secret password, nothing sneaky. You build it yourself, too.
+
+Safe now, right?
+
+Nope.
+
+Ken Thompson, one of the creators of Unix, explained why in his Turing Award lecture, "Reflections on Trusting Trust", published in 1984. It takes him about three pages.
+
+## The problem
+
+Computers don't run your source code. They run a **binary**: raw machine instructions. A **compiler** is the program that turns one into the other.
+
+So you read the source, but you run whatever the compiler *decided* to make.
+
+## Trick 1: lie about login
+
+Imagine a compiler with a hidden rule: "If I notice I'm compiling the login program, slip in code that also accepts my secret password."
+
+<Flow steps="Clean login source -> Rigged compiler -> Login with a back door" caption="The login source is spotless. The back door is added on the way out." />
+
+Thompson described exactly this for the Unix `login` command. A planted trick like this is called a **Trojan horse**.
+
+But there's an obvious catch. The compiler has source code too. Anyone who reads it will spot "if compiling login, do something evil" pretty fast.
+
+So how do you hide *that*?
+
+## A detour: compilers that remember
+
+The C compiler is itself written in C. So you use the old compiler binary to build the new one. That has a strange side effect.
+
+Thompson's example: you want C to understand `\v`, the vertical tab character. The old binary has never heard of it. So first you write the number, which is 11, and compile.
+
+The snippet below is the part of the compiler that reads the letter after a backslash:
+
+<Tabs>
+<Tab label="1. Teach it">
+
+```c
+if (c == 'v')
+    return(11);     // spelled out as a number
+```
+
+The old compiler accepts this. The new binary now knows what `\v` is.
+
+</Tab>
+<Tab label="2. Rewrite it">
+
+```c
+if (c == 'v')
+    return('\v');   // no number anywhere
+```
+
+The new binary accepts this and produces 11. The number has vanished from the source, but it lives on in the binary.
+
+</Tab>
+</Tabs>
+
+Read that again. **Knowledge can be passed from binary to binary without appearing in the source.**
+
+You can guess where this is going 😬
+
+## Trick 2: lie about itself
+
+Add a second hidden rule: "If I notice I'm compiling a compiler, insert **both** rules into the new one."
+
+To do that, the planted code has to be able to write out a copy of itself. Programs can do that. Here's a tiny Python one whose output is its own source:
+
+```python
+s = 's = %r\nprint(s %% s)'
+print(s % s)
+```
+
+No need to decode it. The point is that it can be done.
+
+Thompson's lecture opens with this idea, in C. It's the missing piece.
+
+Now the attack, step by step:
+
+<Stepper nodes="Compiler source | Compiler binary | Login binary" steps="Add both evil rules to the compiler source: 0 | Compile it with the normal compiler and install the rigged binary: 0,1 | Delete the evil rules from the source. It looks perfectly normal again: 0 | Someone rebuilds the compiler from that clean source, and the rigged binary puts both rules back: 0,1 | Someone builds login, and it gets the back door: 1,2" caption="After step 3 there is no trace in any source file." />
+
+That's it. The bug now lives only in the binary, and it copies itself forward every time the compiler is rebuilt.
+
+<Quiz question="You download the clean compiler source and build it with the rigged binary. What do you get?" options="A clean compiler, since the source is clean | Another rigged compiler | A build error" answer="2">
+The tool doing the building adds the rules back. Clean input, dirty output.
+</Quiz>
+
+## Where it breaks
+
+The trick isn't magic.
+
+- It has to **recognise** what it's compiling. Thompson's sketch matches a pattern in the source. Change the code enough and a simple match could miss.
+- The evil is still **in the binary**. Someone who inspects the machine code itself could find it.
+- Someone had to **get the rigged binary installed** as the official compiler first.
+
+But don't relax too much. Your tools for inspecting binaries are programs as well. And Thompson points out that the compiler was just his example. An assembler or a loader (other tools that prepare programs to run), even the microcode inside the processor, could do this. The lower you go, the harder it is to spot.
+
+He also didn't claim to be first with the seed of the idea. He credits an Air Force security critique of an early version of Multics, an operating system.
+
+## So what do you do?
+
+His moral, in his words:
+
+<PullQuote by="Ken Thompson, 1984">
+You can't trust code that you did not totally create yourself.
+</PullQuote>
+
+And you didn't create your compiler, your operating system or your chip. Nobody did all of that alone.
+
+So reading source is good, but it isn't proof. At some point you're trusting **people**: whoever built the tools you built with. Worth knowing who they are.
+
+<Takeaways>
+- You run the binary, not the source you read.
+- A compiler can add a back door while compiling clean code.
+- It can also re-add that behaviour when compiling a new compiler, leaving no trace in source.
+- Source review alone can't clear a tool you didn't build.
+</Takeaways>

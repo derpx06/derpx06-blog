@@ -1,0 +1,148 @@
+---
+title: "How does vector search work? (HNSW explained)"
+summary: "Finding the closest match among millions without checking them all. HNSW hops across a layered graph, fast, and once in a while misses one."
+publishedAt: "2026-09-28T09:00:00.000Z"
+image: "/images/diagrams/hnsw-vector-search.svg"
+tag: "Retrieval"
+status: "published"
+---
+
+Say you ask an app to find notes *like this one*. There are millions of notes. It answers in a blink.
+
+Did it read them all? Nope.
+
+Many AI tools turn text or images into a long list of numbers, called a **vector**. Similar things get vectors that sit close together. So searching means: turn your question into a vector, then find the nearest stored ones.
+
+"Nearest" just means the numbers are most alike. Checking every single one gives a perfect answer. It's also slow. This paper goes fast instead, and accepts that it may sometimes miss one.
+
+<Definition term="Paper">
+**Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs.** Yu. A. Malkov and D. A. Yashunin. First posted on arXiv in March 2016, last revised August 2018. Link: [arxiv.org/abs/1603.09320](https://arxiv.org/abs/1603.09320).
+</Definition>
+
+## The idea in one sentence
+
+Link each point to a few nearby points, stack thinner layers on top, and walk from the top layer down, always stepping closer to the **query** (the thing you're looking for).
+
+<Analogy title="Think of it like a road trip">
+Highway first, for the big jumps. Then main roads. Then side streets, right up to the door.
+</Analogy>
+
+<Layers items="Top layer 🛣️ few points, long links | Middle layers, more points, shorter links | Layer 0 🏠 every point, short links" caption="A point in a higher layer is also in every layer below it." />
+
+## How it works
+
+Four words first. A **point** is one stored vector. A **graph** is points (also called nodes) joined by links, and joined points are **neighbours**. The search is **approximate**: it can miss. The share of true nearest neighbours it does find is the **recall**. Recall 0.9 means 9 out of 10.
+
+### Step 1: a graph you can walk
+
+Start anywhere. Look at your neighbours. Move to the one closest to the query. Repeat until no neighbour is closer than you. That's **greedy search**.
+
+<Loop steps="Look at neighbours -> Move to the closest one -> Check if you got nearer" caption="Stop when nobody is closer than where you stand." />
+
+Mix short and long links well and you reach the target in few hops. Graphs like that are called **navigable small-world** graphs. An earlier method, NSW, used one such graph. HNSW adds the layers (that's the H, for hierarchical).
+
+### Step 2: who gets to be upstairs?
+
+Luck. Each point gets a random top layer. Most get 0, so they live only at the bottom. A few get 1 or more. The paper compares this to a **skip list**, a sorted list with shortcut lists on top.
+
+<Accordion title="Show me the formula">
+
+The layer is `floor(-ln(u) * mL)`, where `u` is a random number between 0 and 1 and `mL` is a constant. `M` is the number of links a new point makes. `floor` means round down, and `ln` is the natural logarithm (a button on any scientific calculator). A simple, good choice is `mL = 1/ln(M)`. Then a point in one layer also reaches the next one with probability 1/M.
+
+</Accordion>
+
+Take M = 16 and a million points. Only about 1 in 16 climbs each floor:
+
+<Bars data="Layer 0: 1000000 | Layer 1 and up: 62500 | Layer 2 and up: 3900 | Layer 3 and up: 244 | Layer 4 and up: 15" caption="Expected points per layer. Worked out from the formula, not measured." />
+
+A million points, and only about 5 layers.
+
+### Step 3: searching
+
+Tiny example. Points on a number line. Layer 0 has 2, 9, 15, 21, 30, 38, 47, 55, each linked to the ones beside it. Layer 1 has only 15 and 47, linked together. You want whatever is closest to **40**.
+
+<Stepper nodes="Layer 1 at 15 | Layer 1 at 47 | Layer 0 at 47 | Layer 0 at 38" steps="Start at the entry point 15, up in layer 1. It is 25 away from 40: 0 | Its neighbour 47 is only 7 away. Big jump! Move there: 1 | Nothing closer up here, so drop to layer 0, still at 47: 2 | Down here 47 has neighbours 38 (2 away) and 55 (15 away). Move to 38: 3 | Neighbours of 38 are 30 (10 away) and 47 (7 away). Neither beats 2. Done: 3" caption="Toy example. Two moves and one drop, and it matches a full scan." />
+
+One catch. Greedy walking can get stuck on a point that beats all its neighbours but isn't the real winner. So at the bottom layer, HNSW doesn't carry just one best point. It keeps a shortlist of the `ef` best found so far (`ef` is a number you pick).
+
+<Steps>
+
+1. Enter at the top and walk greedily, keeping only the single best point.
+2. No closer neighbour? Drop one layer and carry on from there.
+3. At layer 0, keep the `ef` best. Keep exploring the closest one you haven't explored.
+4. When that one is farther than the worst on your shortlist, stop. Return the best K (however many you asked for).
+
+</Steps>
+
+### Step 4: adding a point
+
+A new point uses the same walk to find its home. `efConstruction` is the shortlist size while doing this.
+
+<Flow steps="Pick a random top layer -> Walk down to that layer -> On each layer from there down, find close points -> Pick M as neighbours -> Link both ways and trim" caption="Adding one point." />
+
+Which neighbours to pick matters a lot. Just taking the M nearest can put every link inside one tight **cluster**, and searches get stuck at its edge.
+
+So the paper uses a **neighbour-selection heuristic** (a simple rule of thumb). Go from nearest to farthest. Keep a candidate only if it's closer to the new point than to every neighbour you already kept.
+
+New point at 0, candidates at 1, 2 and -3, pick two:
+
+<Stepper nodes="Candidate 1 | Candidate 2 | Candidate -3" steps="1 is the nearest and nothing is kept yet. Keep it ✅: 0 | 2 is 2 from the new point but only 1 from the kept point. Skip ❌: 1 | -3 is 3 from the new point and 4 from the kept point. Keep ✅: 2" caption="Toy example. You get one link on each side, instead of two on the same side." />
+
+If an old point now has too many links, some get cut.
+
+### Step 5: the three knobs
+
+| Knob | What it controls | Turn it up and you get |
+| --- | --- | --- |
+| M | Links per new point | Better for high recall and for long vectors (many numbers each), uses more memory |
+| efConstruction | Shortlist while building | Better graph, slower build |
+| ef | Shortlist while searching | Better recall, slower search |
+
+M and `efConstruction` are fixed when you build the **index** (the stored graph). `ef` you can change on every query. The paper says good values of M are usually between 6 and 48, and suggests 2 × M as the link limit on layer 0.
+
+<Quiz question="Your search misses too many true neighbours. Which knob can you turn without rebuilding anything?" options="M | efConstruction | ef" answer="3">
+`ef` is chosen per query. A longer shortlist means better recall and a slower search.
+</Quiz>
+
+## What the paper found
+
+The authors argue search cost grows like **log(N)**, where N is the number of points. In plain words: much more data, only a little more work. For example, log(1,000) is 3 and log(1,000,000) is 6 (counting in tens), so 1,000 times more points only doubles it. Their tests agree for **low-dimensional** data (short vectors). On SIFT data (image features, 128 numbers each) it wasn't a pure logarithm, possibly because of the higher dimension.
+
+The links cost extra memory, typically about 60 to 450 bytes per point, not counting the data itself.
+
+Then the big face-off: 200 million SIFT vectors, against the Faiss library, which stores vectors compressed (squeezed to take less space).
+
+| Method | Build time | Peak memory | Settings |
+| --- | --- | --- | --- |
+| HNSW (1) | 5.6 hours | 64 GB | M=16, efConstruction=500 |
+| HNSW (2) | 42 minutes | 64 GB | M=16, efConstruction=40 |
+| Faiss (1) | 12 hours | 30 GB | OPQ64, IMI2x14, PQ64 |
+| Faiss (2) | 11 hours | 23.5 GB | OPQ32, IMI2x14, PQ32 |
+
+The authors report HNSW was much more accurate and much faster to search here. It also paid for it in memory:
+
+<Bars data="HNSW: 64 | Faiss (1): 30 | Faiss (2): 23.5" unit=" GB" caption="Peak memory in the 200 million vector test (paper, Table 3)." />
+
+It beat NSW too. The biggest win was on one low-dimensional dataset: almost **1,000 times** fewer distance calculations.
+
+That shows HNSW was a better speed and recall deal on the tested data. It doesn't show it's best for *your* data, or against newer hardware and software.
+
+## What to be careful about
+
+- **Hungry for memory.** You saw the bars.
+- **The log(N) argument leans on assumptions.** It assumes perfect **Delaunay graphs** (where greedy search always finds the true nearest point) and a limit on average links. Real HNSW graphs only approximate this, and the paper says high dimensions need more analysis.
+- **Many machines is awkward.** Every search starts at the top, so you can't spread it out the way NSW allows. You can split the data between machines, but then adding machines doesn't add many more searches per second. The paper thinks other ways may work, such as ones made for skip lists.
+- **No delete, no filtering.** The paper only describes adding and searching. Changing or removing points is left for later, and filtering ("only notes from this year") isn't covered. Check what your library does, and measure recall on your own data.
+
+<Takeaways>
+
+- HNSW walks a graph instead of comparing against every point.
+- Random layers give long hops at the top and short ones at the bottom.
+- Links are spread in different directions, which helps with clumped data.
+- `ef` trades speed for recall per query. M and `efConstruction` are set when building.
+
+</Takeaways>
+
+## Sources
+
+- Malkov, Yashunin. [*Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs*](https://arxiv.org/abs/1603.09320). arXiv:1603.09320 (v4, 2018). Algorithms 1 to 5, Sections 4 to 6 and Table 3.

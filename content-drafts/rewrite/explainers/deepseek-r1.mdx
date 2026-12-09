@@ -1,0 +1,136 @@
+---
+title: "DeepSeek-R1 explained: how it learned to think step by step"
+summary: "DeepSeek-AI shows that a model can learn to reason from simple rule-based rewards (with a method called GRPO), then builds R1 and teaches small models from it."
+publishedAt: "2025-01-27T00:00:00.000Z"
+image: "/images/explainers/deepseek-r1/coverImage.png"
+tag: "Research Papers"
+status: "published"
+---
+
+Say you're learning maths and nobody will show you a single worked solution. All you get is "right" or "wrong" on your final answer.
+
+Could you still learn to *think* better?
+
+Models solve hard problems better when they write out their reasoning, and a common way to teach that is showing them lots of worked solutions made or labelled by people. DeepSeek-AI tried it with rewards alone. For questions with checkable answers, it worked.
+
+<Definition term="Paper">
+*DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*, by DeepSeek-AI, arXiv:2501.12948, first posted January 2025 (the text read here is version 2, January 2026). Read it at [arxiv.org/abs/2501.12948](https://arxiv.org/abs/2501.12948).
+</Definition>
+
+## The idea in one sentence
+
+Reward a model for a correct final answer (in a simple format), and it learns by itself to think longer, double-check and try other routes.
+
+## How it works
+
+### Score it with plain rules
+
+They start from DeepSeek-V3-Base, a big "base" model that has already read lots of text but has not yet been taught to behave like an assistant. Then **reinforcement learning (RL)**: try, get a score (the **reward**), adjust to score higher. The first version, **R1-Zero**, used only two rules:
+
+- **Right answer?** Maths answers go in a set spot, like a box, so a program can check. Code gets run against tests.
+- **Right format?** Thinking goes between `<think>` and `</think>`.
+
+No AI judge for reasoning. Why? A judge model can be fooled over long training: the student finds a shortcut that scores high without doing the task. That's **reward hacking**.
+
+<Loop steps="Ask a question -> Model writes answers -> Rules score them -> Model shifts toward what scored" />
+
+### GRPO: grade on a curve
+
+The update method is **GRPO** (Group Relative Policy Optimization). The idea is delightfully simple: ask one question many times and compare the answers with *each other*.
+
+<Stepper nodes="Question | Group of answers | Rewards | Advantages | Update" steps="Ask one question: 0 | Sample a group of answers: 0,1 | Score each with the rules: 1,2 | Compare each score with the group average: 2,3 | Make above-average answers more likely, the rest less: 3,4" caption="One GRPO round. R1-Zero used 16 answers per question, for 10,400 steps." />
+
+How far above or below average you are (measured against how spread out the scores are) is your **advantage**. My own example: four answers, one right, so rewards 1, 0, 0, 0. The right one gets about +1.73. Each wrong one gets about -0.58.
+
+An older method, PPO, needs a second network (a **value model**) to guess the expected reward. GRPO skips it and saves memory and compute.
+
+<Accordion title="The math and the two safety belts">
+
+$$
+A_i = \frac{r_i - \text{mean}(r_1,\dots,r_G)}{\text{std}(r_1,\dots,r_G)}
+$$
+
+std is the standard deviation, how spread out the rewards are, and $G$ is the group size.
+
+- A **clip** stops one update changing the model too much, by limiting how far the new probability of an answer may count against its old one ($\varepsilon$ sets the limit). In the first RL stage of R1 they set $\varepsilon = 10$, saying a low value cuts the learning signal for many tokens.
+- A **KL penalty** (weight 0.001) nudges the model not to drift too far from an earlier copy of itself.
+
+</Accordion>
+
+### It worked. Look.
+
+<BeforeAfter beforeLabel="Start of RL" before="15.6% on AIME 2024, a hard maths competition" afterLabel="After RL" after="77.9% with one try per question. 86.7% by taking the most common of 16 answers" />
+
+Answers also grew steadily longer. And here's the wild part: at one point in training, the model suddenly started saying "wait" much more often while re-checking its own work. The paper calls it an "aha moment". 💡
+
+### Brilliant, but hard to read
+
+R1-Zero's answers were messy, sometimes mixing English and Chinese, and it was weak at writing and open questions. So **R1** gets four more stages.
+
+<Image src="/images/explainers/deepseek-r1/trainingProcess.png" alt="The multi-stage pipeline of DeepSeek-R1 from the paper, Figure 2: V3 Base to R1-Zero, then Dev-1, Dev-2, Dev-3 and finally R1." />
+
+**SFT** (supervised fine-tuning) means training a model to copy example answers.
+
+<Steps>
+
+1. **Cold-start SFT.** Thousands of long, readable examples of reasoning, built from good R1-Zero outputs, rewritten with DeepSeek-V3 and people, and checked by people.
+2. **RL round one.** Same rules, plus a reward for sticking to one language. It slightly lowers scores but reads better.
+3. **Keep only the good stuff, SFT again.** About 600,000 correct reasoning samples plus 200,000 other ones (writing, facts), fine-tuned onto V3-Base.
+4. **RL round two.** Reasoning still uses rules. General questions use two AI judges, for helpfulness and safety, only in the last 400 of 1,700 steps, to limit reward hacking.
+
+</Steps>
+
+### Teaching little models
+
+**Distillation** means a small student imitates a big teacher. They fine-tuned Qwen and Llama models (1.5 to 70 billion **parameters**, the adjustable numbers inside a model) on those same 800,000 samples. SFT only, no RL.
+
+<Bars data="GPT-4o: 9.3 | Claude-3.5-Sonnet: 16.0 | Distill-Qwen-1.5B: 28.9 | Distill-Qwen-7B: 55.5 | Distill-Qwen-14B: 69.7 | Distill-Qwen-32B: 72.6" unit="%" caption="AIME 2024, one try per question (paper Table 15)." />
+
+## What the paper found
+
+Stage by stage. A **benchmark** is a standard test. AIME and MATH-500 are maths tests. Codeforces is a programming contest site, and the percentile says roughly what share of human competitors the model ranks above. GPQA Diamond is hard graduate-level science questions. MMLU is exam questions on many subjects. Higher is better.
+
+| Benchmark | R1-Zero | Dev-1 | Dev-2 | Dev-3 | R1 |
+| --- | --- | --- | --- | --- | --- |
+| AIME 2024 | 77.9 | 59.0 | 74.0 | 78.1 | 79.8 |
+| Codeforces (percentile) | 80.4 | 84.5 | 90.5 | 92.1 | 96.3 |
+
+Against OpenAI's o1-1217:
+
+| Benchmark | R1 | o1-1217 |
+| --- | --- | --- |
+| AIME 2024 | 79.8 | 79.2 |
+| MATH-500 | 97.3 | 96.4 |
+| Codeforces (percentile) | 96.3 | 96.6 |
+| GPQA Diamond | 71.5 | 75.7 |
+| MMLU | 90.8 | 91.8 |
+
+Close race. o1 is ahead on three of these five.
+
+For small models, copying the teacher won: distilled 32B scored 72.6 on AIME, a 32B model trained with large-scale RL only got 47.0, and QwQ-32B-Preview got 50.0.
+
+<Stats>
+<Stat value="147,000" label="H800 GPU hours for the R1 work" />
+<Stat value="$294,000" label="at an assumed $2 per GPU hour, not counting the cost of V3-Base" tone="blue" />
+</Stats>
+
+## What to be careful about
+
+- **You need a checkable answer.** For things like writing, a trustworthy reward is hard, and AI judges can be gamed. The paper shows reward going up while a coding score goes down.
+- **Base size mattered.** Early tries with 7B and 16B models barely improved on AIME, though a 7B model built for maths did improve with RL.
+- **"I" is a style, not a mind.** The paper warns that the human-sounding thinking mainly reflects rules the team chose. It doesn't show human-like intelligence.
+- **Listed weaknesses.** Weak strict-format output, no tool use, overthinking easy questions, language mixing outside Chinese and English, worse results with solved examples in the prompt, no big gain over DeepSeek-V3 on software engineering, and mostly one-question-one-answer training data.
+- **$294,000 is not the whole bill.** Besides V3-Base, it also leaves out earlier trial runs on a smaller model.
+
+<Takeaways>
+
+- Rules for "right answer" and "right format" were enough to grow long, self-checking reasoning.
+- GRPO grades answers against their own group, with no value model.
+- Four extra stages turned R1-Zero into a usable R1.
+- At 32B, learning from R1 clearly beat large-scale RL on its own.
+
+</Takeaways>
+
+## Sources
+
+- DeepSeek-AI, [*DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning*](https://arxiv.org/abs/2501.12948), arXiv, 2025 (v2, 2026). Numbers come from this paper unless marked as my own examples.

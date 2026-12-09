@@ -1,0 +1,127 @@
+---
+title: "Regular expressions"
+summary: "Describe the shape of text you want, then find, check or replace it."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+A message says: "Order 4521 shipped, order 88 delayed." You want the order numbers. You do not know them in advance. You only know their **shape**: digits.
+
+A **regular expression** (regex) is a small pattern that describes a shape of text.
+
+## First match
+
+```python
+import re
+
+text = "Order 4521 shipped, order 88 delayed."
+
+print(re.findall(r"\d+", text))   # ['4521', '88']
+```
+
+`\d` means "a digit". `+` means "one or more". The `r` before the quotes makes a **raw string**, so Python leaves the backslashes alone.
+
+<Tokens text="Order  | 4521 |  shipped, order  | 88 |  delayed." caption="The pattern picks out the two digit runs." />
+
+## The pieces you will use most
+
+| Pattern | Means |
+| --- | --- |
+| `\d` | a digit |
+| `\w` | a letter, digit or underscore |
+| `\s` | a space, tab or newline |
+| `.` | any character except a newline |
+| `[abc]` | one of a, b or c |
+| `+` `*` `?` | one or more, zero or more, zero or one |
+| `^` `$` | start of text, end of text |
+
+## Which function?
+
+A **match object** is Python's record of what it found. `.group()` gives you the matched text, and `bool(...)` turns "found something or `None`" into `True` or `False`.
+
+<Tabs>
+<Tab label="search">
+
+Finds the first match **anywhere**. Returns a match object, or `None`.
+
+```python
+found = re.search(r"\d+", text)
+print(found.group())                # 4521
+print(re.search("z", "tea"))        # None
+```
+
+</Tab>
+<Tab label="match and fullmatch">
+
+`match` only looks at the **start**. `fullmatch` needs the **whole** text to fit.
+
+```python
+print(re.match("e", "tea"))                  # None
+print(bool(re.match(r"\d+", "42abc")))       # True
+print(bool(re.fullmatch(r"\d+", "42abc")))   # False
+```
+
+</Tab>
+<Tab label="sub and split">
+
+`sub` replaces. `split` cuts.
+
+```python
+print(re.sub(r"\d", "#", "pin 4071"))     # pin ####
+print(re.split("[,;]", "tea,bun;jam"))    # ['tea', 'bun', 'jam']
+```
+
+</Tab>
+</Tabs>
+
+To check input, such as a PIN, use `fullmatch`.
+
+## Grab the parts
+
+Round brackets make a **group**, a piece you can pull out separately.
+
+```python
+m = re.search(r"(\d{4})-(\d{2})", "Due 2026-03, maybe.")
+print(m.group(1), m.group(2))   # 2026 03
+```
+
+`{4}` means exactly four.
+
+<Flow steps="(four digits) -> a dash -> (two digits)" caption="Each bracketed part becomes a numbered group." />
+
+Remember that `search` can return `None`, so check before calling `group`:
+
+```python
+m = re.search(r"\d+", "no numbers")
+print(m.group() if m else "nothing")   # nothing
+```
+
+## Where it bites
+
+**Greedy matching.** `+` and `*` grab as much as they can. Add `?` to grab as little as possible.
+
+```python
+tags = "<b>hi</b>"
+print(re.findall(r"<.+>", tags))    # ['<b>hi</b>']
+print(re.findall(r"<.+?>", tags))   # ['<b>', '</b>']
+```
+
+<BeforeAfter before="One long match from the first bracket to the last" after="Two short matches, one per tag" beforeLabel="Greedy" afterLabel="Lazy" />
+
+**Too much cleverness.** If `"cat" in text` or `text.startswith("a")` ("does it begin with a?") does the job, use that. And do not pick apart web pages (HTML) or JSON data with regex; use a parser, a tool made to read that format.
+
+## Try it
+
+Find every hashtag in `"loving #python and #regex today"`.
+
+<Accordion title="One answer">
+
+```python
+import re
+
+print(re.findall(r"#\w+", "loving #python and #regex today"))   # ['#python', '#regex']
+```
+
+</Accordion>

@@ -1,0 +1,127 @@
+---
+title: "partial, map, filter and reduce"
+summary: "Treat functions as things you can pre-fill, pass around and apply to whole collections."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+In Python a function is a value. You can store it, pass it to another function, or make a new one from it. Once that clicks, a few handy tools open up.
+
+## partial: pre-fill an argument
+
+Say you keep converting binary text (numbers written with only 0 and 1) into ordinary numbers. `int` can do it if you pass `base=2`.
+
+```python
+from functools import partial
+
+print(int("101", base=2))   # 5
+
+from_binary = partial(int, base=2)
+print(from_binary("101"))   # 5
+print(from_binary("1111"))  # 15
+```
+
+`partial` makes a new function with some arguments already filled in.
+
+<Flow steps="int plus base=2 -> partial -> from_binary, which only needs the text" />
+
+## map: apply to each item
+
+```python
+words = ["tea", "coffee"]
+
+print(list(map(len, words)))         # [3, 6]
+print([len(w) for w in words])       # [3, 6]
+```
+
+`map` is **lazy**: it computes nothing until you loop over it, which is why `list` is there. Given two lists, it takes one item from each. `pow(2, 3)` means 2 to the power 3:
+
+```python
+print(list(map(pow, [2, 3], [3, 2])))   # [8, 9]
+```
+
+## filter: keep some
+
+```python
+numbers = [1, 2, 3, 4]
+
+def is_even(n):
+    return n % 2 == 0
+
+print(list(filter(is_even, numbers)))   # [2, 4]
+```
+
+## reduce: squash into one
+
+`reduce` combines the first two items, then combines that result with the third, and so on. `mul` is just `*` written as a function.
+
+```python
+from functools import reduce
+from operator import mul
+
+print(reduce(mul, [1, 2, 3, 4]))   # 24
+```
+
+<Stepper nodes="1 | 2 | 3 | 4" steps="1 times 2 gives 2: 0,1 | That 2 times 3 gives 6: 2 | That 6 times 4 gives 24: 3" caption="reduce carries one running result." />
+
+For adding, use `sum`. For the biggest, use `max`. Reach for `reduce` only when nothing built in fits.
+
+## The whole picture
+
+| Tool | In | Out |
+| --- | --- | --- |
+| map | 4 items | 4 changed items |
+| filter | 4 items | some of them |
+| reduce | 4 items | 1 value |
+
+## Which should you write?
+
+Remember **lambda** from sorting, the tiny function without a name? It often turns up with `map`.
+
+<Compare>
+<Pros title="Comprehension">
+Usually clearer when you would need a lambda: `[n * 10 for n in numbers]`
+</Pros>
+<Pros title="map or filter">
+Neat when the function already exists: `map(int, lines)`
+</Pros>
+</Compare>
+
+Here it is both ways round:
+
+```python
+print(list(map(lambda n: n * 10, numbers)))   # [10, 20, 30, 40]
+```
+
+It works. The comprehension is easier on the eyes.
+
+## One trap
+
+A `map` or `filter` object can be walked only once.
+
+```python
+doubled = map(lambda n: n * 2, numbers)
+print(list(doubled))   # [2, 4, 6, 8]
+print(list(doubled))   # []
+```
+
+<BeforeAfter before="First list call reads all four values" after="Second list call finds nothing left" beforeLabel="First" afterLabel="Second" />
+
+## Try it
+
+Make a function `shout` from `print` that always ends its line with `!`.
+
+<Accordion title="One answer">
+
+`print` has an `end` argument: what to write after the text. Normally it is a new line (`\n`).
+
+```python
+from functools import partial
+
+shout = partial(print, end="!\n")
+shout("hello")   # hello!
+```
+
+</Accordion>

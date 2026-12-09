@@ -1,0 +1,117 @@
+---
+title: "What is a Bloom filter? A tiny \"definitely not\" checker"
+summary: "How could an app say your username is free without searching every account? Meet a row of bits that is allowed to lie, but only one way. Play with it inside."
+publishedAt: "2026-12-10T00:00:00.000Z"
+image: "/images/diagrams/bloom-filters.svg"
+tag: "Databases"
+status: "published"
+---
+
+You're signing up for some new app. You type a username, and before your finger is even off the key: **available** ✅
+
+Hold on. Say this app has 100 million users. Did it just search *all of them*?
+
+It doesn't have to. There's a really smart shortcut for exactly this kind of question.
+
+## Play with it first
+
+Don't read the theory yet. Poke it.
+
+`maya` and `arjun` are already inside. Check `maya`. Then check your own name. Then hit **Crowd it** and **Fool it for me**, because that last one is the whole story.
+
+<BloomDemo />
+
+Saw that? It said "probably yes" for a name nobody ever added. That's not a bug. That's the deal you sign.
+
+## The deal
+
+A **Bloom filter** only ever says one of two things.
+
+<Definition term="Definitely not 🚫">
+This was never added. 100% true, every single time.
+</Definition>
+
+<Definition term="Probably yes 🤔">
+Might be here. Might be a false alarm. Go check properly.
+</Definition>
+
+So for your username: *definitely not* means it's free, show the green tick, done. *Probably yes* means "okay fine, let's actually ask the database."
+
+Burton Bloom came up with this in **1970**. Still running today. Legend behaviour.
+
+## Wait, it doesn't store the names??
+
+Not one letter.
+
+It's just a row of **bits**, tiny switches that are 0 or 1. Plus a few **hash functions**: little blenders that turn any text into a number. Same text in, same number out, always.
+
+To add a name:
+
+<Steps>
+
+1. Blend it 3 ways. You get 3 positions.
+2. Flip those 3 switches on.
+3. That's it. Throw the name away.
+
+</Steps>
+
+(Why 3? That's what our demo uses. Real filters pick the number to fit their size.)
+
+To check a name, blend it the same way and look at those 3 switches. Any one off? It was never here. All three on? *Probably* here.
+
+<Flow steps="maya -> 3 hash functions -> 3 positions -> flip those bits on" caption="Adding a name never stores the name." />
+
+## Why "no" never lies
+
+Switches only go **on**. Nothing ever turns them off.
+
+So if `maya` had been added, all of maya's switches would be on. If you spot even one that's off, case closed 🔒
+
+## Why "yes" sometimes does
+
+Your name's 3 switches might all be on because *other people* flipped them. One from Zoe, one from Kai, one from Omar. The filter has no idea who flipped what.
+
+That's a **false positive**, and you just made one in the demo.
+
+But look at what it costs: **one extra database lookup**. The database goes "nah, that name's free", and life moves on. The filter is only ever wrong in the harmless direction. That's why this trick is allowed to exist.
+
+## So how often does it get fooled?
+
+Depends how crowded it is. Give each item about **10 bits** and use 7 hash functions, and you're fooled roughly **1 time in 100**.
+
+<Bars data="Fooled 10% of the time: 4.8 | 1%: 9.6 | 0.1%: 14.4" unit=" bits per item" caption="Want 10x fewer mistakes? Pay about 4.8 more bits per item." />
+
+And here's the part that gets me: it doesn't matter how long the names are. A 3-letter name and a 300-letter essay cost the **same** 10 bits. For 100 million usernames, that's about 125 MB. It fits in your phone.
+
+<Accordion title="Show me the actual math">
+
+With $m$ bits, $n$ items and $k$ hash functions, the chance of a false positive is about
+
+$$
+\left(1 - e^{-kn/m}\right)^k
+$$
+
+The sweet spot for $k$ is near $(m/n) \ln 2$.
+
+</Accordion>
+
+## Where it falls apart
+
+- **No delete.** Turning a switch off might wipe part of someone else, and then "no" starts lying. (A *counting* Bloom filter can delete, but it's a few times bigger.)
+- **No list.** You can't ask what's inside. It never kept the names.
+- **Overstuff it and it's useless.** Crowd the demo and made-up names get through far more often. Keep going and nearly everything is "probably yes". Size it for what you expect.
+
+## Where it actually earns rent
+
+Databases keep data in lots of files on disk, and disk is slow. The most painful question is "do you have this key?" (a key is the name you look something up by) when the answer is no, because you might open file after file to be sure.
+
+Google's **Bigtable** put Bloom filters in front of those files. Filter says *definitely not*? Skip the file. Never touch the disk. Cassandra and HBase do the same thing.
+
+So next time something answers "nope" suspiciously fast, it probably didn't even look. It asked a row of bits 😌
+
+<Takeaways>
+- "Definitely not" is always true. "Probably yes" means go check.
+- Adding flips a few bits on. The item itself is never stored.
+- About 10 bits per item gets you around 1% false alarms.
+- Put it in front of something slow, where a wrong "yes" is cheap.
+</Takeaways>

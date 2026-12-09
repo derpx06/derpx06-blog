@@ -438,6 +438,12 @@ export const MDX_BLOCKS = [
   { name: "ServerSlider", label: "Server count slider", hint: "min=\"1\" max=\"12\" requests=\"24\"", kind: "flow", hasChildren: false, group: "Diagrams", defaults: { min: "1", max: "12", unit: "servers", requests: "24" }, props: [{ name: "min", type: "string" }, { name: "max", type: "string", hint: "up to 24" }, { name: "unit", type: "string" }, { name: "requests", type: "string", hint: "total requests to share out" }, { name: "caption", type: "string" }] },
   { name: "KeyShuffle", label: "Key shuffle (hashing)", hint: "keys=\"12\" from=\"3\" to=\"4\"", kind: "flow", hasChildren: false, group: "Diagrams", defaults: { keys: "12", from: "3", to: "4" }, props: [{ name: "keys", type: "string", hint: "how many keys, up to 60" }, { name: "from", type: "string", hint: "servers before" }, { name: "to", type: "string", hint: "servers after" }, { name: "caption", type: "string" }] },
   { name: "Latency", label: "Latency race", hint: "steps=\"Cache: 1 | SSD: 100000\" unit=\"ns\"", kind: "flow", hasChildren: false, group: "Diagrams", defaults: { steps: "Cache: 1 | Memory: 100 | SSD: 100000 | Network: 10000000", unit: "ns" }, props: [{ name: "steps", type: "string", required: true, hint: "name: number, separated by |" }, { name: "unit", type: "string" }, { name: "caption", type: "string" }] },
+  { name: "BloomDemo", label: "Bloom filter demo", hint: "a playable Bloom filter", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
+  { name: "BpeDemo", label: "Tokenizer demo", hint: "watch pairs of letters merge", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
+  { name: "RetryDemo", label: "Retry demo", hint: "a payment retried with and without an ID", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
+  { name: "RaftDemo", label: "Leader election demo", hint: "crash servers and watch a new leader", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
+  { name: "CrdtDemo", label: "Offline sync demo", hint: "two phones count, then merge", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
+  { name: "FloatDemo", label: "Decimal drift demo", hint: "adding 0.1 again and again", kind: "flow", hasChildren: false, group: "Diagrams", defaults: {}, props: [] },
   { name: "Kbd", label: "Key", hint: "<Kbd>Ctrl</Kbd>", kind: "text", hasChildren: true, group: "Inline", props: [] },
 ] as const satisfies readonly MdxBlockSpec[];
 

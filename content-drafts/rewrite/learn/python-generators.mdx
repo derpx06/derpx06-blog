@@ -1,0 +1,131 @@
+---
+title: "Generators & Iterators"
+summary: "How to work through a huge file or an endless sequence one item at a time, using yield."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Picture this. You have a log file with fifty million lines, and you want the first line that contains `ERROR`. It is near the top.
+
+You could read the whole file into a list and then search it. Your program would load millions of lines it never looks at, and might run out of memory first. What you really want is to say: *give me one line. Now the next one. Stop, I found it.*
+
+That is what a generator does. (Anything you can pull values from one at a time like this is called an **iterator**. A generator is the easiest one to make.)
+
+## A function that pauses
+
+A normal function runs to the end and hands back one result. A **generator function** uses `yield` instead of `return`. It hands back a value, **pauses**, and continues from the same spot when you ask again.
+
+```python
+def countdown(n):
+    print("starting")
+    while n > 0:
+        yield n
+        n -= 1
+
+numbers = countdown(3)   # nothing is printed yet
+print(next(numbers))     # starting, then 3
+print(next(numbers))     # 2
+```
+
+The first line of output surprises most people. Calling `countdown(3)` runs none of the function. It only creates the generator. The code starts when you ask for the first value with `next`.
+
+<Stepper nodes="Your code | countdown(3)" steps="Calling countdown(3) only creates the generator: 0 | next asks for a value, so the function starts and prints starting: 1 | yield hands back 3 and the function pauses: 0 | next wakes it right after the yield: 1 | yield hands back 2 and it pauses again: 0" caption="Control bounces between your code and the paused function." />
+
+You will rarely call `next` yourself. A `for` loop does it for you, and stops when the values run out:
+
+```python
+for n in countdown(3):
+    print(n)             # starting, 3, 2, 1
+```
+
+## Back to the log file
+
+An open file in Python already gives you one line at a time. A generator lets you add your own step on top. `with open(path) as f` opens the file and closes it for you afterwards. The first three lines below just make a tiny practice log (`"w"` means write, `\n` means new line).
+
+```python
+with open("app.log", "w") as f:      # careful: "w" replaces an existing file
+    f.write("started\nERROR disk full\nstopped\n")
+
+def error_lines(path):
+    with open(path) as f:
+        for line in f:
+            if "ERROR" in line:
+                yield line.rstrip()   # drop the newline at the end
+
+# the first error, or None if there is none
+first = next(error_lines("app.log"), None)
+print(first)   # ERROR disk full
+```
+
+Only the lines up to the first error are processed. Memory use stays small whether the file has a hundred lines or fifty million.
+
+## Sequences with no end
+
+Because values are made only when asked for, a generator can go on forever:
+
+```python
+from itertools import islice
+
+def ticket_numbers():
+    n = 1
+    while True:
+        yield n
+        n += 1
+
+print(list(islice(ticket_numbers(), 5)))   # [1, 2, 3, 4, 5]
+```
+
+`islice` takes the first few items and stops. Never call `list(ticket_numbers())` on its own: it will keep going until your memory is full.
+
+## The short form
+
+A list comprehension with round brackets makes a generator:
+
+```python
+squares_list = [n * n for n in range(1_000_000)]   # builds a million numbers now
+squares_gen = (n * n for n in range(1_000_000))    # builds nothing yet
+
+print(sum(squares_gen))   # 333332833333500000
+```
+
+The `_` in `1_000_000` is only there to make the number readable. `range` is lazy too: `range(1_000_000)` does not store a million numbers.
+
+## The trap
+
+A generator can be used **once**.
+
+```python
+evens = (n for n in range(10) if n % 2 == 0)
+print(list(evens))   # [0, 2, 4, 6, 8]
+print(list(evens))   # []
+```
+
+The second line gives an empty list and no error, which makes this bug hard to spot. If you need the values twice, make a list, or create the generator again.
+
+<BeforeAfter before="List builds every item up front and keeps them all" after="Generator makes one item when asked and keeps none" beforeLabel="List" afterLabel="Generator" />
+
+## Which one should you use?
+
+- **A list**, when you need the items more than once, need `len`, or need `items[3]`.
+- **A generator**, when you go through the items once, especially if there are many or you may stop early.
+
+## Try it
+
+Write a generator `running_total(numbers)` that yields the total so far after each number. For `[5, 10, 2]` it should give `5`, `15`, `17`.
+
+<details>
+<summary>One answer</summary>
+
+```python
+def running_total(numbers):
+    total = 0
+    for n in numbers:
+        total += n
+        yield total
+
+print(list(running_total([5, 10, 2])))   # [5, 15, 17]
+```
+
+</details>

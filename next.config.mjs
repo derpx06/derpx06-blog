@@ -112,6 +112,10 @@ const nextConfig = {
       { source: "/feed.xml", destination: "/api/rss" },
     ];
   },
+  // This research piece moved from Writing to Explainers.
+  async redirects() {
+    return [{ source: "/blog/anthropic-j-space-global-workspace", destination: "/explainers/anthropic-j-space-global-workspace", permanent: true }];
+  },
   async headers() {
     const previewHeaders = SECURITY_HEADERS.map((header) => {
       if (header.key === "Content-Security-Policy") {

@@ -1,0 +1,103 @@
+---
+title: "Sets"
+summary: "A bag with no duplicates that answers 'is it in there?' very fast."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Two friends send you their guest lists for the same party. Some names are on both. Who is actually coming? Who did only one of you invite?
+
+You could write loops. Or use a **set**: a collection where every item appears only once.
+
+## Duplicates vanish
+
+```python
+guests = ["Ana", "Bo", "Ana", "Cy", "Bo"]
+unique = set(guests)
+
+print(len(guests), len(unique))   # 5 3
+print(sorted(unique))             # ['Ana', 'Bo', 'Cy']
+```
+
+I used `sorted` because a set has **no order**. You cannot ask for `unique[0]`.
+
+<BeforeAfter before="Ana, Bo, Ana, Cy, Bo" after="Ana, Bo, Cy" beforeLabel="List" afterLabel="Set" caption="Order in the set is not promised." />
+
+If you want duplicates gone but the order kept, use a dict: `list(dict.fromkeys(guests))`.
+
+## Add, remove, check
+
+```python
+seen = set()        # not {}, that is an empty dict
+seen.add("Ana")
+seen.add("Ana")     # nothing happens
+print(seen)         # {'Ana'}
+
+seen.discard("Zed")      # missing, no complaint
+print("Ana" in seen)     # True
+```
+
+`remove` works like `discard`, but raises `KeyError` if the item is missing.
+
+## Compare two groups
+
+```python
+mine = {"Ana", "Bo", "Cy"}
+yours = {"Bo", "Cy", "Dee"}
+
+print(sorted(mine | yours))   # ['Ana', 'Bo', 'Cy', 'Dee']
+print(sorted(mine & yours))   # ['Bo', 'Cy']
+print(sorted(mine - yours))   # ['Ana']
+print(sorted(mine ^ yours))   # ['Ana', 'Dee']
+```
+
+| Symbol | Name | Plain words |
+| --- | --- | --- |
+| `\|` | union | on either list |
+| `&` | intersection | on both |
+| `-` | difference | on mine, not yours |
+| `^` | symmetric difference | on exactly one |
+
+## Why `in` is so fast
+
+To find a name in a **list**, Python checks one item, then the next, until it finds it or runs out. A set computes a number from the item (a **hash**) and jumps close to where it would be.
+
+<Latency steps="Set lookup: 1 | List of a million, worst case: 1000000" unit="checks" caption="Typical case, counted roughly." />
+
+So if you check membership again and again, build the set **once**:
+
+```python
+blocked = ["spam", "scam", "bot"]
+blocked_set = set(blocked)
+
+for message in ["hi", "spam", "yo", "bot"]:
+    if message not in blocked_set:
+        print(message)    # hi, then yo
+```
+
+## The limit
+
+Items must be **hashable**, which for everyday purposes means they cannot change. Strings, numbers and tuples are fine. A list is not:
+
+```python
+try:
+    {[1, 2]}
+except TypeError:
+    print("lists cannot go in a set")   # lists cannot go in a set
+```
+
+## Try it
+
+Which letters do `"python"` and `"typhoon"` **not** share?
+
+<Accordion title="One answer">
+
+```python
+print(set("python") ^ set("typhoon"))   # set()
+```
+
+An empty set! They use exactly the same letters, just not the same number of times.
+
+</Accordion>

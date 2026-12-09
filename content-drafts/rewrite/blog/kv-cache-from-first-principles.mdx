@@ -1,0 +1,127 @@
+---
+title: "What is the KV cache? How chatbots skip redoing their homework"
+summary: "A language model writes one small piece at a time. Without a trick, it would reprocess everything before it, every single time. Meet the trick and its bill."
+publishedAt: "2026-03-27T00:00:00.000Z"
+image: "/images/blog/image.png"
+tag: "LLM Systems"
+status: "published"
+---
+
+Watch a chatbot answer. The words appear one after another, like someone typing.
+
+That's roughly what's happening. A large language model (LLM) writes one **token** at a time. A token is a word or a chunk of a word. And to pick each new one, it looks back at *everything* before it.
+
+So by token 1,000, is it re-reading the other 999 from scratch? Every time? 😳
+
+It would, if nobody stopped it.
+
+## How a token looks back
+
+The looking-back step is called **attention**. A model does it over and over, in a stack of repeated steps called **layers**. In each one, for each token, the model makes three lists of numbers.
+
+<Analogy title="Think of a library">
+The **query** is what you're searching for. A **key** is the label on a book's spine. A **value** is what's inside the book. You match your query against the labels, then read mostly from the books that match best.
+</Analogy>
+
+So a new token takes its query, compares it with the keys of all earlier tokens, and blends their values.
+
+Now notice something. In the models behind chatbots, a token only looks **backwards**. The word `France` can't be changed by anything typed after it. So its key and value, once computed, **never change**.
+
+Why on earth compute them twice?
+
+## Save them
+
+Say your prompt is `The capital of France is`. Pretend that's 5 tokens, and the model then writes 4 tokens.
+
+<Tokens text="The | capital | of | France | is" caption="Pretending one word is one token." />
+
+<Stepper nodes="Prompt tokens | KV cache | New token" steps="The model reads all 5 prompt tokens and computes their keys and values: 0 | It stores them in the KV cache and predicts Paris: 0,1 | Paris gets its own query, key and value: 2 | Its query looks at the cached keys and its own, then blends the values: 1,2 | Its key and value join the cache. Next token: 1" caption="Old tokens are looked up, never recomputed." />
+
+That saved pile of keys and values is the **KV cache**. Here's how many tokens go through the model to write those 4.
+
+<Bars data="Without cache (5 + 6 + 7 + 8): 26 | With cache (5 + 1 + 1 + 1): 8" unit=" tokens" caption="And the gap widens with every extra word." />
+
+The best part: it's not an approximation. You get the same math, minus the repeats. A toy version with one number per token shows it:
+
+```python
+import math
+
+def key_value(x):                 # stand-in for the model's learned numbers
+    return x * 2.0, x * 3.0
+
+def attend(query, pairs):
+    weights = [math.exp(query * k) for k, v in pairs]
+    return sum(w * v for w, (k, v) in zip(weights, pairs)) / sum(weights)
+
+tokens = [0.1, 0.4, 0.2, 0.3, 0.5]
+cache = []
+for i, x in enumerate(tokens):
+    cache.append(key_value(x))                             # only the new one
+    scratch = [key_value(t) for t in tokens[: i + 1]]      # everything again
+    assert attend(x, cache) == attend(x, scratch)
+
+print("same answer every step")   # same answer every step
+```
+
+## Two phases
+
+<Flow steps="Prefill: read the whole prompt at once -> Fill the KV cache -> Decode: write one token -> Add it to the cache -> Repeat" />
+
+**Prefill** handles all prompt tokens in parallel, which graphics chips (GPUs) love. **Decode** goes one token at a time, and spends much of its time just hauling the cache out of memory. And the longer the chat, the more there is to haul for each new token.
+
+## The bill: memory
+
+Every token leaves a key and a value in every layer of the model. The size is:
+
+$$
+2 \times \text{layers} \times \text{heads} \times \text{head size} \times \text{tokens} \times \text{bytes per number}
+$$
+
+(The 2 is for keys *and* values. A **head** is one of several attention searches running side by side.)
+
+Take Llama 2 7B: 32 layers, 32 heads, 128 numbers per head, 2 bytes each.
+
+```python
+def cache_gib(layers, heads, head_size, tokens, bytes_each=2):
+    return 2 * layers * heads * head_size * tokens * bytes_each / 1024**3
+
+print(cache_gib(32, 32, 128, 4096))   # 2.0   (Llama 2 7B)
+print(cache_gib(80, 64, 128, 4096))   # 10.0  (70B, if every head kept its own)
+print(cache_gib(80, 8, 128, 4096))    # 1.25  (70B as actually built)
+```
+
+2 GiB for **one** conversation of 4,096 tokens. Now serve many people at once. Ouch.
+
+## Shrinking the bill
+
+Look at the last two lines above. That 8 is **grouped-query attention (GQA)**: several query heads share one key and value. Llama 2 70B has 64 query heads but only 8 sets of keys and values.
+
+<Bars data="Each of 64 heads keeps its own: 10 | 8 shared sets (GQA): 1.25" unit=" GiB" caption="Llama 2 70B, 4096 tokens, 2 bytes per number." />
+
+More tricks:
+
+| Trick | What it does |
+| --- | --- |
+| Multi-query attention | All query heads share a single key and value |
+| Quantized cache | Stores each number in fewer bits. Smaller, a bit less precise |
+| PagedAttention | Stores the cache in small blocks handed out as needed, like an operating system's memory pages |
+| Prefix caching | Requests that start with the same text reuse that part of the cache |
+
+PagedAttention comes from the 2023 paper behind the vLLM serving system. Without it, you tend to reserve big continuous chunks and leave much of them empty.
+
+<Feedback variant="info" title="A money tip if you build with LLMs">
+Prefix caching only works if the beginning really matches. Put the unchanging stuff (instructions, documents) first and the changing stuff last. A timestamp on line one can spoil the whole thing.
+</Feedback>
+
+<Quiz question="Why is it safe to reuse an old token's key and value?" options="The model rounds them so they match | Later tokens can't change earlier ones | The cache is checked by a second model" answer="2">
+Each token only looks backwards, so what was computed for it stays correct.
+</Quiz>
+
+So those words flowing across your screen? Behind them is a model with a very fat notebook, refusing to solve the same thing twice 📓
+
+<Takeaways>
+- An old token's key and value never change, so save them.
+- The cache gives the same result with far less repeated work.
+- The price is GPU memory, growing with every token and every user.
+- GQA, quantization, paging and prefix reuse keep that price down.
+</Takeaways>

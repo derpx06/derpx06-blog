@@ -1,0 +1,119 @@
+---
+title: "Sorting"
+summary: "Sort anything by any rule, and understand why ties keep their order."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Your game has a leaderboard. Highest score first. When two players tie, whoever got there first stays on top. Python does this almost for free.
+
+## Two ways
+
+```python
+scores = [40, 10, 30]
+
+print(sorted(scores))   # [10, 30, 40]
+print(scores)           # [40, 10, 30]
+
+scores.sort()
+print(scores)           # [10, 30, 40]
+```
+
+<Compare>
+<Pros title="sorted(x)">
+Gives a new list. Works on any collection. The original stays.
+</Pros>
+<Pros title="x.sort()">
+Rearranges the list itself. Returns `None`.
+</Pros>
+</Compare>
+
+That `None` catches everyone once:
+
+```python
+oops = [3, 1].sort()
+print(oops)   # None
+```
+
+## Biggest first
+
+```python
+print(sorted([40, 10, 30], reverse=True))   # [40, 30, 10]
+```
+
+## Sort by a rule
+
+The `key` argument takes a function. Python calls it on each item and sorts by the answers. You hand over the name without `()`: `len` measures length, `str.lower` makes a lowercase copy of text.
+
+```python
+words = ["banana", "Cherry", "apple"]
+
+print(sorted(words))                  # ['Cherry', 'apple', 'banana']
+print(sorted(words, key=str.lower))   # ['apple', 'banana', 'Cherry']
+print(sorted(words, key=len))         # ['apple', 'banana', 'Cherry']
+```
+
+Capitals sort before small letters by default, which is why `Cherry` came first.
+
+<Flow steps="each item -> key function -> compare the keys -> return the original items in that order" caption="The key is only used for comparing. You get your items back unchanged." />
+
+## The leaderboard
+
+```python
+players = [("Mia", 90), ("Raj", 75), ("Tao", 90)]
+
+board = sorted(players, key=lambda p: p[1], reverse=True)
+print(board)   # [('Mia', 90), ('Tao', 90), ('Raj', 75)]
+```
+
+A **lambda** is a small unnamed function: inputs before the colon, answer after it. `lambda p: p[1]` takes a player `p` and gives back item 1, the score.
+
+Mia is still ahead of Tao, as in the original list. Python's sort is **stable**: items with equal keys keep their order, even with `reverse=True`.
+
+| Before | Key | After |
+| --- | --- | --- |
+| Mia | 90 | Mia |
+| Raj | 75 | Tao |
+| Tao | 90 | Raj |
+
+## Two rules at once
+
+Return a tuple. Python compares the first parts, and uses the second only to break ties. A minus sign flips a number's order.
+
+```python
+print(sorted(players, key=lambda p: (-p[1], p[0])))
+# [('Mia', 90), ('Tao', 90), ('Raj', 75)]
+```
+
+<Stepper nodes="Mia -90 | Raj -75 | Tao -90" steps="Compare scores first, and -90 comes before -75: 0,1,2 | Mia and Tao tie on -90: 0,2 | The names break the tie, Mia before Tao: 0,2" />
+
+## Where it breaks
+
+Python will not guess how to compare different kinds of things:
+
+```python
+try:
+    sorted([1, "two"])
+except TypeError:
+    print("cannot compare")   # cannot compare
+```
+
+If you only need the top one, skip sorting:
+
+```python
+print(max(players, key=lambda p: p[1]))   # ('Mia', 90)
+```
+
+## Try it
+
+Sort `["ccc", "a", "bb"]` from longest to shortest.
+
+<Accordion title="One answer">
+
+```python
+print(sorted(["ccc", "a", "bb"], key=len, reverse=True))   # ['ccc', 'bb', 'a']
+```
+
+</Accordion>

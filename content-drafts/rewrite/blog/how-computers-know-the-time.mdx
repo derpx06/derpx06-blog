@@ -1,0 +1,99 @@
+---
+title: "How does your computer know what time it is?"
+summary: "It doesn't, really. It counts vibrations, asks a better clock for help, and still gets it a bit wrong. Here is why that matters in code."
+publishedAt: "2026-11-17T09:00:00.000Z"
+image: "/images/diagrams/how-computers-know-the-time.svg"
+tag: "Distributed Systems"
+status: "published"
+---
+
+At midnight on New Year's, going into 2017, some of Cloudflare's DNS lookups started failing. The cause? Code that assumed **time can't go backwards**.
+
+It can. Let's see how your computer tells time, and why you shouldn't trust it too much.
+
+## It counts wobbles
+
+Inside is a tiny **quartz crystal** that vibrates when powered. The computer counts the vibrations and turns them into seconds.
+
+No crystal is perfect. Each runs slightly fast or slow. That's **drift**. Say yours is off by just 20 parts in a million: that's about 1.7 seconds a day, or nearly a minute a month.
+
+And the number it keeps? Usually seconds since **1 January 1970, UTC** (the world's reference time). That's **Unix time**.
+
+## So it asks for help
+
+**NTP** (Network Time Protocol) lets your computer ask a better clock. Problem: the answer takes time to arrive, so it's already stale when you get it.
+
+The fix is neat. Write down four timestamps.
+
+<Stepper nodes="Your laptop | Time server" steps="T1, laptop clock says 100. Request leaves: 0 | T2, server clock says 150. Request arrives: 1 | T3, server clock says 151. Reply leaves: 1 | T4, laptop clock says 111. Reply arrives: 0" caption="Made-up numbers, in milliseconds." />
+
+The round trip took 11 on your clock, and the server sat on it for 1. So **10** was travel. Guess that half was each way, and your clock turns out to be **45 ms behind**.
+
+<Accordion title="The actual formulas">
+
+Offset is ((T2 - T1) + (T3 - T4)) / 2, so ((150 - 100) + (151 - 111)) / 2 = 45.
+
+Delay is (T4 - T1) - (T3 - T2), so 11 - 1 = 10.
+
+</Accordion>
+
+The catch is that "half each way" is a guess. If one direction is slower, the answer is off.
+
+Time gets passed down in levels called **strata**:
+
+<Layers items="Reference clock (atomic clock, GPS) | Stratum 1: servers wired to it | Stratum 2: ask stratum 1 | Your laptop, somewhere below" />
+
+The NTP spec puts typical precision at a few **tens of milliseconds**, and much tighter (a few hundred millionths of a second) on a fast local network. Great for humans. Not the same as *equal*.
+
+## Where it bites
+
+Two servers, A and B. B's clock is 50 ms behind (that gap is called **clock skew**).
+
+<Stepper nodes="Server A | Server B" steps="A saves your name as Sam. A's clock says 10.000: 0 | 20 ms later you change it to Samira on B: 1 | B's clock is behind, so it stamps this 9.970: 1 | The database keeps the latest timestamp. Sam wins. Your newer change is silently gone: 0" caption="Last write wins, judged by two clocks that disagree." />
+
+No error. No warning. Just wrong 😬
+
+## Stop asking what time it is
+
+In 1978, Leslie Lamport pointed out that often you don't need the time. You need the **order**. His **logical clock** is just a counter.
+
+<Steps>
+
+1. Add 1 for every event.
+2. Send your number along with every message.
+3. On receiving one, take the bigger of yours and theirs, then add 1.
+
+</Steps>
+
+So if A sends a message stamped 5, and B is only at 2, B jumps to 6. A receive always gets a bigger number than its send. Cause stays before effect, with no wall clock at all.
+
+(It doesn't work backwards: a smaller number alone doesn't prove one event caused another.)
+
+## Two more weird things
+
+**Leap seconds.** Earth's spin is uneven, so UTC has occasionally gained an extra second. Unix time pretends every day has exactly 86,400, so computers have to fudge it. That's what bit Cloudflare. In 2022 the international body in charge of units decided to loosen the rule, in or before 2035, so these become far rarer.
+
+**2038.** A signed 32-bit counter of Unix seconds maxes out on **19 January 2038 at 03:14:07 UTC**. Then it wraps to a negative number, back to 1901. 64-bit counters fix it, but old devices may not get the memo.
+
+## In your own code
+
+```python
+import time
+
+start = time.monotonic()   # a stopwatch: never goes backwards
+time.sleep(0.1)
+elapsed = time.monotonic() - start
+
+created_at = time.time()   # the wall clock: can be corrected, can jump
+```
+
+<Quiz question="You want to know how long a request took. Which clock?" options="time.time() | time.monotonic()" answer="2">
+The wall clock can be adjusted mid-measurement and give you a negative duration. A monotonic clock can't.
+</Quiz>
+
+<Takeaways>
+- A computer clock counts crystal vibrations, and it drifts.
+- NTP corrects it by estimating travel time. Close, never perfect.
+- Across machines, don't decide what came first by timestamps alone.
+- Wall clock for "what time is it", monotonic clock for "how long".
+</Takeaways>

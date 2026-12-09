@@ -1,0 +1,103 @@
+---
+title: "Lists"
+summary: "An ordered row of things you can index, slice, grow and accidentally share."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+You are making a playlist. Songs have an order. You add some, drop some, and want "the last three". That is a list.
+
+## Make one
+
+```python
+songs = ["Intro", "Rain", "Neon", "Drift", "Outro"]
+print(len(songs))   # 5
+```
+
+A list is an ordered collection written with square brackets. It can hold anything, even other lists.
+
+## Pick by position
+
+Each item has an **index**, its position. Counting starts at **0**. Negative numbers count from the end.
+
+| Song | Intro | Rain | Neon | Drift | Outro |
+| --- | --- | --- | --- | --- | --- |
+| Index | 0 | 1 | 2 | 3 | 4 |
+| From the end | -5 | -4 | -3 | -2 | -1 |
+
+```python
+print(songs[0])    # Intro
+print(songs[-1])   # Outro
+```
+
+Asking for `songs[5]` raises an `IndexError`.
+
+## Slice a piece
+
+`songs[start:stop]` gives a new list from `start` up to, but **not including**, `stop`.
+
+```python
+print(songs[1:3])    # ['Rain', 'Neon']
+print(songs[:2])     # ['Intro', 'Rain']
+print(songs[-3:])    # ['Neon', 'Drift', 'Outro']
+print(songs[::2])    # ['Intro', 'Neon', 'Outro']
+print(songs[::-1])   # ['Outro', 'Drift', 'Neon', 'Rain', 'Intro']
+```
+
+The third number is the step. Leave out start or stop to mean "from the beginning" or "to the end".
+
+## Change it
+
+Lists are **mutable**: you can change them after making them. You do it with **methods**, functions that belong to a value and are called with a dot.
+
+```python
+queue = ["Rain", "Neon"]
+queue.append("Drift")                 # one item at the end
+queue.extend(["Outro", "Bonus"])      # many items at the end
+queue.insert(0, "Intro")              # at a position
+queue.remove("Bonus")                 # by value
+last = queue.pop()                    # take the last one out
+print(last)    # Outro
+print(queue)   # ['Intro', 'Rain', 'Neon', 'Drift']
+```
+
+`queue + ["Outro"]` is different: it builds a **new** list and leaves `queue` alone.
+
+## The trap everyone hits
+
+```python
+mine = ["Rain", "Neon"]
+yours = mine
+yours.append("Drift")
+print(mine)    # ['Rain', 'Neon', 'Drift']
+```
+
+Wait, what? `yours = mine` did not copy anything. It gave the same list a second name. For a real copy:
+
+```python
+mine = ["Rain", "Neon"]
+yours = mine.copy()     # mine[:] works too
+yours.append("Drift")
+print(mine)    # ['Rain', 'Neon']
+```
+
+<BeforeAfter before="yours = mine gives one list with two names" after="yours = mine.copy() gives two lists" beforeLabel="Shared" afterLabel="Copied" caption="The copy is shallow, so lists inside the list are still shared." />
+
+## Unpack and search
+
+**Unpacking** hands items out to several names at once. The `*` means "whatever is left over".
+
+```python
+first, *middle, last = songs
+print(first, last)   # Intro Outro
+print(middle)        # ['Rain', 'Neon', 'Drift']
+print("Neon" in songs)   # True
+```
+
+`in` checks items one by one. Fine for a playlist. For millions of lookups, use a set (a lesson soon).
+
+<Quiz question="What does [10, 20, 30, 40][1:3] give?" options="[10, 20, 30] | [20, 30] | [20, 30, 40]" answer="2">
+Start at index 1 and stop before index 3.
+</Quiz>

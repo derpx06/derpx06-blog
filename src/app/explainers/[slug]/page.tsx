@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { getContentBySlug, getContentList } from "@/lib/content-repository";
 import { extractHeadings } from "@/lib/headings";
 import { generateMeta } from "@/lib/metadata";
+import { papersOnTop } from "@/lib/papers-top";
 import { getPieces, relatedTo, toPiece } from "@/lib/site-data";
 import { about, baseURL, explainers, person } from "@/resources";
 
@@ -54,6 +55,7 @@ export default async function Explainer({
   if (!post) notFound();
 
   const piece = toPiece(post);
+  const body = papersOnTop(post.content);
   const related = relatedTo(piece, all, 3);
   const index = all.findIndex((item) => item.slug === piece.slug);
   const next = all[index + 1] ?? related[0] ?? null;
@@ -73,9 +75,9 @@ export default async function Explainer({
       />
       <ArticleView
         piece={piece}
-        body={post.content}
+        body={body}
         bodyFormat={post.bodyFormat}
-        headings={extractHeadings(post.content)}
+        headings={extractHeadings(body)}
         related={related}
         next={next}
         sectionHref="/explainers"

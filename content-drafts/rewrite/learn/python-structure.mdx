@@ -1,0 +1,108 @@
+---
+title: "Indentation and imports"
+summary: "Python uses spaces to group code, and import to borrow code. Here is how both bite."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Move one line four spaces to the right. In many languages, nothing changes. In Python, your program now does something else.
+
+## Indentation is the structure
+
+Other languages group code with curly braces. Python uses **indentation**: the spaces at the start of a line.
+
+```python
+for team in ["red", "blue"]:
+    print(team)              # red, later blue
+    for player in [1, 2]:
+        print(team, player)  # red 1, red 2, later blue 1, blue 2
+print("done")                # done
+```
+
+A colon opens a **block**, a group of lines that belong together. The block ends where the indentation steps back.
+
+<Layers items="Outer loop runs once per team | Inner loop runs once per player | The line inside both runs 2 x 2 = 4 times" caption="Each step to the right is one level deeper." />
+
+Use 4 spaces. That is what PEP 8, Python's style guide, asks for. Mixing tabs and spaces can stop your program with a `TabError`.
+
+## Long lines
+
+Inside brackets, line breaks are free:
+
+```python
+total = (100
+         + 250
+         + 50)
+print(total)   # 400
+```
+
+You can also end a line with a backslash, but brackets are less fragile: one stray space after a backslash breaks it.
+
+## Borrowing code
+
+A **module** is a file of Python code you can use from yours. Python ships with many. You bring one in with `import`, then reach inside it with a dot.
+
+<Tabs>
+<Tab label="The whole module">
+
+```python
+import math
+print(math.sqrt(16))   # 4.0, the square root
+```
+
+You can always see where `sqrt` came from.
+
+</Tab>
+<Tab label="With a short name">
+
+```python
+import statistics as stats
+print(stats.mean([2, 4, 9]))   # 5, the average
+```
+
+</Tab>
+<Tab label="Just one thing">
+
+```python
+from collections import Counter
+print(Counter("noon"))   # Counter({'n': 2, 'o': 2})
+```
+
+`Counter` counted each letter: two n, two o.
+
+</Tab>
+</Tabs>
+
+## The import to avoid
+
+`from module import *` dumps every name the module offers into your file. It can silently replace yours.
+
+```python
+e = "my error message"
+from math import *
+print(e)   # 2.718281828459045
+```
+
+No warning. `math` has its own `e`, and yours is gone.
+
+<BeforeAfter before="e holds your error message" after="e holds the number 2.718..." beforeLabel="Before import *" afterLabel="After" />
+
+## Your own modules
+
+Any `.py` file is a module. If `greetings.py` sits next to your script and defines `hello()`, then `import greetings` lets you call `greetings.hello()`. That is also why a file named `math.py` or `random.py` can cause strange errors.
+
+Lines that are not indented run as soon as the file is imported. Python also gives every file a variable called `__name__`. It equals `"__main__"` only when you launch that file yourself, so you can guard the part that should not run on import:
+
+```python
+def main():
+    print("running")
+
+if __name__ == "__main__":
+    main()   # running
+```
+
+<Quiz question="A line meant to run once, after a loop, is indented into the loop by mistake. What happens?" options="Python ignores the extra spaces | It runs on every turn of the loop instead of once | It always raises an error" answer="2">
+Because it lines up with the loop body, Python happily runs it every time. No error, just a wrong result.
+</Quiz>

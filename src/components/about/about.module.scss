@@ -8,7 +8,7 @@
 .lede { margin: 0; max-width: 56ch; font: 400 clamp(18px, 1.7vw, 21px)/1.6 var(--font-archivo); color: var(--soft); text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
 .portrait { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.mark { color: inherit; background: linear-gradient(transparent 60%, color-mix(in srgb, var(--tm) 55%, transparent) 60%); padding: 0 0.06em; margin: 0 -0.06em; }
+.mark { color: inherit; }
 .lid { position: relative; width: 100%; max-width: 380px; }
 .lid .avatar { display: block; }
 .lidSt { position: absolute; }

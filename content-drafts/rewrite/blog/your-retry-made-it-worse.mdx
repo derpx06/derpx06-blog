@@ -1,0 +1,131 @@
+---
+title: "Why retrying a failed request can make things worse"
+summary: "You press Pay, the screen spins, and nothing comes back. Pressing again feels harmless. Here is why it is not, and how to make it safe."
+publishedAt: "2026-09-24T09:00:00.000Z"
+image: "/images/diagrams/your-retry-made-it-worse.svg"
+tag: "Distributed Systems"
+status: "published"
+---
+
+Picture this. You're buying a train ticket on your phone. You press **Pay**. Spinner. Spinner. Then: *Something went wrong* 🙃
+
+So... did you pay?
+
+You don't know. And here's the awkward part: the app doesn't know either. Give up, and you might have no ticket. Try again, and you might have two.
+
+Most code just tries again. It's one line, it feels responsible, and on a good day it works. Let's talk about the bad day.
+
+## Try it: pay once, or pay twice?
+
+Press **Pay**, then **Try again**. After that, switch on the purchase ID and do it again.
+
+<RetryDemo />
+
+## Silence is not failure
+
+A request is a round trip. Your message goes out, the server does the work, the answer comes back. It can break at any of those three points.
+
+If your message never arrived, nothing happened. If the answer got lost on the way home, **everything** happened. Card charged, ticket saved.
+
+<Packets nodes="Ticket server | Patchy network | Your phone" drop="1" caption="These are answers on their way back. Some never make it, and the server has no idea." />
+
+From your side, both cases look exactly the same. You waited, nothing came.
+
+That waiting limit is called a **timeout**. It tells you one thing only: *you* stopped waiting. It says nothing about what the server did.
+
+```mermaid
+sequenceDiagram
+    participant C as Your phone
+    participant S as Ticket server
+    C->>S: Pay for one ticket
+    S->>S: Card charged, ticket saved
+    S--xC: Answer lost
+    C->>S: Try again: pay for one ticket
+    S->>S: Card charged again
+```
+
+Notice something? Nothing in that picture is an error. The server did what it was asked. Twice. You find out from your bank statement.
+
+## Give the purchase a name
+
+The server can't tell a retry from a second purchase. So tell it.
+
+When you press Pay, the app makes up a long random ID for **this purchase**. Not for this attempt: for this purchase. Every retry sends the same ID. The server writes the ID down, and if it sees it again, it hands back the old result without charging anything.
+
+This ID is called an **idempotency key**. *Idempotent* means that doing something twice has the same effect as doing it once. A lift button is idempotent. Press it ten times and one lift comes.
+
+<BeforeAfter before="Pay. Pay again. Two charges, two tickets." after="Pay abc-123. Pay abc-123 again. One charge, same ticket." beforeLabel="No key" afterLabel="With a key" />
+
+The obvious way to write it is: look for the key, and if it is not there, do the work. That has a hole. Two retries can arrive at almost the same moment, both look, both find nothing, and both charge. So do not look first. **Claim the key first**, and let the database refuse the second claim.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE purchases (key TEXT PRIMARY KEY, ticket TEXT)")
+
+def buy(key, seat):
+    try:
+        with db:  # one transaction: all of it happens, or none of it
+            db.execute("INSERT INTO purchases (key) VALUES (?)", (key,))
+            ticket = f"ticket for seat {seat}"  # the real work goes here
+            db.execute("UPDATE purchases SET ticket = ? WHERE key = ?", (ticket, key))
+    except sqlite3.IntegrityError:
+        pass  # this purchase already ran
+    return db.execute("SELECT ticket FROM purchases WHERE key = ?", (key,)).fetchone()[0]
+
+print(buy("abc-123", "14C"))  # ticket for seat 14C
+print(buy("abc-123", "14C"))  # same ticket, nothing bought twice
+```
+
+The key and the work are saved together, in one **transaction**. If the server crashes halfway, both vanish, and the retry starts clean.
+
+Hold on, one honest limit. A charge made by an outside payment company is *not* inside your transaction. The usual answer is to send them an idempotency key too, if their API accepts one.
+
+## Now imagine ten thousand of you
+
+Your double charge ruins one person's day. This next one takes down the whole service.
+
+Say tickets for a big match open at noon. The server gets busy and answers slowly. Phones start timing out. Each one retries. Now the server has the original requests **and** the retries, so it gets slower. More timeouts, more retries.
+
+<Loop steps="Server slows -> Requests time out -> Everyone retries -> Even more load" caption="A retry storm feeds itself." />
+
+This is a **retry storm**. The server might have recovered in a minute. The retries won't let it.
+
+And it stacks. Say your app calls a service, which calls another, which calls the database, and each of those three callers tries up to 3 times. The database is down. You tap **once**.
+
+<Bars data="Your tap: 1 | After the app retries: 3 | After the middle service retries: 9 | Hitting the database: 27" unit=" tries" caption="3 × 3 × 3. Every layer multiplies the one above." />
+
+## How to retry politely
+
+<Steps>
+
+1. **Wait longer each time.** One second, then two, then four. Give the server room to breathe.
+2. **Add randomness to the wait.** If ten thousand phones all wait exactly two seconds, they all come back together. A random wait spreads them out. This is called **jitter**.
+3. **Set a retry budget.** Allow retries to be only a small share of all requests, for example 10%. However bad things get, the extra load has a ceiling.
+4. **Stop for a while.** After many failures in a row, fail at once without calling, then test again later. This is a **circuit breaker**, named after the switch that cuts power before your wiring burns.
+
+</Steps>
+
+And don't retry what can't succeed. "Your card number is invalid" will be just as invalid next time. Retry the answers that mean *not now*, like HTTP 429 (too many requests) or 503 (unavailable). These sometimes carry a `Retry-After` header that says when to come back. Listen to it.
+
+<Quiz question="Your payment call times out. What do you know?" options="The card was not charged | The card was charged | Only that you stopped waiting" answer="3">
+The work may or may not have happened. That's why the retry has to carry the same key.
+</Quiz>
+
+## Back to your ticket
+
+So what should the app have done when the screen said *Something went wrong*?
+
+Keep the same purchase ID. Wait a moment. Ask again. If the first payment worked, you get that ticket. If it didn't, you get a new one. Either way you pay once.
+
+A retry is extra load you're choosing to add. Before adding it, make sure of three things.
+
+<Layers items="Doing it twice does no harm | The error might go away | The total number of retries is limited" caption="Miss one and your safety net makes the fall worse." />
+
+<Takeaways>
+- A timeout means you stopped waiting. It does not mean the work failed.
+- Give each operation one key, and claim it in the same transaction as the work.
+- Wait longer each time, add randomness, and limit the total.
+- Retry only the errors that can go away.
+</Takeaways>

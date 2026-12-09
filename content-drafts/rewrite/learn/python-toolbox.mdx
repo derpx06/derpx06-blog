@@ -1,0 +1,95 @@
+---
+title: "The Toolbox: set up Python the clean way"
+summary: "Install Python 3, give each project its own box of packages, and run your first file."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Say you want to try a script (a file of Python instructions) a friend sent you. You run it, and Python says `ModuleNotFoundError`. You install the missing thing. A month later, installing something for a *different* project breaks this one.
+
+Nobody wants that. Ten minutes of setup now stops it.
+
+## Three things you need
+
+<Layers items="Your code | Packages you installed with pip | A virtual environment, one per project | Python 3 itself" caption="Each layer sits on the one below it." />
+
+**Python** runs your code. Get Python 3 from python.org or your system's package manager. Python 2 stopped getting updates on 1 January 2020, so skip any tutorial that writes `print "hi"` without brackets.
+
+A **package** is code someone else wrote that you can reuse. **pip** is the tool that downloads packages.
+
+A **virtual environment** is a private folder of packages for one project.
+
+<Analogy title="Think of it like lunch boxes">
+Each project packs its own box. What you put in one box never spills into another.
+</Analogy>
+
+## Set it up
+
+The **terminal** is a window where you type commands to your computer. On macOS it is the app called Terminal, on Windows try PowerShell. Open it, go into your project folder with `cd` and the folder's name, then run these. The words after `#` are notes for you; the computer skips them.
+
+<Tabs>
+<Tab label="macOS / Linux">
+
+```bash
+python3 --version                # should start with 3
+python3 -m venv .venv            # make the box
+source .venv/bin/activate        # step into it
+python -m pip install ipython    # install into the box
+```
+
+</Tab>
+<Tab label="Windows">
+
+```bash
+py --version                     # should start with 3
+py -m venv .venv                 # make the box
+.venv\Scripts\activate           # step into it
+python -m pip install ipython    # install into the box
+```
+
+</Tab>
+</Tabs>
+
+After activating, your prompt usually shows `(.venv)`. Type `deactivate` to step out.
+
+Why `python -m pip` and not plain `pip`? It guarantees the package goes into the same Python you are about to run. And if pip ever complains about an `externally-managed-environment`, it is protecting your system's Python. Make a virtual environment and try again.
+
+## Remember what you installed
+
+```bash
+python -m pip freeze > requirements.txt      # write the list down
+python -m pip install -r requirements.txt    # rebuild it elsewhere
+```
+
+Keep `requirements.txt` with your project. The `.venv` folder can always be rebuilt from it, so never share that one. (If you use Git later: commit the first, not the second.)
+
+<Flow steps="Make .venv -> Activate -> pip install -> Run your code" caption="The routine for every new project." />
+
+## Run something
+
+Save this as `hello.py`:
+
+```python
+name = "friend"
+print(f"Hello, {name}!")   # Hello, friend!
+```
+
+Then type `python hello.py` in the terminal. Three new things happened:
+
+| Piece | What it is |
+| --- | --- |
+| `name = "friend"` | a **variable**: a name that points to a value. Text in quotes is called a **string** |
+| `print(...)` | shows something on the screen |
+| `# Hello, friend!` | a **comment**. In these lessons it usually tells you what gets printed |
+
+The `f` before the quotes makes an **f-string**: whatever sits inside the curly braces gets filled in.
+
+For quick experiments, type `python` (or `ipython`, a friendlier version) and try lines one at a time. Type `exit()` to leave.
+
+One trap: do not name your file after code that comes with Python. A file called `random.py` can get picked up instead of Python's own `random` tools (you will meet them later).
+
+<Quiz question="You installed a package, but your script says it cannot find it. What is the likeliest reason?" options="Python is too fast | It was installed into a different Python or environment | The package needs a restart of your computer" answer="2">
+Activate the right environment, then install with python -m pip.
+</Quiz>

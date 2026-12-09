@@ -10,6 +10,12 @@ import remarkMath from "remark-math";
 import { HeadingLink } from "@/components/HeadingLink";
 import { JupyterCodeBlock } from "@/components/JupyterCodeBlock";
 import { SafeCodeBlock } from "@/components/SafeCodeBlock";
+import { BloomDemo } from "@/components/site/BloomDemo";
+import { BpeDemo } from "@/components/site/BpeDemo";
+import { CrdtDemo } from "@/components/site/CrdtDemo";
+import { FloatDemo } from "@/components/site/FloatDemo";
+import { RaftDemo } from "@/components/site/RaftDemo";
+import { RetryDemo } from "@/components/site/RetryDemo";
 import { Mermaid } from "@/components/site/Mermaid";
 import { Quiz } from "@/components/site/Quiz";
 import { Analogy, Bars, BeforeAfter, Layers, Loop, Tokens, Badge, Checklist, Compare, Cons, Definition, Flow, Gallery, Kbd, LinkCard, Pros, PullQuote, Sources, Stat, Stats, Steps, Takeaways, Video } from "@/components/site/mdx-extras";
@@ -536,6 +542,12 @@ const customComponents: Record<MdxBlockName, React.ComponentType<any>> = {
   ServerSlider,
   KeyShuffle,
   Latency,
+  BloomDemo,
+  BpeDemo,
+  RetryDemo,
+  RaftDemo,
+  CrdtDemo,
+  FloatDemo,
   Quiz,
   Tabs,
   Tab,

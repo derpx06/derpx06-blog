@@ -1,0 +1,118 @@
+---
+title: "The Zen of Python"
+summary: "Nineteen short lines about taste, and what they change in your code."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+Two people solve the same problem. Both programs work. One you understand at a glance. The other you read three times, then quietly rewrite.
+
+Python has an opinion about which is better, and it ships that opinion inside the language.
+
+## Ask Python
+
+```python
+import this
+```
+
+Run it and you get "The Zen of Python", written by Tim Peters. It starts like this:
+
+> Beautiful is better than ugly.
+>
+> Explicit is better than implicit.
+>
+> Simple is better than complex.
+
+There are 19 lines. They are not rules the computer checks. They are advice for the human who reads your code next, who is often you.
+
+## Four words before the examples
+
+You only need to recognise these for now. The next lessons slow down on each.
+
+```python
+names = ["Ada", "Linus"]      # a list: several values in order
+for name in names:            # a loop: run the indented line once per item
+    print(name)               # Ada, then Linus
+
+def greet(name):              # a function: steps you give a name to
+    return "Hi " + name       # return hands the answer back
+
+print(greet("Ada"))           # Hi Ada
+```
+
+The fourth is `try` and `except`: "try this, and if it fails in this particular way, do that instead".
+
+## What it looks like in practice
+
+People call code **Pythonic** when it does things the way Python makes easiest to read.
+
+<BeforeAfter before="keep a counter i yourself, read names[i], then add 1 to i, again and again" after="for name in names" beforeLabel="Works" afterLabel="Pythonic" caption="Same result. Far fewer places to make a mistake." />
+
+Here are three lines from the Zen, each with code.
+
+<Tabs>
+<Tab label="Readability counts">
+
+```python
+names = ["Ada", "Linus"]
+
+for i in range(len(names)):   # works, but noisy
+    print(names[i])           # Ada, then Linus
+
+for name in names:            # says what it means
+    print(name)               # Ada, then Linus
+```
+
+`len(names)` is how many items there are (2), `range(2)` counts 0, 1, and `names[i]` picks the item at position `i`. Positions start at 0.
+
+</Tab>
+<Tab label="Explicit is better">
+
+```python
+def area(width, height):
+    return width * height
+
+print(area(3, 4))                 # 12
+print(area(width=3, height=4))    # 12
+```
+
+`*` means multiply. The second call tells you what the numbers are.
+
+</Tab>
+<Tab label="Errors should never pass silently">
+
+```python
+def to_number(text):
+    try:
+        return int(text)
+    except ValueError:      # only the problem we expect
+        return None
+
+print(to_number("42"))      # 42
+print(to_number("lots"))    # None
+```
+
+`int` turns text into a whole number, and raises a `ValueError` (an error saying "bad value") when it cannot. `None` means "nothing here". A bare `except:`, with no error name, would also hide misspelled names and your Ctrl+C (the keys that stop a program).
+
+</Tab>
+</Tabs>
+
+## The famous one
+
+> There should be one-- and preferably only one --obvious way to do it.
+
+"Obvious" does not mean you already know it. It means that once you learn it, you stop wondering. Looping over a list is `for item in items`. Checking membership is `item in items`.
+
+## Do not overdo it
+
+Short is not the same as simple. One line that crams in three loops and two conditions is short and miserable. The Zen covers that too: *Sparse is better than dense.*
+
+<Flow steps="Make it work -> Read it like a stranger -> Rename and simplify -> Stop" caption="A good habit for every function you write." />
+
+For the quiz: `if` runs the code under it only when something is true, `len` counts items, and `==` asks "are these equal?".
+
+<Quiz question="Which line is the most Pythonic way to check that the list items is empty?" options="if len(items) == 0 | if not items | if items == None" answer="2">
+An empty list counts as false, so not items is true. The first works too, it is just longer. The third asks a different question.
+</Quiz>

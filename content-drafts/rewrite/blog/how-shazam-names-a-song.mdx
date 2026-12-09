@@ -1,0 +1,108 @@
+---
+title: "How Shazam names a song in a noisy room"
+summary: "Loud pub, bad phone mic, ten seconds of audio. How do you find one song among millions? Throw almost everything away and keep the dots."
+publishedAt: "2026-12-10T00:00:00.000Z"
+image: "/images/diagrams/how-shazam-names-a-song.svg"
+tag: "Algorithms"
+status: "published"
+---
+
+Picture this. You're in a loud café. A song comes on, you half know it, and it's driving you mad. You hold up your phone. A few seconds later: title and artist.
+
+Hold on. People are talking. Cups are clinking. Your mic is tiny. How does *anything* match?
+
+In 2003, Avery Wang of Shazam wrote the answer down in a paper called "An Industrial-Strength Audio Search Algorithm". Everything here comes from it. Today's app may well do things differently.
+
+## The problem
+
+Comparing the raw sound is hopeless. Your recording is your song **plus** the whole café, squashed by a phone. And you could have started recording at any moment in the track.
+
+So you need clues that survive noise, and that look the same wherever you start.
+
+## Keep only the loud dots
+
+First, draw the sound as a **spectrogram**: a picture with time going left to right, pitch going bottom to top, and brightness showing how loud each pitch is at each moment.
+
+Then keep only the **peaks**, the points louder than everything around them. Throw the rest away. Even how loud the peak was gets dropped.
+
+What's left is a scatter of dots. The paper calls it a **constellation map**, because it looks like a night sky.
+
+<Flow steps="Sound -> Spectrogram -> Loudest peaks -> Constellation of dots" caption="A whole recording shrinks to a list of (time, pitch) points." />
+
+Why peaks? A loud point tends to stay a loud point, even with chatter on top.
+
+## One dot is boring. Two dots are a clue.
+
+A single dot only says "something happened at this pitch". Nearly every song has that.
+
+So Shazam pairs them. Take one dot, call it the **anchor**, and join it to a few dots just after it. Each pair gives three numbers: first pitch, second pitch, and the time gap between them.
+
+Pack those into one number and you have a **hash**: a short code you can look up instantly, like a word in a book's index.
+
+Say your clip has a dot at 800 Hz, then one at 1200 Hz half a second later. Hz (hertz) is the unit of pitch: bigger number, higher note. (Made-up numbers, we'll follow them all the way.)
+
+<Tokens text="800 Hz | 1200 Hz | 0.5 s gap" caption="One hash. It doesn't say when in the song this happened, so it works from any starting point." />
+
+The pairing matters a lot. In the paper's example, a pair is about a million times more specific than a single dot. Searching gets about **10,000 times faster**, for about **10 times** the storage. Great trade.
+
+## The lookup
+
+Before you ever opened the app, every song got the same treatment. Each hash was filed with the song it came from and **when** in that song it happened.
+
+Now your clip's hashes go looking.
+
+<Stepper nodes="Your clip | Hash index | Candidate songs | Time check" steps="Your clip says (800, 1200, 0.5) happened 1 s after you hit record: 0 | The index looks up that hash: 1 | It appears in several songs, at various times: 2 | For each hit, subtract clip time from song time: 3 | The right song keeps giving the same answer: 2,3" caption="Click through one hash. Every hash in your clip does this." />
+
+## The trick that settles it
+
+Lots of songs will share a few hashes with you by pure luck. So counting hits isn't enough.
+
+Here's the wild part. Say you started recording 40 seconds into the song. Then *every* true match has the same gap:
+
+| Hash in your clip | Seen in clip at | Seen in song at | Gap |
+| --- | --- | --- | --- |
+| first | 1 s | 41 s | **40** |
+| second | 3 s | 43 s | **40** |
+| third | 7 s | 47 s | **40** |
+| fluke | 4 s | 112 s | 108 |
+
+Real matches line up. Flukes land all over the place. So for each song, Shazam piles up the gaps and looks for one tall pile.
+
+<Bars data="Gap 12: 2 | Gap 27: 1 | Gap 40: 38 | Gap 75: 2 | Gap 108: 1" unit=" hits" caption="An invented example. One spike means this is your song, 40 seconds in." />
+
+The height of the tallest pile is the song's score. High enough, and that's your answer.
+
+<Analogy title="Think of it like this">
+You have a scrap of a star chart on clear plastic. You slide it across the whole sky. At almost every spot, a star or two overlap by chance. At one spot, loads of them click into place at once.
+</Analogy>
+
+## Why noise doesn't kill it
+
+Noise adds junk dots and hides real ones. Junk doesn't line up, so it never builds a pile. And you don't need many survivors: the paper says a badly damaged 15-second sample can match with only about **1-2%** of its hashes surviving.
+
+It can even pick out several songs playing mixed together.
+
+<Quiz question="Your recording cuts out for two seconds in the middle. What happens to the matching?" options="It fails, the song is no longer continuous | The surviving hashes still share the same gap, so they still pile up | It matches a different part of the song" answer="2">
+Each hash votes on its own. Missing ones just don't vote.
+</Quiz>
+
+## Where it breaks
+
+Noise still wins eventually, and shorter clips give up sooner. The paper tested clips against 10,000 tracks with pub noise mixed in. It reports SNR (signal-to-noise ratio) in decibels: below zero means the noise is stronger than the music.
+
+| Clip length | Half of clips still recognised at |
+| --- | --- |
+| 15 s | -9 dB |
+| 10 s | -6 dB |
+| 5 s | -3 dB |
+
+Add old-school phone compression and those points move to -3, 0 and +4 dB.
+
+It also needs **that recording**. A live version isn't expected to match. The flip side: it can tell apart performances that sound nearly identical to you.
+
+<Takeaways>
+- Keep only the loudest peaks. They survive noise.
+- Pair peaks into hashes. Far more specific, so far faster to search.
+- Don't just count matches. Check that they agree on the time gap.
+- It finds a particular recording, not a tune.
+</Takeaways>

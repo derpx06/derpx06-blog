@@ -1,0 +1,128 @@
+---
+title: "Tuples"
+summary: "A small, fixed group of values that nobody can quietly change."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+A point on a map is a latitude and a longitude. Two values, in that order. You never want a stray line of code to append a third one, or swap one out.
+
+Use a **tuple**.
+
+## Like a list, but locked
+
+```python
+point = (28.6, 77.2)
+print(point[0])     # 28.6
+print(len(point))   # 2
+
+try:
+    point[0] = 0
+except TypeError:
+    print("cannot change a tuple")   # cannot change a tuple
+```
+
+A tuple is **immutable**: once made, its items stay put.
+
+<Compare>
+<Pros title="List [ ]">
+Grows and shrinks. Good for many things of the same kind, like a queue of songs.
+</Pros>
+<Pros title="Tuple ( )">
+Fixed size. Good for one thing with a few parts, like a point or a date.
+</Pros>
+</Compare>
+
+## The comma makes the tuple
+
+Brackets are optional. The comma does the real work. (`type(x).__name__` tells you what kind of value `x` is.)
+
+```python
+print(type((5)).__name__)    # int, a whole number
+print(type((5,)).__name__)   # tuple
+pair = 3, 4
+print(pair)                  # (3, 4)
+```
+
+That one-item `(5,)` looks odd, and forgetting the comma is a classic bug.
+
+## Unpacking
+
+You can pour a tuple straight into variables:
+
+```python
+lat, lon = point
+print(lat)   # 28.6
+```
+
+This is how a function hands back several values. It is really returning one tuple. (`min` finds the smallest item, `max` the biggest.)
+
+```python
+def min_and_max(numbers):
+    return min(numbers), max(numbers)
+
+low, high = min_and_max([4, 9, 1])
+print(low, high)   # 1 9
+```
+
+<Flow steps="return min, max -> one tuple (1, 9) -> low = 1 and high = 9" caption="Packed on the way out, unpacked on the way in." />
+
+It also gives you a swap with no temporary variable:
+
+```python
+a, b = "tea", "coffee"
+a, b = b, a
+print(a, b)   # coffee tea
+```
+
+<Stepper nodes="Right side | New tuple | Left side" steps="Python reads b and a first: 0 | It packs them into a tuple holding coffee then tea: 1 | It unpacks that tuple into a and b: 2" />
+
+## Tuples as dictionary keys
+
+A **dictionary** looks up a value by a **key**, like a phone number by a name. It gets the next lesson. Because they cannot change, tuples of simple values can be keys. Lists cannot.
+
+```python
+places = {(28.6, 77.2): "Delhi"}
+print(places[point])   # Delhi
+```
+
+## One surprise
+
+"Immutable" means the tuple always holds the same things. If one of them is a list, that list can still change.
+
+```python
+team = ("red", ["Ana"])
+team[1].append("Bo")
+print(team)   # ('red', ['Ana', 'Bo'])
+```
+
+Such a tuple cannot be used as a key.
+
+## When positions get confusing
+
+Is `row[2]` the age or the score? If you have to ask, give the parts names:
+
+```python
+from collections import namedtuple
+
+Point = namedtuple("Point", ["lat", "lon"])
+print(Point(28.6, 77.2).lon)   # 77.2
+```
+
+It is still a tuple, but now `.lon` says which part you mean.
+
+## Try it
+
+You have `scores = ("Mia", 91)`. Unpack it into two variables and print `Mia scored 91`.
+
+<Accordion title="One answer">
+
+```python
+scores = ("Mia", 91)
+name, points = scores
+print(f"{name} scored {points}")   # Mia scored 91
+```
+
+</Accordion>

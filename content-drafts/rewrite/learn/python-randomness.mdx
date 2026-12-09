@@ -1,0 +1,113 @@
+---
+title: "Randomness"
+summary: "Roll dice, shuffle cards, and repeat the same 'random' run when you need to."
+publishedAt: "2024-01-01T00:00:00.000Z"
+image: ""
+tag: ""
+status: "published"
+---
+
+You are building a quiz game. Questions should come up in a different order each time. Then a bug appears on one particular order, and you cannot get that order back.
+
+Python's `random` module handles both.
+
+## The everyday tools
+
+```python
+import random
+
+roll = random.randint(1, 6)          # 1 to 6, both ends included
+coin = random.choice(["heads", "tails"])
+chance = random.random()             # from 0 up to, not including, 1
+
+print(1 <= roll <= 6)                # True
+print(coin in ["heads", "tails"])    # True
+print(0 <= chance < 1)               # True
+```
+
+| Call | You get |
+| --- | --- |
+| `randint(1, 6)` | a whole number, 6 included |
+| `randrange(1, 6)` | a whole number, 6 excluded |
+| `random()` | a decimal from 0 to just under 1 |
+| `uniform(1, 6)` | a decimal between 1 and 6 |
+
+## Shuffle and sample
+
+```python
+deck = ["A", "K", "Q", "J"]
+random.shuffle(deck)          # reorders the list itself
+print(sorted(deck))           # ['A', 'J', 'K', 'Q']
+
+hand = random.sample(deck, 2)       # 2 different positions
+rolls = random.choices(deck, k=6)   # repeats allowed
+print(len(set(hand)), len(rolls))   # 2 6
+```
+
+<Compare>
+<Pros title="sample">
+Like dealing cards. A card dealt cannot be dealt again.
+</Pros>
+<Pros title="choices">
+Like rolling a die. Every pick starts fresh.
+</Pros>
+</Compare>
+
+`choices` also takes `weights`, so some outcomes come up more often.
+
+<Bars data="common: 70 | rare: 25 | epic: 5" unit="%" caption="random.choices(['common', 'rare', 'epic'], weights=[70, 25, 5])" />
+
+## It is not truly random
+
+These numbers are **pseudorandom**: a formula produces them from a starting value called the **seed**. Same seed, same sequence.
+
+```python
+random.seed(2024)
+first = random.random()
+random.seed(2024)
+print(random.random() == first)   # True
+```
+
+<Flow steps="seed 2024 -> formula -> same numbers every run" caption="Change the seed and you get another sequence." />
+
+That solves the bug: save the seed, replay the game. `random.seed` affects every later `random` call in your program. To avoid disturbing other code, make your own private random machine (here "generator" means a number maker, not the `yield` kind):
+
+```python
+a = random.Random(42)
+b = random.Random(42)
+print(a.randint(1, 100) == b.randint(1, 100))   # True
+```
+
+Without a seed, Python picks a starting point from your operating system, so each run differs.
+
+## Never for secrets
+
+Because the sequence follows a formula, someone who sees enough output can predict the rest. For passwords and tokens, use `secrets`.
+
+```python
+import secrets
+
+token = secrets.token_hex(16)
+print(len(token))   # 32 characters, from 0-9 and a-f
+```
+
+<BeforeAfter before="random is for games and simulations" after="secrets is for passwords and tokens" beforeLabel="Predictable" afterLabel="Secure" />
+
+And a reminder: do not name your own file `random.py`, or the import picks up your file instead.
+
+## Try it
+
+Pick 3 different winners from `["a", "b", "c", "d", "e"]`, and make the result repeat on every run.
+
+<Accordion title="One answer">
+
+```python
+import random
+
+people = ["a", "b", "c", "d", "e"]
+one = random.Random(7).sample(people, 3)
+two = random.Random(7).sample(people, 3)
+print(one == two, len(set(one)))   # True 3
+```
+
+</Accordion>

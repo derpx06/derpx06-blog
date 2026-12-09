@@ -1,0 +1,112 @@
+---
+title: "What are CRDTs? Editing together with no referee"
+summary: "Two people edit the same thing offline, then reconnect. A CRDT makes both copies end up identical without anyone deciding who wins. Start with a counter."
+publishedAt: "2026-11-12T09:00:00.000Z"
+image: "/images/diagrams/crdts-edit-together.svg"
+tag: "Distributed Systems"
+status: "published"
+---
+
+Picture this. You and a friend share a packing list. You're on a train with no signal. She's at home. You both edit it.
+
+An hour later your phones reconnect. Now there are two different lists. Who wins? 🤔
+
+You could let a server decide. Or you could build the list so that **nobody has to decide**. That's a CRDT.
+
+
+Try it: tap **Like** on both phones, then sync. Then sync again.
+
+<CrdtDemo />
+## The promise
+
+CRDT stands for **Conflict-free Replicated Data Type**. Each copy of the data is called a **replica**. Preguiça, Baquero and Shapiro's 2018 overview boils the idea down to two promises:
+
+<Definition term="CRDT, in plain words">
+You can change your copy right away, without asking anyone. And once two copies have received the same updates, they're in the same state, whatever order the updates arrived in.
+</Definition>
+
+No lock. No waiting. No "ask the server". Sounds like magic, so let's build the smallest one.
+
+## Counting without a referee
+
+Say two shop doors each count visitors, and they can't always talk.
+
+The obvious design is one number. Both copies say 5. Each door sees one visitor, so both say 6. When they meet, what's the answer? It should be 7, but "6 and 6" can't tell you that.
+
+The fix is beautifully dumb. Give **each replica its own slot**, and only let it add to its own.
+
+| | Door A's slot | Door B's slot | Total |
+| --- | --- | --- | --- |
+| A's copy | 2 | 0 | 2 |
+| B's copy | 0 | 3 | 3 |
+| Merged | 2 | 3 | 5 |
+
+To merge, go slot by slot and keep the **bigger** number. To read the count, add the slots.
+
+<Stepper nodes="Door A | Door B | Merged" steps="A saw 2 visitors, so A holds 2 and 0: 0 | B saw 3 visitors, so B holds 0 and 3: 1 | Merge keeps the bigger number in each slot: 0,1,2 | The count is 2 plus 3, which is 5: 2" caption="Nobody writes in anybody else's slot, so nobody's work gets overwritten." />
+
+It's called a **grow-only counter**, and it fits in a few lines:
+
+```python
+def merge(a, b):
+    return {k: max(a.get(k, 0), b.get(k, 0)) for k in a.keys() | b.keys()}
+
+door_a = {"A": 2}
+door_b = {"B": 3}
+
+both = merge(door_a, door_b)
+print(sum(both.values()))                  # 5
+print(merge(door_b, door_a) == both)       # True  (order doesn't matter)
+print(merge(both, door_b) == both)         # True  (repeats don't matter)
+```
+
+## Why a bad network can't hurt it
+
+Look at those last two lines. Taking the max doesn't care about **order**, doesn't care about **repeats**, and doesn't care how you **group** the merges.
+
+So a message can show up late, twice, or after a newer one. Whatever. And if one gets lost, the next one carries the same slot with an equal or bigger number.
+
+<Packets nodes="Door A | Flaky Wi-Fi | Door B" drop="0" caption="A pretend flaky link that loses a message. Send the count again, even twice, and the max stays right." />
+
+Try that with "add 3 to your total". Deliver it twice and your count is wrong forever.
+
+Want to count **down** too? Keep two of these counters, one for ups and one for downs, and subtract. The numbers inside still only grow.
+
+## Text is the hard part
+
+Say the document says `ct`. You want to insert `a` after the first letter, so you send "insert at position 1".
+
+But meanwhile your friend typed `s` at the very start. On her copy it says `sct`, and position 1 is now between `s` and `c`. Your `a` lands in the wrong place.
+
+<BeforeAfter before="'Insert at position 1' gives her sact" after="'Insert after the letter c' gives her scat" beforeLabel="Positions shift" afterLabel="Names don't" />
+
+So that's the trick: **give every character a permanent unique ID**. An edit stops saying "at position 1" and starts saying "after the character with ID `A1`". Other people's typing can't move an ID.
+
+<Stepper nodes="s (B1) | c (A1) | a (A3) | t (A2)" steps="The document starts as c then t: 1,3 | Your friend adds s at the start: 0 | You add a, saying it goes after A1: 1,2 | Both copies merge to the same word, scat: 0,1,2,3" caption="The letters are the text. The IDs in brackets are what edits point at." />
+
+What if two people insert at the **same** spot? The data type has a fixed tie-break rule, based on the IDs, so every copy picks the same order. The referee didn't vanish. It moved *inside the data*.
+
+Different designs (RGA, Logoot, Treedoc and friends) do the details differently.
+
+## What it costs
+
+- **Baggage.** Every character drags an ID around. Many designs also keep a hidden marker for deleted characters, so others can still point at them.
+- **Same state isn't the same as what you meant.** All copies agree. They might agree on something a bit odd, like two people's fixes to one typo both landing.
+- **No global rules.** "This account never goes below zero" is hard, because each copy acts without asking the others.
+
+## Is Google Docs doing this?
+
+Google wrote in 2010 that Docs uses a different technique called **operational transformation**: when edits collide, their positions get adjusted to account for each other, with a server in the loop. CRDTs don't need that central server, which is why you meet them in offline-friendly tools. Yjs and Automerge are two libraries that give you CRDTs ready-made.
+
+<Quiz question="In the grow-only counter, a message arrives three times. What happens?" options="The count triples | Nothing changes after the first | The merge fails" answer="2">
+Max of the same number is the same number. Repeats are free.
+</Quiz>
+
+So the next time your offline edits just *show up* without a "which version do you want?" popup, it might be some very polite math that did the arguing for you ✨
+
+<Takeaways>
+- A CRDT lets every copy change alone and still end up identical.
+- A grow-only counter gives each replica one slot and merges with max.
+- Text CRDTs name every character, so edits point at IDs, not positions.
+- You pay in extra bookkeeping, and "everyone agrees" doesn't mean "everyone's happy".
+</Takeaways>

@@ -1,0 +1,115 @@
+---
+title: "How Git actually stores your code"
+summary: "Git doesn't save your changes. It saves snapshots, built from three tiny kinds of object. Once you see them, branches stop being scary."
+publishedAt: "2026-11-19T09:00:00.000Z"
+image: "/images/diagrams/how-git-stores-your-code.svg"
+tag: "Foundations"
+status: "published"
+---
+
+`git add`. `git commit`. `git push`. Something breaks. Delete the folder and clone again 😅
+
+We've all been there. The commands feel like spells because nobody shows you what's underneath. And what's underneath is surprisingly small.
+
+## It saves pictures, not edits
+
+Quick guess: when you commit, what does Git save? The lines you changed?
+
+<BeforeAfter before="Commit = a list of edits: add this line, remove that one" after="Commit = a snapshot of your whole project at that moment" beforeLabel="What most people guess" afterLabel="What Git does" />
+
+"Whole project? Every time? That's a lot of copies." Hold that thought.
+
+## The one trick: name things by their content
+
+Git keeps a big box of stored things. Each one is named by a **hash**: a fingerprint calculated from the content. Today the default is SHA-1, written as 40 characters. (Git plans to switch new projects to a longer one, SHA-256.)
+
+Try it. This works in a Mac or Linux terminal (or Git Bash):
+
+```bash
+echo 'test content' | git hash-object --stdin
+# d670460b4b4aece5915caf5c68d12f560a9fe3e4
+```
+
+You'll get *exactly* that. So will anyone else using the default SHA-1. Same content, same name. Change one letter and the name is completely different.
+
+Which means: Git never needs to store the same content twice.
+
+## Three main things in the box
+
+(Git calls each stored thing an **object**. There's a fourth kind, for some tags, but you can ignore it here.)
+
+<Layers items="Commit: who, when, why, which folder snapshot, and which commit came before | Tree: a folder, listing names and the hashes they point to | Blob: the contents of one file, nothing else" />
+
+Fun detail: a **blob** doesn't know its own file name. The **tree** holds the name. So two identical files with different names share one blob.
+
+## One project, two commits
+
+Say your project is a `README.md` and `src/app.js`. Your first commit:
+
+```mermaid
+flowchart TD
+  C1[Commit 1] --> T1[root tree]
+  T1 --> R1[blob: README]
+  T1 --> S[src tree]
+  S --> A[blob: app.js]
+```
+
+Now you fix a typo in the README and commit again. Before clicking, guess: how many new objects?
+
+<Stepper nodes="Commit | Root tree | README | src tree | app.js" steps="README changed, so its content gets a new hash. New blob: 2 | The root tree must list that new hash, so it changes too. New tree: 1 | src didn't change. Same hash, reuse it: 3,4 | A new commit points to the new root tree, and back to commit 1: 0,1" caption="Three new objects. Everything else is shared with the first commit." />
+
+```mermaid
+flowchart TD
+  C2[Commit 2] --> C1[Commit 1]
+  C1 --> T1[old root tree]
+  C2 --> T2[new root tree]
+  T1 --> R1[old README]
+  T2 --> R2[new README]
+  T1 --> S[src tree, shared]
+  T2 --> S
+```
+
+There's your answer to the copies problem. Every commit *looks* like a full snapshot, but only pays for what's new.
+
+## So what's a branch?
+
+Brace yourself. A branch is a name holding one commit hash. In a typical repo today, it's literally a tiny file.
+
+`HEAD` is Git's "you are here" marker.
+
+<Flow steps="HEAD says you're on main -> main holds a commit hash -> that commit points to a tree -> the tree points to your files" />
+
+That's it. Making a branch doesn't copy your project. It writes down a hash. This is why it's instant.
+
+When you commit, your current branch just moves to the new hash.
+
+<Quiz question="You delete a branch right after making one commit on it. Is that commit's data erased immediately?" options="Yes, the branch contained it | No, you only removed a name pointing to it" answer="2">
+The commit is still in the box for a while. `git reflog` can often help you find its hash again. Unreachable objects can be cleaned up later.
+</Quiz>
+
+## Look inside yourself
+
+In any repo:
+
+<Steps>
+
+1. `git cat-file -p HEAD` shows your latest commit: its tree, parent, author and message.
+2. `git cat-file -p 'HEAD^{tree}'` shows the top folder: names and hashes.
+3. `git cat-file -p <a blob hash>` prints that file's contents.
+
+</Steps>
+
+Three commands and you've walked the whole structure.
+
+## The small print
+
+If you edit one line in a huge file, that *is* a whole new blob. Doesn't that add up?
+
+Git handles it later. Now and then (or when you run `git gc`) it squeezes objects into a **packfile**, where similar files are stored as one full copy plus small differences. So "snapshots, not changes" describes how Git *thinks*. On disk, it's allowed to be clever.
+
+<Takeaways>
+- A commit is a snapshot of the project, not a list of edits.
+- Objects are named by a hash of their content, so identical content is stored once.
+- Blobs hold file contents, trees hold names, commits hold history.
+- A branch is just a name pointing at a commit.
+</Takeaways>

@@ -1,0 +1,176 @@
+---
+title: "What is quantization? Running AI models in 4 bits"
+summary: "Squeeze a model's numbers into fewer bits and it gets much smaller. Then one huge number shows up and ruins the rounding. Here is how three papers fix that."
+publishedAt: "2026-10-05T09:00:00.000Z"
+image: "/images/diagrams/quantization-what-breaks-at-4-bits.svg"
+tag: "Inference"
+status: "published"
+---
+
+Picture being told to write down prices, but you only get 16 possible values. Fine for coffee and bus tickets. Now add one house to the list. Your 16 values stretch to cover the house, and coffee and bus tickets both become "0". 🏠
+
+That is the whole drama of quantization.
+
+Language models hold billions of numbers called **weights**, usually 16 bits each. (A **bit** is a single 0 or 1. And "7B" means a model with 7 billion weights.) **Quantization** stores numbers in fewer bits, like 8 or 4, so the model needs less memory and fewer GPUs (graphics chips).
+
+<Definition term="Papers">
+**LLM.int8()**: Dettmers, Lewis, Belkada, Zettlemoyer, 2022. [arxiv.org/abs/2208.07339](https://arxiv.org/abs/2208.07339). NeurIPS 2022.
+
+**GPTQ**: Frantar, Ashkboos, Hoefler, Alistarh. ICLR 2023. [arxiv.org/abs/2210.17323](https://arxiv.org/abs/2210.17323)
+
+**AWQ**: Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan, Han. MLSys 2024. [arxiv.org/abs/2306.00978](https://arxiv.org/abs/2306.00978)
+</Definition>
+
+## The idea in one sentence
+
+Rounding to a few allowed values (**levels**) is easy until an **outlier** (a number far bigger than the rest) shows up, so good methods set outliers aside, make up for rounding errors, or protect the numbers that matter most.
+
+## How it works
+
+### Step 1: rounding to a small ruler
+
+Instead of the number, you store *which mark on a ruler* it is nearest to. 4 bits gives 16 possible marks. The gap between marks is the **scale** $s$. To read a number back, multiply the mark by $s$.
+
+<Flow steps="Original number -> Divide by the scale -> Round to a whole number -> Store that small integer -> Multiply by the scale to use it" />
+
+In the common **absmax** style, you pick $s$ so the biggest number (ignoring its sign) lands on the top mark. Made-up example with marks from $-7$ to $7$ (that uses 15 of the 16):
+
+| Original | -0.62 | -0.21 | 0.05 | 0.18 | 0.33 | 0.71 | -0.44 | 0.09 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Stored | -6 | -2 | 0 | 2 | 3 | 7 | -4 | 1 |
+| Read back | -0.61 | -0.20 | 0 | 0.20 | 0.30 | 0.71 | -0.41 | 0.10 |
+
+Here $s = 0.71 / 7 \approx 0.101$, and the worst error is 0.05. Not bad!
+
+<Accordion title="What about numbers that are not centred on zero?">
+
+Add a **zero-point** $z$, a shift so all the marks get used. Say numbers run from $-0.24$ to $0.96$ and marks run 0 to 15. Then $s = 1.2 / 15 = 0.08$ and $z = 3$. The number $0.5$ becomes $\mathrm{round}(0.5 / 0.08) + 3 = 9$, and reads back as $0.08 \times (9 - 3) = 0.48$.
+
+</Accordion>
+
+### Step 2: one outlier wrecks it
+
+Same list, but swap $0.09$ for $8.0$. Now $s = 8 / 7 \approx 1.14$.
+
+<BeforeAfter before="Stored as -6, -2, 0, 2, 3, 7, -4, 1" after="Stored as -1, 0, 0, 0, 0, 1, 0, 7" beforeLabel="No outlier" afterLabel="One 8.0 sneaks in" caption="Seven ordinary numbers now share just -1, 0 and 1. Five became zero." />
+
+Does this happen in real models? Yes. A model works in steps called **layers**. While reading text, each layer computes temporary values called **activations**. Think of them as a big table: one row per word piece, one column per **dimension** (a fixed slot). In some dimensions the values are up to 20 times bigger than elsewhere. At about 6.7 billion weights, such outliers show up in every layer, in only 6 dimensions.
+
+Are those 6 important? Very. **Perplexity** measures how surprised a model is by real text (lower is better). Zeroing the outlier dimensions made it 600 to 1000% worse. Zeroing random dimensions changed it about 0.1%.
+
+Note: these outliers live in the activations, not in the stored weights.
+
+### Step 3: LLM.int8() sets outliers aside
+
+<Steps>
+
+1. A model mostly multiplies grids of numbers: activations times weights. Give each row of the activations and each column of the weights its own scale. Better, but not enough for big models, since an outlier column cuts through almost every row.
+2. Pull out the dimensions with any value above 6.0 (about 0.1% of them) and multiply those in 16-bit.
+3. Multiply everything else, over 99.9%, in 8-bit. Add the two results.
+
+</Steps>
+
+The result, in perplexity on a text collection called C4 (lower is better):
+
+| Model size | 32-bit | Plain 8-bit (one scale) | LLM.int8() |
+| --- | --- | --- | --- |
+| 6.7B | 13.30 | 14.59 | 13.24 |
+| 13B | 12.45 | 19.08 | 12.45 |
+
+Plain 8-bit falls apart at 13B. LLM.int8() matches full precision.
+
+### Step 4: small groups, own scales
+
+Another containment trick: give every small group of weights its own scale. 128 per group is common, written **g128**. With groups of 4:
+
+<Tabs>
+<Tab label="Group 1">
+
+$-0.62, -0.21, 0.05, 0.18$ gets $s \approx 0.089$ and becomes $-7, -2, 1, 2$. Detail survives.
+
+</Tab>
+<Tab label="Group 2">
+
+$0.33, 0.71, -0.44, 8.0$ becomes $0, 1, 0, 7$. The outlier ruins its own group, and only that one.
+
+</Tab>
+</Tabs>
+
+The price is storing a scale per group. GPTQ reports about 0.15 extra bits per weight for groups of 128, and 0.02 for groups of 1024. In its 3-bit tests on its two largest models (about 175B), g128 got perplexity within about 0.1 to 0.3 of the uncompressed model.
+
+### Step 5: GPTQ rounds, then makes up for it
+
+GPTQ is **post-training**: it works on a finished model, no retraining. Layer by layer, it wants rounded weights $\hat{W}$ that give almost the same output as the real ones $W$, on a small sample of real inputs $X$ (the **calibration** sample). In symbols, keep $\lVert WX - \hat{W}X \rVert_2^2$ small. That's just: the squared gap between the real output and the rounded one.
+
+It rounds one column of weights at a time, then nudges the not-yet-rounded columns to cover for the mistake. Tiny picture (ours): two weights, both fed the same input, are 0.4 and 0.4, and you may only store whole numbers. Plain rounding gives 0 + 0 = 0, but the true sum is 0.8. Round the first to 0, push its 0.4 onto the second (now 0.8), round that to 1. Total 1. Much closer.
+
+<Stepper nodes="Column 1 | Column 2 | Column 3 | Column 4" steps="Round column 1 and measure the error: 0 | Nudge columns 2 to 4 to make up for it: 1,2,3 | Round column 2 and measure its error: 1 | Nudge columns 3 and 4: 2,3 | Round column 3, then adjust column 4: 2,3 | Round column 4 last: 3" />
+
+How does it know which way to nudge? From how the weights affect the output *together* (**second-order information**, held in a matrix called the Hessian, built from those sample inputs). With some speed tricks it does a 175B model in about four GPU hours.
+
+Results on OPT-175B (an openly released model), on a text collection called WikiText2, lower is better:
+
+| Method | Bits | Perplexity |
+| --- | --- | --- |
+| Full precision | 16 | 8.34 |
+| Round to nearest | 4 | 10.54 |
+| GPTQ | 4 | 8.37 |
+| Round to nearest | 3 | about 7300 |
+| GPTQ | 3 | 8.68 |
+
+**Round to nearest** is the plain method, each weight on its own. At 3 bits it explodes. GPTQ barely flinches.
+
+### Step 6: AWQ protects the important ones
+
+AWQ is also post-training and, like GPTQ, **weight-only**: it shrinks weights, not activations.
+
+Its first finding: keep just 1% of weights in 16-bit and much of the damage goes away. But pick the right 1%, by looking at the **activations**. A **channel** is all the weights that multiply the same input dimension. OPT-6.7B at 3 bits:
+
+<Bars data="Full 16-bit: 10.86 | Plain rounding: 23.54 | 1% picked at random: 24.23 | 1% picked by weight size: 22.37 | 1% picked by activations: 11.39" caption="Perplexity, lower is better. All but the first bar are 3-bit (AWQ paper, Table 1, groups of 128)." />
+
+The authors suggest big activations carry more important features, so the weights they hit matter more.
+
+Mixing 16-bit and 3-bit is awkward for hardware. So AWQ does something sneaky: multiply the important weight channels by a factor bigger than 1 before rounding, and divide the matching input by it. Before rounding, the output is unchanged. But a bigger weight covers more marks, so it loses less. With a factor of 2 on the top 1%, perplexity falls from 23.54 to 11.92. Too big a factor hurts the other channels, so AWQ sets each channel's factor from its average activation, using a small calibration sample to tune how strong.
+
+And why can 4-bit be *faster*? On a local device, writing text is limited by reading data from memory, mostly weights. 4-bit weights are four times smaller than 16-bit. The authors' TinyChat system with 4-bit AWQ ran more than 3 times faster than the Hugging Face 16-bit software.
+
+## What the papers found
+
+LLaMA-2 7B, WikiText2 perplexity, groups of 128 (AWQ paper, Table 4, lower is better):
+
+| Bits | Round to nearest | GPTQ | AWQ |
+| --- | --- | --- | --- |
+| 16 (baseline) | 5.47 | 5.47 | 5.47 |
+| 4 | 5.73 | 5.69 | 5.60 |
+| 3 | 6.66 | 6.43 | 6.24 |
+
+- In this table, at 4 bits with groups, all three lose little. At 3 bits the smarter methods pull ahead.
+- Newer doesn't always win. On the first LLaMA 7B in the same table, GPTQ without an extra column-reordering step did worse than plain rounding.
+- Perplexity is an average over ordinary text. It doesn't prove the model still does *your* task as well.
+
+<Quiz question="One enormous value lands in a list you are quantizing with a single scale. What goes wrong?" options="The enormous value is lost | The scale gets big and small values lose their detail | The list takes more memory" answer="2">
+The ruler stretches to reach the outlier, so everything small crowds onto a few marks.
+</Quiz>
+
+## What to be careful about
+
+- **Three different tools.** LLM.int8() does 8-bit multiplication on weights and activations, outliers aside. The GPTQ and AWQ results here shrink only weights, to 3 or 4 bits. Don't mix their numbers.
+- **GPTQ states two limits.** It doesn't speed up the multiplication itself on common hardware (any gain comes from reading less memory), and its results don't quantize activations.
+- **LLM.int8() is about 8-bit inference** (using a model), not training.
+- **Both GPTQ and AWQ use a calibration sample.** AWQ argues it **overfits** (hugs that sample too closely) less, since it doesn't fit the weights to reproduce outputs.
+- **Odd cases exist.** Results cover tested models such as OPT, BLOOM and LLaMA. Without groups, plain 4-bit rounding failed on OPT-66B: perplexity 110, against 9.34 at full precision.
+
+<Takeaways>
+
+- Quantization snaps numbers to a few levels using a scale. One outlier stretches the scale and small numbers blur.
+- LLM.int8() found outlier dimensions in activations and handles them in 16-bit.
+- A scale per group traps the damage in one group, for a few extra bits.
+- GPTQ rounds column by column and compensates. AWQ protects channels that meet big activations.
+
+</Takeaways>
+
+## Sources
+
+- Dettmers, Lewis, Belkada, Zettlemoyer. [*LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale*](https://arxiv.org/abs/2208.07339), 2022.
+- Frantar, Ashkboos, Hoefler, Alistarh. [*GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*](https://arxiv.org/abs/2210.17323), ICLR 2023.
+- Lin, Tang, Tang, Yang, Chen, Wang, Xiao, Dang, Gan, Han. [*AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration*](https://arxiv.org/abs/2306.00978), MLSys 2024.
