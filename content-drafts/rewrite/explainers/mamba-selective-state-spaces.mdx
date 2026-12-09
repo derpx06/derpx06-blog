@@ -43,7 +43,7 @@ $h$ is the state, $x$ the input, $y$ the output. $\bar{A}$ sets how much old sta
 
 Say the inputs are 5, 1, 1, 1. The 5 matters, the 1s are filler. My own toy rule: half the old state plus half the new input, starting at 0. (Here the state is a single number. Real models keep many.)
 
-The state goes 2.5, 1.75, 1.375, 1.188. Your important 5 just melts away. 😬
+The state goes 2.5, 1.75, 1.375, 1.188. Your important 5 just melts away.
 
 Older SSMs of this kind used one rule for every token. The paper shows where that fails with two small tasks: copying certain tokens while skipping random noise (**Selective Copying**), and spotting an earlier pattern and finishing it (**Induction Heads**). Both need to look at what a token *is*.
 

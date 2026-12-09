@@ -3,7 +3,7 @@
 .stk { position: absolute; z-index: 1; pointer-events: none; }
 @media (max-width: 719px) { .stk:not(.keep) { display: none; } .stk.keep { transform-origin: center; } .cards > li:nth-child(n + 5) { display: none; } }
 /* marker highlight behind one key word */
-.mk { color: inherit; }
+.mk { color: inherit; background: none; }
 .kindTag { font-style: normal; font-weight: 600; font-family: var(--font-archivo); font-size: 11.5px; padding: 3px 8px; border-radius: var(--r-pill); background: var(--ts); color: var(--ti); margin-right: 8px; }
 .col { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 

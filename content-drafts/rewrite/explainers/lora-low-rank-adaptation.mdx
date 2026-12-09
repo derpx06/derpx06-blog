@@ -9,7 +9,7 @@ status: "published"
 
 Say you want a big language model to learn one new job. Writing database queries, maybe.
 
-The usual way is **fine-tuning**: train it more on examples of that job. Fine, except it changes *all* the **weights** (the billions of numbers the model is made of). So every job gets its own full copy. For a 175 billion weight model, that's hundreds of gigabytes. Per job. 😬
+The usual way is **fine-tuning**: train it more on examples of that job. Fine, except it changes *all* the **weights** (the billions of numbers the model is made of). So every job gets its own full copy. For a 175 billion weight model, that's hundreds of gigabytes. Per job.
 
 LoRA keeps the model as it is, and trains and saves only a tiny extra piece.
 

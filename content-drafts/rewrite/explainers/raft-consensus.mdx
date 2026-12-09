@@ -55,7 +55,7 @@ No heartbeat before your **election timeout** runs out? Assume the leader is gon
 
 But what if two ask at once and the votes split? Nobody wins. Raft's fix is lovely: each server picks a **random** timeout, say between 150 and 300 ms. Usually one wakes first and wins before the others stir. Split votes become rare, and get sorted quickly.
 
-<Stepper nodes="S1 240ms | S2 170ms | S3 290ms | S4 210ms | S5 leader" steps="S5, the term 4 leader, crashes. The other four have random timers ticking: 0,1,2,3 | At 170 ms S2 wakes first, moves to term 5 and votes for itself: 1 | The others have not voted in term 5, so each gives S2 a vote: 0,2,3 | S2 has 4 votes and needs only 3. New leader! 👑: 1 | Its heartbeats reset the other timers, so S4 never even asks for votes: 0,2,3" caption="Toy example with made-up timeouts." />
+<Stepper nodes="S1 240ms | S2 170ms | S3 290ms | S4 210ms | S5 leader" steps="S5, the term 4 leader, crashes. The other four have random timers ticking: 0,1,2,3 | At 170 ms S2 wakes first, moves to term 5 and votes for itself: 1 | The others have not voted in term 5, so each gives S2 a vote: 0,2,3 | S2 has 4 votes and needs only 3. New leader!: 1 | Its heartbeats reset the other timers, so S4 never even asks for votes: 0,2,3" caption="Toy example with made-up timeouts." />
 
 Does randomness really matter? The paper tried it on five servers, crashing the leader again and again:
 
@@ -73,7 +73,7 @@ The clever bit: that message also says *what came just before*. A follower accep
 
 Entries below are written index:term. The follower has a leftover 3:1 from an old leader.
 
-<Stepper nodes="Leader 1:1 2:1 3:2 4:3 | Follower 1:1 2:1 3:1" steps="Leader sends 4:3 and says the one before it is 3:2. The follower has 3:1 instead: 0,1 | Follower refuses. Leader steps back and sends 3:2 and 4:3, saying the one before is 2:1: 0 | The follower does have 2:1. Match ✅: 1 | It deletes 3:1 and appends 3:2 and 4:3. Identical logs: 0,1" caption="Toy example. The follower gets fixed, never the leader." />
+<Stepper nodes="Leader 1:1 2:1 3:2 4:3 | Follower 1:1 2:1 3:1" steps="Leader sends 4:3 and says the one before it is 3:2. The follower has 3:1 instead: 0,1 | Follower refuses. Leader steps back and sends 3:2 and 4:3, saying the one before is 2:1: 0 | The follower does have 2:1. Match: 1 | It deletes 3:1 and appends 3:2 and 4:3. Identical logs: 0,1" caption="Toy example. The follower gets fixed, never the leader." />
 
 That one check guarantees: if two logs have an entry with the same index and term, they're identical all the way up to it.
 

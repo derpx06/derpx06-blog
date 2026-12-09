@@ -7,7 +7,7 @@ tag: "Databases"
 status: "published"
 ---
 
-You're signing up for some new app. You type a username, and before your finger is even off the key: **available** ✅
+You're signing up for some new app. You type a username, and before your finger is even off the key: **available**.
 
 Hold on. Say this app has 100 million users. Did it just search *all of them*?
 
@@ -27,11 +27,11 @@ Saw that? It said "probably yes" for a name nobody ever added. That's not a bug.
 
 A **Bloom filter** only ever says one of two things.
 
-<Definition term="Definitely not 🚫">
+<Definition term="Definitely not">
 This was never added. 100% true, every single time.
 </Definition>
 
-<Definition term="Probably yes 🤔">
+<Definition term="Probably yes">
 Might be here. Might be a false alarm. Go check properly.
 </Definition>
 
@@ -65,7 +65,7 @@ To check a name, blend it the same way and look at those 3 switches. Any one off
 
 Switches only go **on**. Nothing ever turns them off.
 
-So if `maya` had been added, all of maya's switches would be on. If you spot even one that's off, case closed 🔒
+So if `maya` had been added, all of maya's switches would be on. If you spot even one that's off, case closed.
 
 ## Why "yes" sometimes does
 
@@ -107,7 +107,7 @@ Databases keep data in lots of files on disk, and disk is slow. The most painful
 
 Google's **Bigtable** put Bloom filters in front of those files. Filter says *definitely not*? Skip the file. Never touch the disk. Cassandra and HBase do the same thing.
 
-So next time something answers "nope" suspiciously fast, it probably didn't even look. It asked a row of bits 😌
+So next time something answers "nope" suspiciously fast, it probably didn't even look. It asked a row of bits.
 
 <Takeaways>
 - "Definitely not" is always true. "Probably yes" means go check.

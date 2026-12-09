@@ -9,7 +9,7 @@ status: "published"
 
 Say you post a photo you instantly regret. You hit delete. Poof. Gone.
 
-...is it though? 👀
+...is it though?
 
 Mostly, not yet. **Delete usually means "stop pointing at this", not "destroy this".** Let's follow your data down and see.
 
@@ -49,7 +49,7 @@ And **VACUUM** usually doesn't shrink the file. It just frees room inside it for
 
 This one's my favourite. Databases like Cassandra never edit their files on disk. They only write new ones.
 
-So how do you delete something you can't edit? You **write more**: a little note saying "this is dead". It's called a **tombstone** 🪦
+So how do you delete something you can't edit? You **write more**: a little note saying "this is dead". It's called a **tombstone**.
 
 <Loop steps="You delete -> A tombstone is written -> It waits -> Compaction throws both away" caption="Compaction means merging old files into new ones and dropping the junk." />
 
@@ -62,7 +62,7 @@ By default Cassandra keeps a tombstone for at least **10 days**. Lazy? Nope. You
 The sleepy machine wakes up with the old photo. Others show it the tombstone. "That was deleted, mate." It deletes its copy. 
 </Tab>
 <Tab label="Tombstone thrown away too early">
-The sleepy machine wakes up with the old photo. Others have no photo and no note. It looks like *they* missed something, so repair copies it back. Your deleted photo returns as a **zombie** 🧟
+The sleepy machine wakes up with the old photo. Others have no photo and no note. It looks like *they* missed something, so repair copies it back. Your deleted photo returns as a **zombie**.
 </Tab>
 </Tabs>
 

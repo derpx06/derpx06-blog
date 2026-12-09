@@ -25,14 +25,14 @@
 
 /* ---------- header ---------- */
 .header { position: relative; max-width: 1120px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) 0 clamp(32px, 4vw, 48px); display: flex; flex-direction: column; gap: 24px; }
-.header > :not(.hero) { width: 100%; max-width: 860px; margin-inline: auto; }
+.header > :not(.hero, .hdrSticker) { width: 100%; max-width: 860px; margin-inline: auto; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 14px/1 var(--font-archivo); color: var(--faint); }
 .crumbs a { color: var(--mute); text-decoration: none; transition: color var(--dur-1); }
 .crumbs a:hover { color: var(--ink); }
 .crumbTag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: var(--r-pill); background: var(--ts, var(--accSoft)); color: var(--ti, var(--accInk)); font-weight: 600; }
-.mark { color: inherit; }
+.mark { color: inherit; background: none; }
 .hdrSticker { position: absolute; right: 0; top: clamp(48px, 6vw, 96px); }
-@media (max-width: 1239px) { .hdrSticker { display: none; } }
+@media (max-width: 1239px) { .header > .hdrSticker { display: none; } }
 .authorSticker { margin-left: auto; order: 3; }
 .doneSticker { flex: none; }
 .startH { display: flex; align-items: center; justify-content: space-between; }

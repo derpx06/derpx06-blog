@@ -51,7 +51,7 @@ Two servers, A and B. B's clock is 50 ms behind (that gap is called **clock skew
 
 <Stepper nodes="Server A | Server B" steps="A saves your name as Sam. A's clock says 10.000: 0 | 20 ms later you change it to Samira on B: 1 | B's clock is behind, so it stamps this 9.970: 1 | The database keeps the latest timestamp. Sam wins. Your newer change is silently gone: 0" caption="Last write wins, judged by two clocks that disagree." />
 
-No error. No warning. Just wrong 😬
+No error. No warning. Just wrong.
 
 ## Stop asking what time it is
 

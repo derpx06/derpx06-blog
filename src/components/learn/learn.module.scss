@@ -9,7 +9,7 @@
 
 /* ---------- notes index ---------- */
 .indexHead { position: relative; padding: clamp(56px, 9vw, 120px) 0 clamp(36px, 5vw, 64px); background: var(--bg); }
-.mark { color: inherit; }
+.mark { color: inherit; background: none; }
 .headSticker { position: absolute; right: max(24px, 8vw); top: clamp(40px, 7vw, 96px); }
 .headSticker2 { position: absolute; right: max(120px, 15vw); top: clamp(120px, 14vw, 200px); }
 .coverSticker { position: absolute; top: 18px; right: 18px; z-index: 1; }

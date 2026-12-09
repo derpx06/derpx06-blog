@@ -11,7 +11,7 @@ Watch a chatbot answer. The words appear one after another, like someone typing.
 
 That's roughly what's happening. A large language model (LLM) writes one **token** at a time. A token is a word or a chunk of a word. And to pick each new one, it looks back at *everything* before it.
 
-So by token 1,000, is it re-reading the other 999 from scratch? Every time? 😳
+So by token 1,000, is it re-reading the other 999 from scratch? Every time?
 
 It would, if nobody stopped it.
 
@@ -117,7 +117,7 @@ Prefix caching only works if the beginning really matches. Put the unchanging st
 Each token only looks backwards, so what was computed for it stays correct.
 </Quiz>
 
-So those words flowing across your screen? Behind them is a model with a very fat notebook, refusing to solve the same thing twice 📓
+So those words flowing across your screen? Behind them is a model with a very fat notebook, refusing to solve the same thing twice.
 
 <Takeaways>
 - An old token's key and value never change, so save them.
