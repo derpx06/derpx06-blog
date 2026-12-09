@@ -5,7 +5,7 @@ import { type Counter, merge, total } from "@/lib/demo-logic";
 import { Pixel } from "./Pixel";
 import s from "./demo.module.scss";
 
-const PHONES = ["Your phone", "Friend's phone"];
+const PHONES = ["Your phone", "Priya's phone"];
 
 /** Two phones count likes while offline, then sync without losing or doubling any. */
 export function CrdtDemo() {

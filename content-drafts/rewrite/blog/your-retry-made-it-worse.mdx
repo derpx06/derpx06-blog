@@ -7,7 +7,7 @@ tag: "Distributed Systems"
 status: "published"
 ---
 
-Picture this. You're buying a train ticket on your phone. You press **Pay**. Spinner. Spinner. Then: *Something went wrong*.
+Picture this. It's 10 am and Tatkal booking has just opened. You find a train ticket home, pick UPI and press **Pay**. Spinner. Spinner. Then: *Something went wrong*.
 
 So... did you pay?
 
@@ -25,7 +25,7 @@ Press **Pay**, then **Try again**. After that, switch on the purchase ID and do 
 
 A request is a round trip. Your message goes out, the server does the work, the answer comes back. It can break at any of those three points.
 
-If your message never arrived, nothing happened. If the answer got lost on the way home, **everything** happened. Card charged, ticket saved.
+If your message never arrived, nothing happened. If the answer got lost on the way home, **everything** happened. Money gone, ticket saved.
 
 <Packets nodes="Ticket server | Patchy network | Your phone" drop="1" caption="These are answers on their way back. Some never make it, and the server has no idea." />
 
@@ -38,7 +38,7 @@ sequenceDiagram
     participant C as Your phone
     participant S as Ticket server
     C->>S: Pay for one ticket
-    S->>S: Card charged, ticket saved
+    S->>S: Money taken, ticket saved
     S--xC: Answer lost
     C->>S: Try again: pay for one ticket
     S->>S: Card charged again
@@ -74,8 +74,8 @@ def buy(key, seat):
         pass  # this purchase already ran
     return db.execute("SELECT ticket FROM purchases WHERE key = ?", (key,)).fetchone()[0]
 
-print(buy("abc-123", "14C"))  # ticket for seat 14C
-print(buy("abc-123", "14C"))  # same ticket, nothing bought twice
+print(buy("abc-123", "S4-32"))  # ticket for seat S4-32
+print(buy("abc-123", "S4-32"))  # same ticket, nothing bought twice
 ```
 
 The key and the work are saved together, in one **transaction**. If the server crashes halfway, both vanish, and the retry starts clean.
@@ -86,7 +86,7 @@ Hold on, one honest limit. A charge made by an outside payment company is *not* 
 
 Your double charge ruins one person's day. This next one takes down the whole service.
 
-Say tickets for a big match open at noon. The server gets busy and answers slowly. Phones start timing out. Each one retries. Now the server has the original requests **and** the retries, so it gets slower. More timeouts, more retries.
+Say Tatkal booking opens at 10 am and lakhs of people tap Pay together. The server gets busy and answers slowly. Phones start timing out. Each one retries. Now the server has the original requests **and** the retries, so it gets slower. More timeouts, more retries.
 
 <Loop steps="Server slows -> Requests time out -> Everyone retries -> Even more load" caption="A retry storm feeds itself." />
 

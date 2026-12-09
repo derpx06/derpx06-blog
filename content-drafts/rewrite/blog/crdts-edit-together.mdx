@@ -7,7 +7,7 @@ tag: "Distributed Systems"
 status: "published"
 ---
 
-Picture this. You and a friend share a packing list. You're on a train with no signal. She's at home. You both edit it.
+Picture this. You and Priya share a packing list for a trip to Goa. You're on a train with no signal. Priya is at home. You both edit it.
 
 An hour later your phones reconnect. Now there are two different lists. Who wins?
 
@@ -29,13 +29,13 @@ No lock. No waiting. No "ask the server". Sounds like magic, so let's build the 
 
 ## Counting without a referee
 
-Say two shop doors each count visitors, and they can't always talk.
+Say two gates at a cricket stadium each count fans, and they can't always talk.
 
-The obvious design is one number. Both copies say 5. Each door sees one visitor, so both say 6. When they meet, what's the answer? It should be 7, but "6 and 6" can't tell you that.
+The obvious design is one number. Both copies say 5. Each gate lets in one fan, so both say 6. When they meet, what's the answer? It should be 7, but "6 and 6" can't tell you that.
 
 The fix is beautifully dumb. Give **each replica its own slot**, and only let it add to its own.
 
-| | Door A's slot | Door B's slot | Total |
+| | Gate A's slot | Gate B's slot | Total |
 | --- | --- | --- | --- |
 | A's copy | 2 | 0 | 2 |
 | B's copy | 0 | 3 | 3 |
@@ -43,7 +43,7 @@ The fix is beautifully dumb. Give **each replica its own slot**, and only let it
 
 To merge, go slot by slot and keep the **bigger** number. To read the count, add the slots.
 
-<Stepper nodes="Door A | Door B | Merged" steps="A saw 2 visitors, so A holds 2 and 0: 0 | B saw 3 visitors, so B holds 0 and 3: 1 | Merge keeps the bigger number in each slot: 0,1,2 | The count is 2 plus 3, which is 5: 2" caption="Nobody writes in anybody else's slot, so nobody's work gets overwritten." />
+<Stepper nodes="Gate A | Gate B | Merged" steps="A saw 2 fans, so A holds 2 and 0: 0 | B saw 3 fans, so B holds 0 and 3: 1 | Merge keeps the bigger number in each slot: 0,1,2 | The count is 2 plus 3, which is 5: 2" caption="Nobody writes in anybody else's slot, so nobody's work gets overwritten." />
 
 It's called a **grow-only counter**, and it fits in a few lines:
 
@@ -51,13 +51,13 @@ It's called a **grow-only counter**, and it fits in a few lines:
 def merge(a, b):
     return {k: max(a.get(k, 0), b.get(k, 0)) for k in a.keys() | b.keys()}
 
-door_a = {"A": 2}
-door_b = {"B": 3}
+gate_a = {"A": 2}
+gate_b = {"B": 3}
 
-both = merge(door_a, door_b)
+both = merge(gate_a, gate_b)
 print(sum(both.values()))                  # 5
-print(merge(door_b, door_a) == both)       # True  (order doesn't matter)
-print(merge(both, door_b) == both)         # True  (repeats don't matter)
+print(merge(gate_b, gate_a) == both)       # True  (order doesn't matter)
+print(merge(both, gate_b) == both)         # True  (repeats don't matter)
 ```
 
 ## Why a bad network can't hurt it
@@ -66,7 +66,7 @@ Look at those last two lines. Taking the max doesn't care about **order**, doesn
 
 So a message can show up late, twice, or after a newer one. Whatever. And if one gets lost, the next one carries the same slot with an equal or bigger number.
 
-<Packets nodes="Door A | Flaky Wi-Fi | Door B" drop="0" caption="A pretend flaky link that loses a message. Send the count again, even twice, and the max stays right." />
+<Packets nodes="Gate A | Flaky Wi-Fi | Gate B" drop="0" caption="A pretend flaky link that loses a message. Send the count again, even twice, and the max stays right." />
 
 Try that with "add 3 to your total". Deliver it twice and your count is wrong forever.
 

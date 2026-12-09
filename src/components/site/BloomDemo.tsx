@@ -4,8 +4,8 @@ import { useState } from "react";
 import { BLOOM_BITS, bloomCheck, bloomPositions } from "@/lib/bloom";
 import s from "./bloom-demo.module.scss";
 
-const START = ["maya", "arjun"];
-const CROWD = ["zoe", "kai", "noah", "lina"];
+const START = ["priya", "rahul"];
+const CROWD = ["aisha", "vikram", "meera", "kabir"];
 
 type Last = { word: string; kind: "added" | "no" | "yes" | "fooled"; tick: number };
 
@@ -30,7 +30,7 @@ export function BloomDemo() {
   /** Finds a name that was never added but whose bits are all on. */
   const fool = () => {
     for (let i = 1; i < 5000; i++) {
-      const name = `ghost${i}`;
+      const name = `guest${i}`;
       if (bloomCheck(added, name) === "fooled") {
         setWord(name);
         return run("check", name);
@@ -51,7 +51,7 @@ export function BloomDemo() {
   return (
     <figure className={s.demo}>
       <form className={s.controls} onSubmit={(e) => { e.preventDefault(); run("check"); }}>
-        <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="try: maya" aria-label="A name" maxLength={20} />
+        <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="try: priya" aria-label="A name" maxLength={20} />
         <button type="submit">Check</button>
         <button type="button" onClick={() => run("add")}>Add</button>
       </form>

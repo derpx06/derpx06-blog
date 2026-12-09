@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pixel } from "./Pixel";
 import s from "./demo.module.scss";
 
-/** Add ten cents again and again: as a decimal number it drifts, as whole cents it does not. */
+/** Add ten paise again and again: as a decimal number it drifts, as whole paise it does not. */
 export function FloatDemo() {
   const [coins, setCoins] = useState(0);
   let dollars = 0;
@@ -13,7 +13,7 @@ export function FloatDemo() {
 
   return (
     <figure className={s.demo}>
-      <p className={s.title}>Drop 10-cent coins in. The same money, counted two ways.</p>
+      <p className={s.title}>Drop 10-paise coins in. The same money, counted two ways.</p>
       <div className={s.jar} aria-hidden="true">
         {Array.from({ length: Math.min(coins, 20) }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a coin is its position
@@ -21,8 +21,8 @@ export function FloatDemo() {
         ))}
       </div>
       <div className={s.meter}>
-        <span className={wrong ? s.bad : ""}><b className={s.long}>{String(dollars)}</b>counted in dollars (0.1 + 0.1 + ...)</span>
-        <span><b className={s.long}>{coins * 10}</b>counted in whole cents</span>
+        <span className={wrong ? s.bad : ""}><b className={s.long}>{String(dollars)}</b>counted in rupees (0.1 + 0.1 + ...)</span>
+        <span><b className={s.long}>{coins * 10}</b>counted in whole paise</span>
       </div>
       <p className={s.says} aria-live="polite">
         {coins === 0 ? "Press the button three times and watch the left side." : wrong ? "The left side is off by a tiny bit. The computer cannot store 0.1 exactly." : "Both agree, for now."}
