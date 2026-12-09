@@ -73,8 +73,8 @@ export function ArticleLayout({
     </nav>
   );
 
-  // Section hue: notes teal, explainers blue, writing amber.
-  const tone = lesson ? "teal" : piece.href.startsWith("/explainers") ? "blue" : "amber";
+  // Section hue: notes teal, explainers violet, writing amber.
+  const tone = lesson ? "teal" : piece.href.startsWith("/explainers") ? "violet" : "amber";
   const words = piece.title.trim().split(/\s+/);
   const lastWord = words.length > 2 ? words.pop() : null;
 
@@ -84,7 +84,7 @@ export function ArticleLayout({
         {lesson && <LessonCrumb lesson={lesson} />}
 
         <header className={s.header}>
-          <Sticker name={lesson ? "terminal" : tone === "blue" ? "codetag" : "laptop"} size={52} rotate={9} tone={tone} className={s.hdrSticker} />
+          <Sticker name={lesson ? "terminal" : tone === "violet" ? "codetag" : "laptop"} size={52} rotate={9} tone={tone} className={s.hdrSticker} />
           {!lesson && (
             <nav aria-label="Breadcrumb" className={s.crumbs}>
               <Link href={back.href}>{back.label}</Link>

@@ -1,6 +1,6 @@
 /* derpx06.dev design tokens + base. Every page reads from these. */
 :root {
-  --acc: #c2410c;
+  --acc: #7c3aed;
   --bg: #f6f5f3;
   --bg2: #efedea;
   --surface: #ffffff;
@@ -12,9 +12,9 @@
   --line2: rgba(27, 25, 24, 0.2);
   --hover: rgba(27, 25, 24, 0.05);
   --dot: rgba(27, 25, 24, 0.12);
-  --accInk: #9a3412;
-  --accSoft: rgba(234, 88, 12, 0.1);
-  --accMark: rgba(234, 88, 12, 0.24);
+  --accInk: #6d28d9;
+  --accSoft: rgba(124, 58, 237, 0.09);
+  --accMark: rgba(124, 58, 237, 0.22);
   --code: #f1efec;
   --str: #2f6f4a;
   --blue: #2f6fd0; --blueInk: #1f56a8; --blueSoft: rgba(47, 111, 208, 0.1); --blueMark: rgba(47, 111, 208, 0.22);
@@ -66,7 +66,7 @@
   --sh-4: 0 8px 16px rgba(27, 25, 24, 0.06), 0 40px 80px -30px rgba(27, 25, 24, 0.38);
   --on-acc: #ffffff;
   --on-dark: #f3f2f2; --on-dark-mute: #bab6b6; --on-dark-faint: #8d8a87;
-  --accHover: #9a3412;
+  --accHover: #6d28d9;
 
   /* aliases used by about.module.scss */
   --hero-bg: var(--bg);
@@ -91,9 +91,9 @@
   --line2: rgba(255, 255, 255, 0.18);
   --hover: rgba(255, 255, 255, 0.06);
   --dot: rgba(255, 255, 255, 0.08);
-  --accInk: #fdba74;
-  --accSoft: rgba(234, 88, 12, 0.17);
-  --accMark: rgba(234, 88, 12, 0.45);
+  --accInk: #b99dfb;
+  --accSoft: rgba(124, 58, 237, 0.17);
+  --accMark: rgba(124, 58, 237, 0.45);
   --code: #121110;
   --str: #8bd5a6;
   --blue: #5b93e6; --blueInk: #9cc0f7; --blueSoft: rgba(91, 147, 230, 0.15); --blueMark: rgba(91, 147, 230, 0.4);
@@ -111,7 +111,7 @@
   --sh-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 24px -10px rgba(0, 0, 0, 0.6);
   --sh-3: 0 4px 8px rgba(0, 0, 0, 0.35), 0 22px 44px -18px rgba(0, 0, 0, 0.7);
   --sh-4: 0 8px 16px rgba(0, 0, 0, 0.4), 0 40px 80px -30px rgba(0, 0, 0, 0.8);
-  --accHover: #fed7aa;
+  --accHover: #c9b3fd;
 }
 
 /* minimal reset (Tailwind's preflight used to provide this) */

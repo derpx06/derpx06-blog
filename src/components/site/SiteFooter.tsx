@@ -7,7 +7,7 @@ import s from "./SiteFooter.module.scss";
 
 const READ = [
   ["Writing", "/blog", "amber"],
-  ["Explainers", "/explainers", "blue"],
+  ["Explainers", "/explainers", "violet"],
   ["Notes", "/learn", "teal"],
   ["About", "/about", "rose"],
 ] as const;

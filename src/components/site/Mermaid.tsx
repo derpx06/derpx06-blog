@@ -53,9 +53,9 @@ export function Mermaid({ chart }: { chart: string }) {
         themeVariables: {
           darkMode: theme === "dark",
           background: token("--bg", "#fff"),
-          primaryColor: token("--acc-soft", "#ffedd5"),
+          primaryColor: token("--acc-soft", "#ede9fe"),
           primaryTextColor: token("--ink", "#111"),
-          primaryBorderColor: token("--acc", "#c2410c"),
+          primaryBorderColor: token("--acc", "#7c3aed"),
           secondaryColor: token("--soft", "#f4f4f5"),
           tertiaryColor: token("--card", "#fff"),
           lineColor: token("--mute", "#666"),
