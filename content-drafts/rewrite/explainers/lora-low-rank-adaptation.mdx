@@ -7,157 +7,113 @@ tag: "Research Papers"
 status: "published"
 ---
 
-**How do you teach a 175 billion weight model a new job without saving another giant copy of it?**
+**How do you teach a giant AI model a new job without saving another giant copy?**
 
-The usual way is **fine-tuning**: train it more on examples of that job. But that changes *all* the **weights** (the billions of numbers the model is made of), so every job gets its own full copy. Hundreds of gigabytes, per job.
+The usual way is **fine-tuning**. You train the model more on examples of that job.
 
-LoRA keeps the model as it is, and trains and saves only a tiny extra piece.
+But that changes all the **weights**, the numbers inside the model. So you end up with a full copy for every job.
+
+For GPT-3, that is 350 GB per job. LoRA saves only a small extra piece.
 
 <Definition term="Paper">
 *LoRA: Low-Rank Adaptation of Large Language Models*. Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen (Microsoft). arXiv, June 2021 (version 2, October 2021). [arxiv.org/abs/2106.09685](https://arxiv.org/abs/2106.09685)
 </Definition>
 
-## The idea in one sentence
+## The idea
 
-**Freeze** the original model (never touch it), and learn the change to a weight grid as two skinny grids multiplied together.
+**Freeze** the old model, so it never changes. Then train two thin grids of numbers beside it.
 
-<Analogy title="Think of it like this">
-A printed textbook and a thin stack of sticky notes. New course? Keep the book, swap the notes.
+The bet is that a new job needs only a simple change, and simple changes need fewer numbers.
+
+<Analogy title="Like a textbook">
+Keep one printed book. For each new course, swap only the sticky notes.
 </Analogy>
 
-The bet: the change needed for a new job is *simple*. Simple things need fewer numbers.
+## What is rank?
 
-## How it works
+The model's weights sit in grids, called **matrices**.
 
-### Step 1: grids and rank
+**Rank** says how many rows in a grid are truly different. "Different" means you can't build one by adding up multiples of the others.
 
-A **weight matrix** is a grid of numbers. A **layer** (one step of the model) multiplies its input list $x$ by that grid to get an output: $h = Wx$. In the paper, $W_0$ is the already-trained, frozen grid, with $d$ rows and $k$ columns.
+Take the column (1, 2, 3) and the row (4, 5, 6). Multiply them. You get a 3 by 3 grid.
 
-The **rank** of a grid is how many of its rows are truly independent, meaning you can't build one by adding up multiples of the others. Watch this (made-up numbers):
+Its rows are (4, 5, 6), (8, 10, 12) and (12, 15, 18). Each row is the first one, scaled. So the rank is 1.
 
-- Column $B = (1, 2, 3)$, row $A = (4, 5, 6)$.
-- Multiply them: you get a 3 by 3 grid with rows $(4, 5, 6)$, $(8, 10, 12)$, $(12, 15, 18)$.
+So you've described nine numbers using only six.
 
-Every row is just the first one scaled. That's rank 1. Nine numbers, described by six.
+## How does LoRA use this?
 
-### Step 2: the trick
+Call the old grid $W_0$. Full fine-tuning learns a change as big as $W_0$.
 
-Full fine-tuning learns a change $\Delta W$ as big as $W_0$ itself. LoRA says the change must be $B$ times $A$. ($\Delta W$ is read "the change in W".)
+LoRA builds the change from two small grids, $B$ and $A$.
 
 $$
-W_0 + \Delta W = W_0 + BA, \qquad B \in \mathbb{R}^{d \times r},\ A \in \mathbb{R}^{r \times k},\ r \ll \min(d,k)
+W = W_0 + BA
 $$
 
-In words: $B$ is tall and thin ($d$ rows, $r$ columns), $A$ is short and wide ($r$ rows, $k$ columns), and $r$ is a small number you pick, far smaller than $d$ or $k$. Only $A$ and $B$ get trained.
+$B$ is tall and thin. $A$ is short and wide. Their thin side is $r$, a small number you pick.
+
+Only $A$ and $B$ are trained. Their sizes still multiply out to the same shape as $W_0$, so the results can be added.
 
 ```mermaid
 flowchart LR
   X[Input x] --> W[Frozen W0]
-  X --> A[A: r x k]
-  A --> B[B: d x r]
+  X --> A[Small grid A]
+  A --> B[Small grid B]
   W --> S[Add]
   B --> S
-  S --> H[Output h]
+  S --> H[Output]
 ```
 
-Neat detail: $A$ starts random, $B$ starts as all zeros. So $BA$ is zero and, before any training, the model behaves *exactly* like the original. The change is also scaled by $\alpha / r$ ($\alpha$ is a constant), which the paper says helps you keep the same training settings when you change $r$.
+$B$ starts as all zeros. So before training, the model behaves exactly like the original.
 
-### Step 3: count the numbers
+## How much do we save?
 
-The full grid has $d \times k$ numbers. $B$ and $A$ together have $r(d + k)$.
+Take a grid with 4096 rows and 4096 columns. Pick $r = 8$. This is our own sum.
 
-Take $d = k = 4096$ and $r = 8$ (our arithmetic):
+<Bars data="Full change: 16777216 | LoRA at r = 8: 65536" caption="Numbers to train for one grid. LoRA is about 0.4 percent of the full count." />
 
-<Bars data="Full change: 16777216 | LoRA at r = 8: 65536" caption="Trainable numbers for one 4096 x 4096 grid. LoRA is about 0.4 percent of the full count." />
+## What happens after training?
 
-You can barely see the second bar. That's the point.
+$BA$ has the same shape as $W_0$. So you can add them together once.
 
-<Accordion title="Same sum for GPT-3 175B">
+You get a normal model that runs as fast as a fine-tuned one. Switching jobs? Subtract $BA$ and add another pair.
 
-GPT-3 175B has 96 layers and $d = 12{,}288$. In one setup the paper adds LoRA to two grids per layer with $r = 4$. Our check: $4 \times (12{,}288 + 12{,}288) = 98{,}304$ per grid, times 2 grids, times 96 layers, is 18,874,368. The paper calls this its 18M budget.
+## What did the paper find?
 
-</Accordion>
-
-### Step 4: which grids get the sticky notes?
-
-These models are **Transformers**. Each layer has an **attention** part, where words look at other words. It uses four grids: $W_q$ (query), $W_k$ (key), $W_v$ (value) and $W_o$ (output). Each layer also has a **feed-forward** part with two more. The paper adapts only the attention grids, mostly just $W_q$ and $W_v$, and leaves feed-forward for later.
-
-With the budget fixed at 18M trainable numbers, where should it go? Two tasks: WikiSQL (turn a question into a database query) and MultiNLI (judge how two sentences relate).
-
-| Adapted grids | Rank | WikiSQL accuracy (%) | MultiNLI accuracy (%) |
-| --- | --- | --- | --- |
-| $W_q$ only | 8 | 70.4 | 91.0 |
-| $W_k$ only | 8 | 70.0 | 90.8 |
-| $W_v$ only | 8 | 73.0 | 91.0 |
-| $W_o$ only | 8 | 73.2 | 91.3 |
-| $W_q$, $W_k$ | 4 | 71.4 | 91.3 |
-| $W_q$, $W_v$ | 4 | 73.7 | 91.3 |
-| $W_q$, $W_k$, $W_v$, $W_o$ | 2 | 73.7 | 91.7 |
-
-Spreading it out mostly helped: the best scores come from the last two rows. But *which* grid matters too: $W_o$ alone beat $W_q$ plus $W_k$ on WikiSQL.
-
-### Step 5: wait, can something that small really work?
-
-Earlier work (Aghajanyan et al., 2020) showed pretrained models can still learn well when training is squeezed into a much smaller space of changes. The authors guess the change has a low **intrinsic rank**: only a few independent directions are really needed.
-
-Look at WikiSQL on GPT-3 as the rank grows, with $W_q$ and $W_v$ adapted:
+These results compare LoRA with full fine-tuning of GPT-3.
 
 <Stats>
-<Stat value="73.4" label="rank 1" />
-<Stat value="73.8" label="rank 8" tone="blue" />
-<Stat value="73.5" label="rank 64" tone="green" />
-</Stats>
-
-Basically flat. They also compared what was learned at $r = 8$ and $r = 64$: the strongest "direction" (the main pattern of change) was largely shared, the rest were not. That's evidence, not proof, from a few tasks.
-
-### Step 6: glue it back in
-
-$W_0$ and $BA$ have the same shape. So after training, add them once: $W = W_0 + BA$. Now it's a normal model with the same speed as a fine-tuned one. Switching jobs? Subtract $BA$, add a different $B'A'$.
-
-Check with the tiny example: for $x = (1, 0, 1)$, $Ax = 10$, so $B(Ax) = (10, 20, 30)$. The merged grid gives the same answer.
-
-A rival method, **adapters**, squeezes small new layers inside the model. Those stay there when you use it.
-
-<BeforeAfter before="Extra layers stay in the model, so every request does more work" after="BA merged into the weights, same shape and same work as the original" beforeLabel="Adapters" afterLabel="LoRA, merged" />
-
-## What the paper found
-
-Against full fine-tuning of GPT-3 175B:
-
-<Stats>
-<Stat value="~10,000x" label="fewer trainable numbers (up to)" />
-<Stat value="~3x" label="less GPU memory in training, 1.2 TB down to 350 GB" tone="blue" />
+<Stat value="~10,000x" label="fewer trained numbers (up to)" />
+<Stat value="~3x" label="less GPU memory in training" tone="blue" />
 <Stat value="35 MB" label="saved file at r = 4, instead of 350 GB" tone="green" />
-<Stat value="25%" label="faster training" tone="amber" />
 </Stats>
 
-| GPT-3 175B method | Trainable numbers | WikiSQL (%) | MNLI-m (%) | SAMSum R1/R2/RL |
-| --- | --- | --- | --- | --- |
-| Full fine-tuning | 175,255.8M | 73.8 | 89.5 | 52.0/28.0/44.5 |
-| Adapters (largest) | 40.1M | 73.2 | 91.5 | 53.2/29.0/45.1 |
-| LoRA | 4.7M | 73.4 | 91.7 | 53.8/29.8/45.9 |
-| LoRA | 37.7M | 74.0 | 91.6 | 53.4/29.2/45.1 |
+On three language tasks, LoRA matched or beat full fine-tuning.
 
-MNLI-m is a version of MultiNLI. SAMSum is chat summarizing, scored by ROUGE (word overlap with a human summary; R1, R2 and RL are three ways to count it). Higher is better everywhere. So LoRA matches or beats full fine-tuning on these three. The paper reports the same or better on three other models too (RoBERTa, DeBERTa and GPT-2). WikiSQL wobbles about 0.5% between runs, so don't fuss over tiny gaps there.
+A tiny $r$ was enough on one database question task. Raising $r$ from 1 to 64 barely changed accuracy.
 
-<Quiz question="You serve 100 jobs from one GPT-3 sized model. What do you need to store, roughly?" options="100 full copies | One full model plus 100 small files | Only the 100 small files" answer="2">
-About 350 GB for the model plus 35 MB per job. The big model never goes away.
+Which grids you pick also matters.
+
+<Quiz question="You serve 100 jobs from one GPT-3 sized model. What do you store, roughly?" options="100 full copies | One full model plus 100 small files | Only the 100 small files" answer="2">
+About 350 GB for the model, plus 35 MB per job. The big model stays.
 </Quiz>
 
-## What to be careful about
+## Where is it weak?
 
-- **Not every job is small.** The tests were language tasks. If the new task were in a different language from the pretraining text, retraining the whole model could do better.
-- **Low rank is a hypothesis.** The paper says the mechanism behind fine-tuning and LoRA is "far from clear".
-- **Merging has a catch.** Once merged, serving different jobs in one **batch** (a group handled together) isn't simple. You can skip merging when speed matters less.
-- **Picking grids is rule of thumb.** A better-founded way is listed as an open question.
-- **The base model still has to be in memory.** Only the per-job files shrink.
+The authors guess that a new job needs only a simple change. That isn't proven. They say how it works is "far from clear".
+
+All tests were language tasks. If your new task uses a different language from the first training, retraining the whole model could do better.
+
+After merging, mixing different jobs in one group of requests isn't simple.
+
+The big model must still fit in memory.
 
 <Takeaways>
 
-- LoRA freezes the model and learns the change as $BA$, two skinny grids of rank $r$.
-- Trainable numbers drop from $dk$ to $r(d + k)$.
-- Merge $W_0 + BA$ once and using it costs nothing extra.
-- Tiny ranks were enough on the paper's tasks. Which grids you adapt matters.
+- LoRA freezes the model and trains two thin grids.
+- Merge them once, and using the model costs nothing extra.
+- Tiny ranks were enough on the paper's tasks.
 
 </Takeaways>
 

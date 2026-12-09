@@ -1,36 +1,39 @@
 ---
 title: "What are CRDTs? Editing together with no referee"
-summary: "Two people edit the same thing offline, then reconnect. A CRDT makes both copies end up identical without anyone deciding who wins. Start with a counter."
+summary: "Two people edit offline, then reconnect. A CRDT makes both copies end up the same. Start with a counter."
 publishedAt: "2026-11-12T09:00:00.000Z"
 image: "/images/diagrams/crdts-edit-together.svg"
 tag: "Distributed Systems"
 status: "published"
 ---
 
-**Two people edit the same list while both are offline. When they reconnect, whose version wins?**
+**Two people edit the same list while offline. When they reconnect, who wins?**
 
-Pick one, and the other person's work vanishes. A server could referee, but what if you built the list so that **nobody has to decide**? That's a CRDT.
+Pick one person, and the other loses their work.
 
-Try it: tap **Like** on both phones, then sync. Then sync again.
+What if **nobody has to decide**? That's the idea of a CRDT.
+
+Try it. Tap **Like** on both phones, then sync. Then sync again.
 
 <CrdtDemo />
-## The promise
 
-CRDT stands for **Conflict-free Replicated Data Type**. Each copy of the data is called a **replica**. Preguiça, Baquero and Shapiro's 2018 overview boils the idea down to two promises:
+## What's a CRDT?
+
+CRDT means **Conflict-free Replicated Data Type**. Each copy of the data is called a **replica**.
 
 <Definition term="CRDT, in plain words">
-You can change your copy right away, without asking anyone. And once two copies have received the same updates, they're in the same state, whatever order the updates arrived in.
+You can change your copy right away, without asking anyone. Once two copies have received the same updates, they're in the same state. The order of the updates doesn't matter.
 </Definition>
 
-No lock. No waiting. No "ask the server". Sounds like magic, so let's build the smallest one.
+## Count without a referee
 
-## Counting without a referee
+Say two gates at a cricket stadium count fans. They can't always talk.
 
-Say two gates at a cricket stadium each count fans, and they can't always talk.
+Suppose both use one number, and both say 5. Each gate lets in one fan. Now both say 6.
 
-The obvious design is one number. Both copies say 5. Each gate lets in one fan, so both say 6. When they meet, what's the answer? It should be 7, but "6 and 6" can't tell you that.
+The true total is 7. But "6 and 6" can't tell you that.
 
-The fix is beautifully dumb. Give **each replica its own slot**, and only let it add to its own.
+The fix: give **each gate its own slot**. A gate adds only to its own slot.
 
 | | Gate A's slot | Gate B's slot | Total |
 | --- | --- | --- | --- |
@@ -38,11 +41,9 @@ The fix is beautifully dumb. Give **each replica its own slot**, and only let it
 | B's copy | 0 | 3 | 3 |
 | Merged | 2 | 3 | 5 |
 
-To merge, go slot by slot and keep the **bigger** number. To read the count, add the slots.
+To merge, keep the **bigger** number in each slot. To count, add the slots.
 
-<Stepper nodes="Gate A | Gate B | Merged" steps="A saw 2 fans, so A holds 2 and 0: 0 | B saw 3 fans, so B holds 0 and 3: 1 | Merge keeps the bigger number in each slot: 0,1,2 | The count is 2 plus 3, which is 5: 2" caption="Nobody writes in anybody else's slot, so nobody's work gets overwritten." />
-
-It's called a **grow-only counter**, and it fits in a few lines:
+This is called a **grow-only counter**.
 
 ```python
 def merge(a, b):
@@ -57,53 +58,44 @@ print(merge(gate_b, gate_a) == both)       # True  (order doesn't matter)
 print(merge(both, gate_b) == both)         # True  (repeats don't matter)
 ```
 
-## Why a bad network can't hurt it
+## A bad network is fine
 
-Look at those last two lines. Taking the max doesn't care about **order**, doesn't care about **repeats**, and doesn't care how you **group** the merges.
+A message can come late, or come twice. It doesn't matter, because taking the bigger number ignores order and repeats.
 
-So a message can show up late, twice, or after a newer one. Whatever. And if one gets lost, the next one carries the same slot with an equal or bigger number.
+If one message is lost, a later one carries an equal or bigger number.
 
-<Packets nodes="Gate A | Flaky Wi-Fi | Gate B" drop="0" caption="A pretend flaky link that loses a message. Send the count again, even twice, and the max stays right." />
+Now imagine sending "add 3" instead. If it arrives twice, your count is wrong.
 
-Try that with "add 3 to your total". Deliver it twice and your count is wrong forever.
+## Text is harder
 
-Want to count **down** too? Keep two of these counters, one for ups and one for downs, and subtract. The numbers inside still only grow.
+Say the text is `ct`. You want `a` after the `c`. So you send "insert at position 1".
 
-## Text is the hard part
+Meanwhile, your friend typed `s` at the start. Her copy says `sct`.
 
-Say the document says `ct`. You want to insert `a` after the first letter, so you send "insert at position 1".
+<BeforeAfter before="'Insert at position 1' gives her sact" after="'Insert after the letter c' gives her scat" beforeLabel="Positions move" afterLabel="IDs stay" />
 
-But meanwhile your friend typed `s` at the very start. On her copy it says `sct`, and position 1 is now between `s` and `c`. Your `a` lands in the wrong place.
+Your `a` landed in the wrong place, because positions shift when others type.
 
-<BeforeAfter before="'Insert at position 1' gives her sact" after="'Insert after the letter c' gives her scat" beforeLabel="Positions shift" afterLabel="Names don't" />
+So **every character gets a permanent, unique ID**, like a roll number that never changes. An edit says "after the character with ID `A1`".
 
-So that's the trick: **give every character a permanent unique ID**. An edit stops saying "at position 1" and starts saying "after the character with ID `A1`". Other people's typing can't move an ID.
+<Stepper nodes="s (B1) | c (A1) | a (A3) | t (A2)" steps="The text starts as c then t: 1,3 | Your friend adds s at the start: 0 | You add a, saying it goes after A1: 1,2 | Both copies merge to the same word, scat: 0,1,2,3" caption="The letters are the text. Edits point at the IDs in brackets." />
 
-<Stepper nodes="s (B1) | c (A1) | a (A3) | t (A2)" steps="The document starts as c then t: 1,3 | Your friend adds s at the start: 0 | You add a, saying it goes after A1: 1,2 | Both copies merge to the same word, scat: 0,1,2,3" caption="The letters are the text. The IDs in brackets are what edits point at." />
+What if two people insert at the **same** spot? A fixed rule uses the IDs to pick the order. So every copy picks the same one.
 
-What if two people insert at the **same** spot? The data type has a fixed tie-break rule, based on the IDs, so every copy picks the same order. The referee didn't vanish. It moved *inside the data*.
+## What does it cost?
 
-Different designs (RGA, Logoot, Treedoc and friends) do the details differently.
+- Every character carries an ID. Many designs also keep hidden markers for deleted characters.
+- All copies agree. But the result may not be what people meant.
+- Global rules are hard. One example: "this account never goes below zero".
 
-## What it costs
+## Does Google Docs use this?
 
-- **Baggage.** Every character drags an ID around. Many designs also keep a hidden marker for deleted characters, so others can still point at them.
-- **Same state isn't the same as what you meant.** All copies agree. They might agree on something a bit odd, like two people's fixes to one typo both landing.
-- **No global rules.** "This account never goes below zero" is hard, because each copy acts without asking the others.
+Google wrote in 2010 that Docs uses something else. It's called **operational transformation**. A server helps adjust positions when edits clash.
 
-## Is Google Docs doing this?
-
-Google wrote in 2010 that Docs uses a different technique called **operational transformation**: when edits collide, their positions get adjusted to account for each other, with a server in the loop. CRDTs don't need that central server, which is why you meet them in offline-friendly tools. Yjs and Automerge are two libraries that give you CRDTs ready-made.
-
-<Quiz question="In the grow-only counter, a message arrives three times. What happens?" options="The count triples | Nothing changes after the first | The merge fails" answer="2">
-Max of the same number is the same number. Repeats are free.
-</Quiz>
-
-So the next time your offline edits just *show up* without a "which version do you want?" popup, it might be some very polite math that did the arguing for you.
+CRDTs don't need that central server. Yjs and Automerge are two ready-made CRDT libraries.
 
 <Takeaways>
-- A CRDT lets every copy change alone and still end up identical.
+- A CRDT lets each copy change alone, and all still end up the same.
 - A grow-only counter gives each replica one slot and merges with max.
-- Text CRDTs name every character, so edits point at IDs, not positions.
-- You pay in extra bookkeeping, and "everyone agrees" doesn't mean "everyone's happy".
+- Text CRDTs give every character an ID.
 </Takeaways>

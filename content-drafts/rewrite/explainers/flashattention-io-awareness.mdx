@@ -1,5 +1,5 @@
 ---
-title: "FlashAttention explained: making AI attention much faster"
+title: "FlashAttention explained: faster AI by moving less data"
 summary: "FlashAttention computes exact attention in small blocks in fast GPU memory, cutting slow memory traffic. Training gets faster and models can read longer texts."
 publishedAt: "2026-08-24T09:00:00.000Z"
 image: "/images/diagrams/flashattention-io-awareness.svg"
@@ -9,7 +9,9 @@ status: "published"
 
 **Why did so many tricks that cut the maths of AI models fail to make them faster?**
 
-The slow step was never mainly the maths. It was the carrying. A GPU (a chip made for many small calculations at once) running **attention**, the step where every word looks at every other word, spends much of its time moving numbers back and forth. Think of a cook with a tiny chopping board and a fridge down the hall.
+The slow part was not mainly the maths. It was moving numbers around.
+
+Picture a cook with a tiny chopping board and a fridge far down the hall. Walking takes longer than chopping.
 
 <Definition term="Paper">
 
@@ -23,125 +25,89 @@ The slow step was never mainly the maths. It was the carrying. A GPU (a chip mad
 
 </Definition>
 
-## The idea in one sentence
+## What's slow here?
 
-Do attention in small blocks that fit in the GPU's fast memory, so the giant table of scores never gets written to slow memory.
+**Attention** is the step where every word looks at every other word.
 
-And it's **exact**. Same answer as normal attention, not an estimate. Only the order of steps changes.
+Your GPU (a chip for many small sums at once) has the same problem. It has two kinds of memory.
 
-## How it works
-
-### The board and the fridge
-
-An NVIDIA A100 GPU has two memories that matter here (TB/s means trillions of bytes moved per second):
-
-| Memory | Think | Size | Speed |
+| Memory on an NVIDIA A100 | Think of it as | Size | Speed |
 |---|---|---|---|
-| SRAM, on the chip | chopping board | about 20 MB total (192 KB for each of 108 processing units) | about 19 TB/s |
+| SRAM, on the chip | chopping board | about 20 MB in total, split into small pieces | about 19 TB/s |
 | HBM | fridge | 40 GB | 1.5 TB/s |
 
-Roughly ten times faster, roughly two thousand times smaller. When an operation spends its time on trips rather than math, it's **memory-bound**.
+Attention first builds a big table of scores. Each score says how much one word matters to another.
 
-### What normal attention does
+**Softmax** then turns each row of scores into weights that add to 1.
 
-It multiplies queries by keys (what each word wants, and what each word offers) to get a score table $S$. **Softmax** turns each row of scores into weights adding to 1. Then it uses the weights to mix the values.
+Normal attention saves these big tables to the fridge, then fetches them again. Those trips cost much time.
 
-The trouble: it saves the table to the fridge between steps.
+## The fix: work in blocks
 
-<Flow steps="Compute scores -> Walk them to HBM -> Walk them back, softmax -> Walk weights to HBM -> Walk them back, mix" caption="Four trips for tables nobody wants to keep." />
+Don't bring out the whole meal at once. Cut the work into small blocks that fit on the board.
 
-With 1024 words, that table has over a million entries, per head (one of several attention calculations running side by side), per layer (one stage of the model, and models stack many).
+<Stepper nodes="HBM: inputs | SRAM: block of keys and values | SRAM: block of queries | SRAM: small piece of scores | HBM: output" steps="Bring one block of keys and values onto the chip: 0,1 | Bring one block of queries too: 0,2 | Compute only that piece of scores, use it, throw it away: 1,2,3 | Update the output and take the next block: 3,4" />
 
-### The fix: tiling
+Queries are what words look for. Keys are what words offer. Values are what gets mixed.
 
-**Tiling** means cutting the work into blocks that fit on the board.
+The big score table is never written to slow memory.
 
-<Stepper nodes="HBM: Q, K, V | SRAM: block of K and V | SRAM: block of Q | SRAM: small piece of S | HBM: output O" steps="Bring one block of keys and values onto the chip: 0,1 | Bring one block of queries too: 0,2 | Compute just that piece of scores, use it, throw it away: 1,2,3 | Update the running output and grab the next block: 3,4" />
+The answer is **exact**. It's the same as normal attention, not a guess.
 
-The big table never exists in slow memory.
+## But softmax needs the whole row
 
-### Hold on, softmax needs the whole row
+Yes, and a block holds only part of a row.
 
-It does, and a block only holds part of a row. The trick (a known one) is to remember two numbers per row: the biggest score so far, $m$, and a running total, $\ell$. When a new block shows up, rescale the old total and add.
+There's a known trick for this. You keep just two numbers for each row:
 
-Here's a row of scores, my own numbers: 1, 3, 2, 5, arriving in two blocks. Softmax raises $e$ (about 2.718) to each score minus the biggest one, adds those up, then divides each by the total.
+- the biggest score so far
+- a running total
 
-<Steps>
+A new block may have a bigger score. Then shrink the old total to match, and add the new part.
 
-1. Block (1, 3): biggest is 3, total is $e^{-2}+e^{0}$ = 0.135 + 1 = 1.135.
-2. Block (2, 5): biggest is 5, its total is 1.050.
-3. Merge: biggest is now 5, which is 2 more than before. So shrink the old total by $e^{-2}$, then add: 0.135 × 1.135 + 1.050 = 1.203.
-4. Final weights: 0.015, 0.112, 0.041, 0.831.
+The result equals softmax on the whole row. It's plain algebra.
 
-</Steps>
+## What about training?
 
-Do softmax on the whole row at once and you get the same four numbers. It's algebra, not guessing. The output gets rescaled the same way as it builds up.
+Training also has a **backward pass**. It works out how to improve the model.
 
-<Accordion title="Show me the formulas">
+It needs the scores again. FlashAttention doesn't store them. It computes them again on the chip.
 
-Each total is a sum of $e^{x-m}$. Subtracting the max stops the numbers overflowing.
+Doing maths twice sounds slower. But redoing it on the chip beats walking to the fridge and back.
 
-$$
-m_{new}=\max(m,m'),\qquad \ell_{new}=e^{m-m_{new}}\,\ell+e^{m'-m_{new}}\,\ell'
-$$
+## Did it work?
 
-Slow-memory accesses are $\Theta(N^2d^2/M)$ against $\Theta(Nd+N^2)$ for standard attention. $N$ is words, $d$ head size, $M$ fast-memory size, and $\Theta$ means "grows like".
+This test ran one attention step of GPT-2 medium, a language model. It used 1024 words.
 
-</Accordion>
+FlashAttention did more maths: 75.2 against 66.6 billion operations. It moved far less data: 4.4 GB against 40.3 GB.
 
-### Training: throw it away, make it again
+<Bars data="Standard attention: 41.7 | FlashAttention: 7.3" unit=" ms" caption="Time for one forward and backward pass on an A100." />
 
-Training also runs a **backward pass** (working out how to adjust the model), and that needs the scores again. Storing them would bring the whole problem back. So FlashAttention keeps only the output and those two numbers per row, then **recomputes** the rest on the chip.
+Next, full training of GPT-2 small on 8 A100 chips.
 
-Redoing work usually saves memory but costs speed. Here the backward pass got *faster*, because chopping again beats walking.
+**Context** is how many words the model reads at once. **Perplexity** is how surprised the model is by new text. Lower is better.
 
-## What the paper found
-
-Attention step of GPT-2 medium (a language model), 1024 words, forward and backward, on an A100:
-
-| | Standard | FlashAttention |
-|---|---|---|
-| Arithmetic (GFLOPs, billions of math steps) | 66.6 | 75.2 |
-| HBM reads and writes (GB) | 40.3 | 4.4 |
-| Runtime (ms) | 41.7 | 7.3 |
-
-<Bars data="Standard attention: 41.7 | FlashAttention: 7.3" unit=" ms" caption="More math, and still about 5.7 times faster." />
-
-Whole training runs. MLPerf is a public speed contest for AI hardware and software, BERT-large and GPT-2 are language models, and **context** (or length) is how many words the model reads at once. The long-range tests check how well a model handles long inputs.
-
-<Stats>
-<Stat value="15%" label="faster than the MLPerf 1.1 speed record, training BERT-large at length 512" />
-<Stat value="2.4x" label="faster than standard attention on long-range tests, length 1K to 4K" tone="blue" />
-</Stats>
-
-GPT-2 small on 8 A100s. HuggingFace and Megatron-LM are two widely used software versions of standard training. **Perplexity** is how surprised the model is by new text, so lower is better.
-
-| Implementation | Context | Perplexity | Training time |
+| Software | Context | Perplexity | Training time |
 |---|---|---|---|
-| HuggingFace | 1K | 18.2 | 9.5 days |
-| Megatron-LM | 1K | 18.2 | 4.7 days |
+| HuggingFace (standard) | 1K | 18.2 | 9.5 days |
+| Megatron-LM (standard) | 1K | 18.2 | 4.7 days |
 | FlashAttention | 1K | 18.2 | 2.7 days |
 | FlashAttention | 4K | 17.5 | 3.6 days |
 
-Read the last row again. Four times more context, better score, still quicker than Megatron-LM at 1K.
+Look at the last row. It reads four times more text and scores better. It still finishes before Megatron-LM at 1K.
 
-Longer context also helped label documents. Compared with length 512, the best length gained 8.5 points on ECtHR (legal cases) and 4.3 on MIMIC-III (medical notes).
+## Where to be careful
 
-And two odd tests: is there a path between two points in a black-and-white image, read one pixel at a time? Earlier Transformers in that table did no better than guessing. FlashAttention hit 61.4% on Path-X (length 16K). A **block-sparse** version, which skips some blocks, hit 63.1% on Path-256 (length 64K).
-
-## What to be careful about
-
-- **That 63.1% isn't exact attention.** Block-sparse is the approximate variant.
-- **Someone has to hand-write GPU code.** Each new kind of attention needs a new **kernel** (a GPU program) in CUDA, NVIDIA's low-level language, and it may not carry over to other chips.
-- **Not always the fastest.** An approximate method called Linformer was slightly quicker on the long-range tests (2.5x against 2.4x) but less accurate. In speed tests, some approximate methods start overtaking at lengths between 512 and 1024.
-- **These numbers are for the A100** and these setups. Other chips may differ.
+- Each new kind of attention needs new GPU code, written by hand.
+- That code may not work on other chips.
+- Some approximate methods (they only estimate the answer) can be faster.
+- These numbers are for the A100 and these setups.
 
 <Takeaways>
 
-- On a GPU, moving data often costs more than the math.
+- On a GPU, moving data often costs more than the maths.
 - Work in blocks on the chip and never store the full score table.
-- A running max and total make block-by-block softmax exact.
-- Recomputing in training means more math, fewer trips, more speed.
+- A running maximum and total keep block-by-block softmax exact.
 
 </Takeaways>
 

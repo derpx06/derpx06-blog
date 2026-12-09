@@ -1,6 +1,6 @@
 ---
 title: "Mamba explained: an alternative to Transformers"
-summary: "Mamba lets a state space model choose what to remember, matching same-size Transformers on language in small-model tests, with cost that grows linearly with text length."
+summary: "Mamba keeps a small memory and chooses what to remember. In small-model tests it matched or beat Transformers, and cost grows linearly with text length."
 publishedAt: "2026-10-12T09:00:00.000Z"
 image: "/images/diagrams/mamba-selective-state-spaces.svg"
 tag: "Research Papers"
@@ -9,110 +9,89 @@ status: "published"
 
 **Does a language model really need to compare every word with every other word?**
 
-Most of today's models do. They're **Transformers**, and they use **attention**: every **token** (a word or word piece) gets compared with the others. Double the text, four times that work, and memory keeps growing. Faster options existed, but they were worse at language.
+Most of today's models do. They are called **Transformers**, and they use **attention**.
 
-Mamba keeps a small fixed-size memory instead, and learns what is worth writing into it.
+That gets expensive: double the text, and the comparing work grows four times.
+
+Mamba does something else. Imagine reading with one sticky note, and learning what's worth writing on it.
 
 <Definition term="Paper">
 Mamba: Linear-Time Sequence Modeling with Selective State Spaces. Albert Gu (Carnegie Mellon University) and Tri Dao (Princeton University). arXiv:2312.00752, December 2023 (v2 May 2024). Read it at [arxiv.org/abs/2312.00752](https://arxiv.org/abs/2312.00752).
 </Definition>
 
-## The idea in one sentence
+## A tiny memory
 
-Let the way memory updates depend on the token being read, so the model keeps what matters, and make that run fast on a GPU (a chip made for many small calculations at once).
+Mamba is a **state space model**. It reads one **token** (a word or word piece) at a time.
 
-## How it works
-
-### A tiny running memory
-
-A **state space model (SSM)** reads one step at a time and keeps a **state**: a fixed-size list of numbers summing up everything so far. That's the sticky note.
+That sticky note is the **state**: a fixed-size list of numbers that sums up the past.
 
 <Loop steps="Read a token -> Keep some of the old state -> Mix in the new token -> Produce output" caption="The state never grows, so every step costs the same." />
 
-<Accordion title="The equations">
+## The problem: one rule for all
 
-$$
-h_t = \bar{A}\,h_{t-1} + \bar{B}\,x_t, \qquad y_t = C\,h_t
-$$
+Say the inputs are 5, 1, 1, 1. The 5 matters. The 1s are filler.
 
-$h$ is the state, $x$ the input, $y$ the output. $\bar{A}$ sets how much old state to keep, $\bar{B}$ how much new input to write.
+Here's my own toy rule. New state is half the old state plus half the input.
 
-</Accordion>
+Start at 0. The state goes 2.5, 1.75, 1.375, 1.188. The important 5 melts away.
 
-### The problem: same rule for everything
+Older models of this kind used the same rule for every token.
 
-Say the inputs are 5, 1, 1, 1. The 5 matters, the 1s are filler. My own toy rule: half the old state plus half the new input, starting at 0. (Here the state is a single number. Real models keep many.)
+## The fix: let each token choose
 
-The state goes 2.5, 1.75, 1.375, 1.188. Your important 5 just melts away.
+Mamba looks at the current token and sets the update rule from it. That's what **selective** means.
 
-Older SSMs of this kind used one rule for every token. The paper shows where that fails with two small tasks: copying certain tokens while skipping random noise (**Selective Copying**), and spotting an earlier pattern and finishing it (**Induction Heads**). Both need to look at what a token *is*.
+- Important token: write it in strongly.
+- Filler token: keep the note almost unchanged.
 
-### Selective: let the token set the rule
+I picked the strengths by hand for the same inputs.
 
-Mamba computes the **step size** $\Delta$ (and two tables of numbers, $B$ and $C$) from the current input, using small learned layers. Think of $\Delta$ as a volume knob for the new token.
+<Stepper nodes="5 (important) | 1 (filler) | 1 (filler) | 1 (filler)" steps="The 5 gets written in. State 4.97: 0 | Barely a change. State 4.93: 1 | Still holding on. State 4.89: 2 | The important value survives. State 4.85: 3" />
 
-- **Big step:** reset, write this token in.
-- **Small step:** keep the note, ignore this token.
+The real model learns these choices. Nobody picks them by hand.
 
-Same inputs. I picked the step sizes by hand: 5 for the important token, 0.01 for filler.
+## Making it fast
 
-<Stepper nodes="5 (important) | 1 (filler) | 1 (filler) | 1 (filler)" steps="Big step, so the 5 gets written in. State 4.97: 0 | Small step, barely a change. State 4.93: 1 | Still holding on. State 4.89: 2 | Three fillers later and the important value survives. State 4.85: 3" />
+Fixed-rule models had a speed shortcut: handle the whole input in one big operation.
 
-<BeforeAfter beforeLabel="Same rule for all" before="State ends at 1.188. The 5 is mostly gone." afterLabel="Selective" after="State ends at 4.85. The 5 is still there." />
+That only works if the rule stays the same, so Mamba has to go step by step.
 
-(For the maths-curious: my toy uses $A=-1$, $B=1$, so $\bar{A}=e^{-\Delta}$ and $\bar{B}=1-e^{-\Delta}$.)
+So the authors wrote special code for the GPU. A GPU is a chip that does many sums at once.
 
-In a simple special case, the paper shows this is exactly the **gate** in an RNN (an older step-by-step network): a learned dial for "keep old" versus "take new".
+The code splits the work and uses fast on-chip memory well. Without this code, Mamba would be slow.
 
-### Now make it fast
+## Why it helps with long text
 
-Fixed-rule SSMs had a shortcut: compute everything as one big **convolution** (one operation sliding weights over the whole input). Once the rule changes per token, that shortcut dies. So the paper runs the step-by-step pass, a **scan**, and tunes it to the hardware with three known tricks:
+For 1,000 tokens, attention compares about 1,000,000 pairs. Mamba takes 1,000 steps.
 
-<Layers items="Kernel fusion: build the bulky working numbers only in fast on-chip memory | Parallel scan: split the step-by-step chain so many parts run at once | Recomputation: don't save in-between states, redo them in training" />
+A Transformer also keeps a growing **cache** of earlier tokens while writing. Mamba keeps its one small note.
 
-The result: the scan runs up to 20 to 40 times faster than a standard version in PyTorch (a popular AI toolkit). And the layer needs the same memory as an optimised Transformer using FlashAttention (a fast, memory-saving way to run attention).
+So your cost grows **linearly**: twice the text, about twice the work.
 
-### Why it wins on long text
+## Did it work?
 
-For 1,000 tokens, attention compares about 1,000,000 pairs. A scan does 1,000 steps.
+The paper reports 4 to 5 times faster text generation than similar-size Transformers.
 
-And while writing text, a Transformer keeps a **cache** of earlier tokens that keeps growing. Mamba keeps its one sticky note.
+On language, they measured average accuracy over several tasks, with no extra training for them.
 
-## What the paper found
-
-<Stats>
-<Stat value="4-5x" label="more text generated per second (throughput) than similar-size Transformers" />
-<Stat value="1,048,576" label="length where a small two-layer Mamba still solved induction heads, after training on 256" tone="blue" />
-</Stats>
-
-With no cache to carry, it can serve many more requests at once. And its cost grows **linearly**: twice the text, about twice the work.
-
-On language, here's average **zero-shot** accuracy (no extra training for the task) over several tasks. "2.8B" means 2.8 billion **parameters**, the adjustable numbers inside a model:
+"2.8B" means 2.8 billion **parameters**, the adjustable numbers inside a model.
 
 <Bars data="Pythia 2.8B (Transformer): 59.1 | Pythia 6.9B (Transformer): 61.7 | Mamba 2.8B: 63.3" caption="Table 3 of the paper." />
 
-Mamba beat a Transformer its own size, and one more than twice as big.
+Mamba beat a Transformer of its size. It also beat one more than twice as big.
 
-It was also tested on DNA and audio, where quality kept improving with longer context, up to about 1 million steps.
+## Where to be careful
 
-<Quiz question="Why can Mamba read long text cheaply?" options="It skips most tokens | Its state stays the same size however long the text is | It uses a smaller attention table" answer="2">
-No growing cache and no all-pairs comparison. Every token is read, and each step costs the same.
-</Quiz>
-
-## What to be careful about
-
-- **Small models only.** The tests stay below the size of strong open models like Llama. The paper says it's unknown whether Mamba still compares well up there.
-- **A sticky note is still a sticky note.** A fixed state holds a fixed amount.
-- **Selecting isn't always good.** It helps on text and DNA (separate symbols). The authors say it can hurt on smooth signals like sound, where fixed-rule SSMs are strong. In their audio tests, Mamba still beat the main fixed-rule baseline.
-- **Open questions.** Does it handle in-context learning (learning from examples in the prompt), fine-tuning (extra training for a task) and quantization (storing numbers with fewer bits) like Transformers do?
-- **The speed needs the custom GPU code.** A naive version would be slow.
+- Only small models were tested. Nobody in the paper knows if this holds for much bigger ones.
+- A fixed-size memory can hold only so much.
+- Choosing can hurt on smooth signals like sound, the authors say.
+- It's open whether Mamba learns from prompt examples as well as Transformers do.
 
 <Takeaways>
 
-- An SSM keeps a fixed-size memory, so each step costs the same.
-- Mamba lets each token decide how much it gets remembered.
-- A hardware-aware scan makes that fast.
-- 63.3 against 59.1 for a same-size Transformer, 4 to 5 times the generation throughput, tested only at small scale.
+- Mamba keeps a fixed-size memory, so each step costs the same.
+- Each token decides how strongly it gets remembered.
+- It did well against Transformers, but only at small scale.
 
 </Takeaways>
 

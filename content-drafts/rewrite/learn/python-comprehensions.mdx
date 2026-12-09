@@ -1,17 +1,17 @@
 ---
 title: "Comprehensions"
-summary: "Build a new list, dict or set from an old one in a single readable line."
+summary: "Turn four lines of looping into one line you can still read."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**Can you build a whole new list in one line, and still read it a month later?**
+**Can four lines of code become one, and still make sense?**
 
-Take a list of prices where you want the ones under 50, with tax added. Make an empty list, loop, check, append: four lines for one thought.
+Say you want to pick the prices under 50 and double them. Here's the long way, then the short way.
 
-## One line, same thought
+## Same job, one line
 
 ```python
 prices = [20, 80, 45]
@@ -25,45 +25,37 @@ print(cheap)                              # [40, 90]
 print([p * 2 for p in prices if p < 50])  # [40, 90]
 ```
 
-The second form is a **list comprehension**. Read it as "give me `p * 2`, for each `p` in prices, if `p` is under 50".
+The short one is a **list comprehension**. Read it like this: "give me `p * 2`, for each price, if under 50".
 
-<Flow steps="take each p from prices -> keep it if p is under 50 -> turn it into p * 2 -> collect into a new list" caption="The order things happen, even though p * 2 is written first." />
+<Stepper nodes="20 | 80 | 45 | New list" steps="20 passes, so 40 goes in: 0,3 | 80 fails and is skipped: 1 | 45 passes, so 90 goes in: 2,3" />
 
-<Stepper nodes="20 | 80 | 45 | New list" steps="20 passes the test and 40 goes in: 0,3 | 80 fails the test and is skipped: 1 | 45 passes and 90 goes in: 2,3" />
+The old list `prices` doesn't change.
 
-The original `prices` is not touched.
+## Remove or relabel?
 
-## Filter or choose?
-
-An `if` at the **end** removes items. An `if ... else` at the **front** keeps every item and picks a value.
+An `if` at the **end** removes items. An `if ... else` at the **front** keeps all of them.
 
 ```python
 print([p for p in prices if p < 50])                  # [20, 45]
-print(["ok" if p < 50 else "pricey" for p in prices]) # ['ok', 'pricey', 'ok']
+print(["ok" if p < 50 else "costly" for p in prices]) # ['ok', 'costly', 'ok']
 ```
 
 <BeforeAfter before="if at the end gives fewer items" after="if else at the front gives the same count" beforeLabel="Filter" afterLabel="Choose" />
 
-## Dicts and sets too
+## Dictionaries and sets too
 
-Curly braces with `key: value` build a dict. Curly braces with a single value build a set.
-
-```python
-words = ["tea", "coffee", "tea"]
-
-print({w: len(w) for w in words})   # {'tea': 3, 'coffee': 6}
-print({len(w) for w in words})      # {3, 6}
-```
-
-If you do not care about the item itself, name it `_`. Here `range(3)` just means "three turns" (it counts 0, 1, 2):
+Use `{ }`. With `key: value` you get a dictionary. With one value you get a set.
 
 ```python
-print([0 for _ in range(3)])   # [0, 0, 0]
+words = ["chai", "coffee", "chai"]
+
+print({w: len(w) for w in words})   # {'chai': 4, 'coffee': 6}
+print({len(w) for w in words})      # {4, 6}
 ```
 
 ## Two loops
 
-You can nest loops. They read left to right, outermost first.
+The first loop is the outer one.
 
 ```python
 shirts = [(color, size)
@@ -78,17 +70,11 @@ print(shirts)   # [('red', 'S'), ('red', 'M'), ('blue', 'S'), ('blue', 'M')]
 | red | 1st | 2nd |
 | blue | 3rd | 4th |
 
-A later loop can use an earlier one. `range(1, 3)` counts 1, 2 (start included, stop not), so this makes each pair once:
+## Know when to stop
 
-```python
-print([(a, b) for a in range(3) for b in range(a + 1, 3)])   # [(0, 1), (0, 2), (1, 2)]
-```
+Do you need to read it twice? Write a normal loop. Also, use a comprehension to build something, not just to `print`.
 
-## When to stop
-
-If you have to read it twice, write the loop. A comprehension is for **building a collection**. Do not use one just to `print` or save things: you would be creating a list of nothing useful.
-
-With round brackets you get a **generator**, which makes values one at a time (next lesson). Handy inside `sum`, which adds everything up:
+With round brackets, Python makes one value at a time instead of building a list. That's a **generator**. `sum` adds the values up.
 
 ```python
 print(sum(p for p in prices if p < 50))   # 65
@@ -96,15 +82,13 @@ print(sum(p for p in prices if p < 50))   # 65
 
 ## Try it
 
-From `names = ["ana", "bartholomew", "cy"]`, make a list of the short names (under 4 letters), capitalised.
+From `names = ["ana", "bhaskar", "om"]`, keep names under 4 letters. Capitalise them with `.title()`.
 
 <Accordion title="One answer">
 
-`.title()` capitalises the first letter of a word.
-
 ```python
-names = ["ana", "bartholomew", "cy"]
-print([n.title() for n in names if len(n) < 4])   # ['Ana', 'Cy']
+names = ["ana", "bhaskar", "om"]
+print([n.title() for n in names if len(n) < 4])   # ['Ana', 'Om']
 ```
 
 </Accordion>

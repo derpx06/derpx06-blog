@@ -7,15 +7,17 @@ tag: "Foundations"
 status: "published"
 ---
 
-**A chatbot can write you an essay. So why might it fail to count the R's in "strawberry"?**
+**A chatbot can write an essay. So why might it miscount the R's in "strawberry"?**
 
-It might never have *seen* the letters.
+It might never have seen the letters.
 
-Before your text reaches the model, a **tokenizer** cuts it into pieces called **tokens** and swaps each piece for a number. The model only gets numbers.
+Imagine reading with each chunk of a word swapped for a code number. Spelling questions get awkward.
+
+A **tokenizer** cuts your text into pieces called **tokens**. Each piece becomes a number. The model gets only numbers.
 
 <Tokens text="straw | berry" caption="Say a tokenizer cuts it like this. The model gets two numbers, not ten letters." />
 
-So who decides where to cut? A widely used answer is **byte pair encoding (BPE)**.
+Who decides where to cut? A widely used method is **byte pair encoding (BPE)**.
 
 <Definition term="Papers">
 **Neural Machine Translation of Rare Words with Subword Units.** Rico Sennrich, Barry Haddow, Alexandra Birch (University of Edinburgh). ACL 2016. [arXiv:1508.07909](https://arxiv.org/abs/1508.07909). It adapted BPE, a compression method by Gage (1994), to split words for neural translation.
@@ -23,47 +25,33 @@ So who decides where to cut? A widely used answer is **byte pair encoding (BPE)*
 **Language Models are Unsupervised Multitask Learners** (the GPT-2 paper), Radford et al., OpenAI, 2019. [PDF](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf). Section 2.2 describes the byte-level version.
 </Definition>
 
-## The idea in one sentence
+## The idea
 
-Start with single characters, then keep gluing together the most common neighbouring pair until your list of pieces is as big as you want.
+Start with single characters. Find the most common pair of neighbours. Glue them. Repeat.
 
-Common words end up as one piece. Rare words fall into smaller ones. So any word made of known characters can be written.
+Common words end up as one piece, while rare words break into smaller ones.
 
-## How it works
+## Watch it learn
 
-Watch it learn first. The demo has four words (low, lower, newest, widest), each with how often it shows up. Press **Glue them** and the highlighted pair gets stuck together. It stops after six.
+The demo has four words, each with a count. Press **Glue them** to join the highlighted pair. It stops after six.
 
 <BpeDemo />
 
-### Step 1: why not just words, or just letters?
+## Why not use whole words or letters?
 
-Translation has to cope with rare names and monster compounds (words glued from smaller words) like the German *Abwasserbehandlungsanlage*, a sewage treatment plant. No word list covers everything. Letters cover everything, but make the text super long. On the paper's German training text:
+No word list covers every name and rare word. Letters cover everything, but make your text very long.
 
-<Bars data="Whole words: 100 | BPE: 112 | Characters: 550" unit=" million tokens" caption="Length of the same text, split three ways." />
+BPE sits in between. Here is the same German text, split three ways.
 
-| Splitting | Different pieces needed |
-| --- | --- |
-| Whole words | 1,750,000 |
-| Characters | 3,000 |
-| BPE | 63,000 |
+<Bars data="Whole words: 100 | BPE: 112 | Characters: 550" unit=" million tokens" caption="Numbers from the translation paper." />
 
-BPE gets nearly the short text of words with a small list. Best of both.
+## How is a new word cut?
 
-### Step 2: learning the glue
+Training saves the list of glue steps, in order. Say our text had hug, pug, pun, bun and hugs.
 
-Split every word into characters. The paper adds an end-of-word mark so the spaces can be put back later, and pairs never cross word boundaries. Then repeat:
+The first four steps are `u+g`, `u+n`, `h+ug` and `p+un`.
 
-<Loop steps="Count every neighbouring pair -> Glue the most frequent one -> Write that merge down" caption="Stop after the number of merges you chose. That number is the only setting." />
-
-Toy text (ours): hug 10 times, pug 5, pun 12, bun 4, hugs 5. (End marks left out.)
-
-<Stepper nodes="Start | Merge 1 | Merge 2 | Merge 3 | Merge 4" steps="All letters. The pair u g shows up 10+5+5 = 20 times, more than any other: 0 | Glue u+g into ug. Now u n is the champ with 12+4 = 16: 1 | Glue u+n into un. Now h ug leads with 10+5 = 15: 2 | Glue h+ug into hug. Next up is p un with 12: 3 | Glue p+un into pun. Done: 4" caption="Four merges. The ordered merge list is what training produces." />
-
-The merge list: `u+g`, `u+n`, `h+ug`, `p+un`.
-
-### Step 3: cutting a brand new word
-
-No more counting. Write the word as letters and replay the merges **in the same order**.
+For a new word, you don't count anything. You just replay these steps in the same order, since later steps build on earlier ones.
 
 <Tabs>
 <Tab label="bugs">
@@ -83,60 +71,51 @@ No more counting. Write the word as letters and replay the merges **in the same 
 </Tab>
 </Tabs>
 
-"gun" never appeared in the toy text, yet it splits into known pieces. Order matters, because later merges build on earlier ones.
+"gun" was never in the text, but it still splits into known pieces.
 
-<Quiz question="With the same four merges, how is the word hug cut?" options="h, u, g | h, ug | hug" answer="3">
-First u+g makes ug, then h+ug makes hug.
+<Quiz question="With the same four steps, how is the word hug cut?" options="h, u, g | h, ug | hug" answer="3">
+First u+g makes ug. Then h+ug makes hug.
 </Quiz>
 
-### Step 4: bytes instead of characters
+## What are bytes for?
 
-Computers store text as **bytes**, numbers from 0 to 255. The letter `é`, for example, is two of them in the common UTF-8 format (195 and 169).
+Computers store text as **bytes**. A byte is a number from 0 to 255.
 
-The GPT-2 paper notes that starting from every Unicode character would mean over 130,000 symbols, huge next to the 32,000 to 64,000 token lists usually used with BPE. Start from bytes instead:
+GPT-2 starts from these 256 bytes instead of characters. Any text in any language can be written in bytes.
+
+So no character is ever unknown.
 
 <Stats>
 <Stat value="256" label="starting symbols with bytes" />
-<Stat value="50,257" label="tokens in the GPT-2 vocabulary" tone="blue" />
+<Stat value="50,257" label="tokens in the GPT-2 list" tone="blue" />
 </Stats>
 
-Any text in any language can be written in bytes, so no character is ever unknown.
-
-One extra rule: plain byte BPE would learn `dog.`, `dog!` and `dog?` as separate versions of one word. So GPT-2 blocks merges across kinds of characters (letters, punctuation and so on), with an exception for spaces.
-
-### Step 5: so, about that strawberry
+## So why is strawberry hard?
 
 This part is our explanation. Neither paper tests letter counting.
 
-The numbers for `straw` and `berry` don't contain letters. To count R's, the model has to have learned from its training text how each piece is spelled. It's less a counting problem than a *reading* problem. How a word gets cut depends on the tokenizer.
+The numbers for `straw` and `berry` contain no letters. The model must have learned each piece's spelling from training text.
 
-## What the paper found
+## Did BPE help translation?
 
-Sennrich et al. compared BPE with a word-level model that looks up unknown words in a dictionary (**WDict**). **BLEU** is an automatic translation score, higher is better. **Ens-8** means 8 models working together. **F1** is another score, from 0 to 100, for how well single words come out. Here it is measured on rare words, using the 8 models.
+The first paper tested BPE on translation. An older method looked up unknown words in a dictionary.
 
-| English to German | BLEU single | BLEU ens-8 | F1, rare words |
-| --- | --- | --- | --- |
-| WDict (baseline) | 22.0 | 24.2 | 36.8 |
-| BPE, separate 60k lists | 21.5 | 24.5 | 40.9 |
-| BPE, joint 90k list | 22.8 | 24.7 | 41.8 |
+Combined BPE models scored a little higher than that older method. BPE also did better on rare words.
 
-**Joint** means merges are learned from both languages together, so they get cut more consistently. For English to Russian, ens-8 BLEU went 22.8 (WDict), 23.6 (BPE), 24.1 (joint). Across the tests, the subword ensembles beat the baseline by 0.3 to 1.3 BLEU.
+It didn't win everything. On German words never seen in training, the dictionary did better.
 
-So BPE helps with rare words. It isn't best at everything. On German words never seen in training, the dictionary baseline did better (36.8 vs 33.6 for joint BPE). And the best German ens-8 BLEU, 25.3, came from a different method: character pairs plus a list of 50,000 whole words.
+## What should you remember?
 
-## What to be careful about
-
-- **The first paper is about translation, not chatbots.** GPT-2 applied the idea to bytes, but later designs aren't tested there.
-- **Unknown pieces can still happen.** With character BPE, those are characters never seen in training, or small pieces that in training only ever appeared inside a bigger one. Byte-level BPE removes the unseen-character case.
-- **BPE is greedy.** It grabs the top pair each time, without planning for the best list overall. GPT-2 added its character-kind rule partly to deal with that.
-- **A token is not a word.** Count with the tokenizer of the model you actually use.
+- The first paper studied translation, not chatbots.
+- BPE takes the top pair each time. It doesn't plan the best overall list.
+- A token is not a word. Count with your model's own tokenizer.
 
 <Takeaways>
-- A tokenizer turns text into numbers. The model gets the numbers, not the letters.
-- BPE learns by gluing the most frequent neighbouring pair, again and again.
-- New text is cut by replaying those merges in order.
-- Starting from 256 bytes means any text can be written.
-- Letter counting is hard because a piece's number has no letters inside.
+
+- The model gets numbers for pieces, not letters.
+- BPE learns by gluing the most common pair, again and again.
+- New text is cut by replaying those steps in order.
+
 </Takeaways>
 
 ## Sources

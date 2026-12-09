@@ -1,88 +1,85 @@
 ---
-title: "You hit delete. So where did it go?"
-summary: "Delete mostly means \"stop pointing at this\", not \"destroy this\". Follow your data through disks, SSDs and databases to see when it really goes."
+title: "You press delete. Where does it go?"
+summary: "Delete mostly means \"stop pointing at this\", not \"destroy this\". See what happens on disks and in databases."
 publishedAt: "2026-11-10T09:00:00.000Z"
 image: "/images/diagrams/delete-never-deletes.svg"
 tag: "Databases"
 status: "published"
 ---
 
-**When you press delete, where does your photo actually go?**
+**When you press delete, where does your photo go?**
 
-Mostly, nowhere. Not yet. **Delete usually means "stop pointing at this", not "destroy this".** Let's follow your data down and see.
+Mostly nowhere, at first. **Delete usually means "stop pointing at this", not "destroy this".**
 
-## Your files: the name goes first
-
-A **file system** is the part of your computer that remembers file names and where each file's bytes sit on the disk.
+## Files: the name goes first
 
 <Analogy title="Think of a library">
-The catalogue card says which shelf the book is on. Bin the card, and the book is still sitting there. Nobody's looking for it, that's all.
+A card says which shelf holds the book. Throw away the card. The book is still on the shelf.
 </Analogy>
 
-On Linux the delete call is literally named `unlink`. Its manual says it "deletes a name". If that was the last name and no program has the file open, the space becomes **available for reuse**. Not wiped. Reusable.
+Your computer keeps cards like that. They say where each file sits on disk. This card system is the **file system**.
+
+On Linux, the delete call is named `unlink`. It deletes a name.
+
+Was it the last name? Is no program using the file? Then the space can be **used again**. It isn't wiped.
 
 <BeforeAfter before="photo.jpg → bytes on disk" after="(no name) → same bytes, waiting to be written over" beforeLabel="Before delete" afterLabel="After delete" />
 
-(And if a program still has the file open, even the space stays taken. That's why deleting a huge log sometimes frees nothing.)
+## SSDs: a hint
 
-## SSDs: a polite hint
+Many laptops use an **SSD**, which stores data on flash chips. Flash can't write directly over old data, so the space must be cleared first.
 
-Your laptop probably uses an **SSD**, storage made of flash chips. Flash can't scribble over old data in place, so the SSD has to clear space before reusing it.
+Your system can send a message called **TRIM**, meaning "I'm not using these blocks now". The SSD cleans them later.
 
-To help, the system can send **TRIM**, a message that says "I'm not using these blocks anymore". The SSD cleans them up on its own time.
+TRIM may not be sent at once. It depends on the setup.
 
-When is TRIM sent? Depends on the setup. Linux's ext4 file system, for one, doesn't send it at the moment of deletion by default. A scheduled tool called `fstrim` can do it in batches instead.
+## Databases: mark now, clean later
 
-## Databases: mark now, sweep later
+Here's what the PostgreSQL database does.
 
-Surely a database actually deletes? Click through what PostgreSQL does.
+<Stepper nodes="You | The row | An older query | VACUUM" steps="You run DELETE: 0,1 | The row is marked as old. It's still on disk: 1 | A query that started earlier can still read it: 1,2 | Later, VACUUM marks the space as reusable: 1,3" caption="Simplified from the PostgreSQL docs." />
 
-<Stepper nodes="You | The row | An older query | VACUUM" steps="You run DELETE: 0,1 | The row is marked as old. It's still on disk: 1 | A query that started earlier can still read it: 1,2 | Later, a cleaner called VACUUM marks the space as reusable: 1,3" caption="Simplified from the PostgreSQL docs." />
+Why wait? Someone may still be reading that row.
 
-Why keep it? Because someone might be halfway through reading it. Yanking a row out from under them would be rude (and wrong).
+The cleaner is called **VACUUM**. It usually doesn't shrink the file. It frees room inside it for new rows.
 
-And **VACUUM** usually doesn't shrink the file. It just frees room inside it for new rows.
+## Delete by writing
 
-## Tombstones: deleting by writing
+Some databases, like Cassandra, never edit their files. They only write new ones.
 
-This one's my favourite. Databases like Cassandra never edit their files on disk. They only write new ones.
+So to delete something, they write a new record saying "this is dead". That record is called a **tombstone**.
 
-So how do you delete something you can't edit? You **write more**: a little note saying "this is dead". It's called a **tombstone**.
+Later, **compaction** merges old files into new ones and leaves the dead data behind.
 
-<Loop steps="You delete -> A tombstone is written -> It waits -> Compaction throws both away" caption="Compaction means merging old files into new ones and dropping the junk." />
-
-Yes, deleting temporarily uses *more* space.
-
-By default Cassandra keeps a tombstone for at least **10 days**. Lazy? Nope. Your data lives on several machines. Say one is offline when you delete.
+By default, Cassandra keeps a tombstone for at least **10 days**. Why so long? Your data is on several machines. One may be offline when you delete.
 
 <Tabs>
 <Tab label="Tombstone kept">
-The sleepy machine wakes up with the old photo. Others show it the tombstone. "That was deleted, mate." It deletes its copy. 
+The offline machine returns with the old photo. Others show it the tombstone. It deletes its copy.
 </Tab>
-<Tab label="Tombstone thrown away too early">
-The sleepy machine wakes up with the old photo. Others have no photo and no note. It looks like *they* missed something, so repair copies it back. Your deleted photo returns as a **zombie**.
+<Tab label="Tombstone removed too early">
+The offline machine returns with the old photo. Others have no photo and no note. Repair copies the photo back. This returned data is called a **zombie**.
 </Tab>
 </Tabs>
 
-So that machine has to be back and repaired before the tombstone expires.
+So that machine must return and be repaired before the tombstone expires.
 
-## Now count the copies
+## Count the copies
 
-Back to your photo and its caption. In a typical app, how many places might hold them?
+An app may keep your photo and its details in many places.
 
-<Layers items="The main database | Replicas (live copies on other machines) | Tombstones and dead rows awaiting cleanup | Logs | Backups | Blocks on the SSD" caption="Your DELETE speaks directly to the top one. The rest catch up on their own schedules, or need their own cleanup." />
+<Layers items="The main database | Replicas (live copies on other machines) | Dead rows and tombstones | Logs | Backups | Blocks on the SSD" caption="Your DELETE speaks to the top one. The rest clean up later, or need their own cleanup." />
 
-This gets serious with laws like the EU's **GDPR**. Article 17, the "right to erasure", says personal data must be erased "without undue delay" when certain conditions apply. One SQL command won't cover that list above. Teams need to know every place data goes, and how long each takes to forget.
+This matters for laws like the EU's **GDPR**. Its Article 17 says personal data must be erased "without undue delay" in certain cases.
+
+One database command doesn't cover that whole list. Teams must know every place data goes.
 
 <Quiz question="You run DELETE on a row in PostgreSQL. What happens right away?" options="The bytes are overwritten with zeros | The row is marked dead and cleaned up later | The database file gets smaller" answer="2">
-The row sticks around until no query can need it and VACUUM comes by.
+The row stays until no query needs it and VACUUM comes.
 </Quiz>
 
-So when something says "deleted", read it as "cleanup started". And if it's truly secret, ask where else it went.
-
 <Takeaways>
-- Deleting a file removes its name. The bytes wait to be overwritten.
-- Databases mark rows dead, or write tombstones, and clean up later.
-- The waiting is on purpose: readers and offline copies need it.
-- Really erasing something means chasing every copy.
+- Deleting a file removes its name. The bytes wait to be written over.
+- Databases mark data as dead and clean it later.
+- To truly erase something, find every copy.
 </Takeaways>

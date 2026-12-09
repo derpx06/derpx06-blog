@@ -1,6 +1,6 @@
 ---
-title: "How one bad deploy lost $460 million in 45 minutes"
-summary: "One server missed an update, an old switch woke up dead code, and nobody had a stop button. The story of Knight Capital, step by step."
+title: "How one bad update lost $460 million in 45 minutes"
+summary: "One server missed an update, an old switch woke up old code, and there was no clear way to stop it."
 publishedAt: "2026-11-13T09:00:00.000Z"
 image: "/images/diagrams/knight-capital-45-minutes.svg"
 tag: "Postmortems"
@@ -9,11 +9,11 @@ status: "published"
 
 **How can a company lose over $460 million in 45 minutes without being hacked?**
 
-No attacker. No crash. The software did what it was told. So who told it, and why could nobody make it stop?
+No attacker. No crash. The software did what it was told.
 
-## The setup
+## What happened
 
-On **1 August 2012**, Knight Capital's software started buying and selling shares and wouldn't stop.
+On **1 August 2012**, Knight Capital's software kept buying and selling shares.
 
 <Stats>
 <Stat value="212" label="small customer orders came in" tone="blue" />
@@ -21,88 +21,65 @@ On **1 August 2012**, Knight Capital's software started buying and selling share
 <Stat value="$460M+" label="lost" tone="pink" />
 </Stats>
 
-The US market regulator, the SEC, later wrote an official order about it. Everything here comes from that. (Knight settled without admitting or denying the findings.)
+The US market regulator, the SEC, wrote an order about it. This story comes from that order. Knight settled without admitting or denying the findings.
 
-Knight handled share orders for other firms. The program that sent those orders to the stock markets is called a **router**. It took one customer order (the "parent") and chopped it into smaller **child orders**.
+Knight used a program called a **router** to send orders to the stock markets. It cut each big order into small **child orders**. It ran on **8 servers**.
 
-The router ran on **8 servers**. The New York Stock Exchange was launching a new program that day, so Knight wrote new code for it.
+## An old switch got a new job
 
-## Trap 1: an old switch with a new job
+The router still had old code called **Power Peg**. Knight stopped using it in 2003. But it could still run.
 
-Inside the router sat some ancient code called **Power Peg**. Knight had stopped using it in 2003. But it was still there, and still callable.
+Picture a wall switch that once ran an old heater. You now use it for a fan.
 
-The new code was meant to replace it. And it **reused the same flag** (an on/off switch in the code) that used to turn Power Peg on.
+Knight did that in code. The new code reused Power Peg's old on/off switch, called a **flag**.
 
-<Analogy title="Think of it like a wall switch">
-This switch used to run an old heater. You relabel it "fan". Works great, unless one room still has the heater plugged in.
-</Analogy>
+## One server was missed
 
-## Trap 2: seven out of eight
+A technician copied the new code to the servers. One server was missed. Nobody was required to check.
 
-Starting 27 July, the new code was copied out in stages. A technician missed **one server**. No second person checked, and no written rule said anyone had to.
+<BeforeAfter before="Flag on = run the new code" after="Flag on = run old Power Peg" beforeLabel="Servers 1 to 7" afterLabel="Server 8" caption="Same signal, two meanings." />
 
-<BeforeAfter before="Flag on = run the new code" after="Flag on = wake up Power Peg" beforeLabel="Servers 1 to 7" afterLabel="Server 8" caption="Same signal, two meanings." />
+## The old code couldn't stop
 
-## Trap 3: the code that forgot how to stop
+Power Peg once counted the shares it had bought. When the order was full, it stopped.
 
-Here's the wild part. Power Peg used to keep count: *how many shares have I bought for this order?* When the order was full, it stopped.
+In 2005, Knight moved that counting step elsewhere. Nobody tested Power Peg again.
 
-In 2005, Knight moved that counting step somewhere else in the router. Nobody retested Power Peg. Why would you? It was dead code.
+<Stepper nodes="Customer order | Server 8 | Stock market" steps="An order arrives with the flag on: 0 | Server 8 has old code, so Power Peg wakes up: 1 | Power Peg sends a child order: 1,2 | The trade happens. The order should be done: 2 | Nothing tells Power Peg, so it keeps sending more: 1,2" caption="Simplified from the SEC's account." />
 
-So when it woke up in 2012, it couldn't count. Follow one order:
+## Nobody read the warnings
 
-<Stepper nodes="Customer order | Server 8 | Stock market" steps="An order arrives with the flag switched on: 0 | Server 8 has the old code, so the flag wakes Power Peg: 1 | Power Peg sends a child order: 1,2 | The trade happens. The order should be done now: 2 | But nothing tells Power Peg, so it sends another. And another. And another: 1,2" caption="Simplified from the SEC's account." />
+From about **8:01 a.m.**, a system emailed staff an error: **"Power Peg disabled"**. It sent **97** emails before the market opened at 9:30.
 
-One part of Knight's system *did* know the orders were filled. It just never told the router.
+They weren't designed as alerts. People generally didn't read them.
 
-## The warnings nobody read
+## There was no stop button
 
-Starting around **8:01 a.m.**, before the market even opened, an internal system emailed staff an error that said **"Power Peg disabled"**. It sent **97** of them before 9:30.
+Senior staff could see shares piling up in one account. That account had a **$2 million limit**. But the limit couldn't block orders.
 
-They weren't designed to be alerts, and people generally didn't read them. Ninety minutes of head start, sitting in inboxes.
+Knight had no steps written for stopping the router. So engineers searched for the problem while it kept running.
 
-## No stop button
+Then they removed the new code from the seven good servers. But orders still arrived with the flag on.
 
-The market opened and money started flying. Senior staff could *see* positions piling up in a holding account. That account even had a **$2 million limit**. But the limit wasn't wired to anything that could block orders.
+So those seven servers also ran Power Peg. Going back to older code is called a **rollback**. **This one made things worse.**
 
-Knight also had no procedure to halt the router when it misbehaved, and no incident playbook. So engineers debugged live while it kept firing.
+In the end, Knight held a huge pile of unwanted trades. Getting out of them caused the loss. The SEC also fined Knight **$12 million**.
 
-Then came the fix. They removed the new code from the seven healthy servers. Reasonable guess, right? The new code is the new thing!
+## What should you do?
 
-Nope. Orders were still arriving with the flag on. Now those seven servers woke up Power Peg too. **The rollback made it worse.**
-
-When it finally stopped, Knight was stuck holding a mountain of shares it never wanted, and had to eat the loss getting out.
-
-<Bars data="Shares bought and left holding: 3.5 | Shares sold without owning them: 3.15 | Money actually lost: 0.46" unit=" billion $" caption="What Knight was left with (net), and the final loss, from the SEC order." />
-
-The SEC also fined Knight **$12 million** and required an outside review of its controls.
-
-## Okay, so what do *you* do?
-
-<Quiz question="Your deploy is going wrong in production. What should you check before rolling back?" options="Nothing, rolling back is always safe | What the old code will do with the data and flags that exist right now | Whether the new code has enough comments" answer="2">
-A rollback is just another deploy. Knight's put old behaviour in front of a live new flag.
+<Quiz question="Your update is going wrong. What should you check before rolling back?" options="Nothing, rolling back is always safe | What the old code will do with the current data and flags | Whether the new code has enough comments" answer="2">
+A rollback is also a change. Knight's rollback put old code in front of a live new flag.
 </Quiz>
 
-<Compare>
-<Pros title="Do this">
-- Delete dead code. Don't let it nap.
-- New feature, new flag.
-- Let a script confirm every server runs the same version.
+- Delete code you don't use.
+- Give a new feature a new flag.
+- Use a script to check every server.
 - Build the stop switch before you need it.
-</Pros>
-<Cons title="Knight had">
-- Unused code still live.
-- A recycled flag.
-- One server nobody checked.
-- Limits that couldn't block anything.
-</Cons>
-</Compare>
 
-Even on a side project, ask yourself one question before you ship: *if this goes crazy right now, what do I press?*
+Before you release anything, ask: if this goes wrong, what do I press?
 
 <Takeaways>
-- Never give an old flag a new meaning while old code can still hear it.
-- Check that every server actually got the update.
-- A warning nobody reads isn't a warning.
-- Have a tested way to stop. A panicked rollback can make things worse.
+- Don't reuse an old flag while old code can still read it.
+- Check that every server got the update.
+- Have a tested way to stop.
 </Takeaways>

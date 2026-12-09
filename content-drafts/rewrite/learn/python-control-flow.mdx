@@ -1,17 +1,17 @@
 ---
-title: "Making decisions, loops and functions"
-summary: "if, for, while, functions and errors, using one coffee shop all the way through."
+title: "Decisions, loops and functions"
+summary: "if, for, while, functions and errors, all at one chai stall."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**How does a program decide what to do next, and what stops it falling over on bad input?**
+**How does a program decide what to do next?**
 
-Setting a price, going through a queue of orders, coping when someone types "two" instead of 2: that is most of programming, right there.
+Picture a chai stall. You give a discount for big orders, and you serve the queue one by one.
 
-## Decide
+## Decide with if
 
 ```python
 cups = 3
@@ -26,118 +26,100 @@ else:
 print(discount)   # 10
 ```
 
-Python checks from the top and takes the **first** match. `elif` means "else, if". Each question is either `True` or `False`.
+Python checks from the top. It takes the **first** true one. `elif` means "else, if".
 
 | Symbol | Meaning |
 | --- | --- |
-| `==` `!=` | equal, not equal (a single `=` stores a value) |
-| `>` `>=` `<` `<=` | bigger, bigger or equal, smaller, smaller or equal |
-| `+=` `-=` | add to, or subtract from, a variable |
-| `%` | remainder after dividing: `7 % 2` is `1` |
+| `==` `!=` | equal, not equal |
+| `>=` `<=` | at least, at most |
+| `+=` `-=` | add to, take away from |
 
-For a tiny choice, there is a one-line form:
+One `=` stores a value. Two `==` compare values.
 
-```python
-word = "cup" if cups == 1 else "cups"
-print(cups, word)   # 3 cups
-```
+## Repeat with loops
 
-## Repeat
-
-A `for` loop goes through items, one per turn. `continue` skips to the next one. `break` leaves the loop.
+A `for` loop takes one item per turn. `continue` skips to the next item. `break` stops the loop.
 
 ```python
-for order in ["latte", "", "mocha", "STOP", "tea"]:
+for order in ["masala", "", "ginger", "STOP", "lemon"]:
     if not order:
         continue          # blank, skip it
     if order == "STOP":
         break             # closing time
-    print(order)          # latte, then mocha
+    print(order)          # masala, then ginger
 ```
 
-<Stepper nodes="Next order | Blank? | STOP? | Make it" steps="latte is not blank and not STOP, so make it: 0,3 | The empty one is blank, so continue to the next: 0,1 | mocha gets made: 0,3 | STOP triggers break and the loop ends: 0,2 | tea is never looked at: 2" caption="Click through the queue." />
+<Stepper nodes="Next order | Blank? | STOP? | Make it" steps="masala is fine, so make it: 0,3 | The empty one is blank, so skip it: 0,1 | ginger gets made: 0,3 | STOP ends the loop: 0,2 | lemon is never looked at: 2" caption="Click through the queue." />
 
-A `while` loop repeats as long as its question is `True`. Use it when you do not know how many turns you need:
+A `while` loop repeats while something stays true.
 
 ```python
-beans = 50
+milk = 500
 made = 0
-while beans >= 18:
-    beans -= 18
+while milk >= 150:
+    milk -= 150
     made += 1
-print(made, beans)   # 2 14
+print(made, milk)   # 3 50
 ```
 
-## What counts as false
-
-`if not order` worked because an empty string counts as **false**. So do these:
-
-<Compare>
-<Cons title="Falsy">
-`False`, `None`, `0`, `0.0`, `""`, and empty collections: `[]` (list), `{}` (dictionary), `set()` (set). Lessons on those are coming.
-</Cons>
-<Pros title="Truthy">
-Almost everything else, including `"0"`, `"False"` and `[0]`
-</Pros>
-</Compare>
-
-`None` means "no value". Test for it with `is None`, because `0` is also falsy but is a real value.
+Why did `not order` work? Empty text counts as false. So do `0`, `None` and empty lists.
 
 ## Functions
 
-A **function** is a named block you can run again. It takes inputs (called **arguments**) and can `return` an output. The text in triple quotes is a note describing the function.
+You don't want to write the same steps again and again. So you name them once, as a **function**. Its inputs are **arguments**, and `return` gives back the answer.
 
 ```python
-def price(cups, each=3.0):
-    """Total price of an order."""
+def price(cups, each=10):
     return cups * each
 
-print(price(2))             # 6.0
-print(price(2, each=4.5))   # 9.0
+print(price(2))            # 20
+print(price(2, each=15))   # 30
 ```
 
-`each=3.0` is a **default**, used when you leave it out. One famous trap: do not use a list or dictionary as a default. (`append` adds an item to the end of a list.)
+`each=10` is a **default**. Python uses it when you give nothing.
+
+Here's a famous trap. `append` adds an item to the end of a list.
 
 ```python
-def add(item, basket=[]):
-    basket.append(item)
-    return basket
+def add(item, tray=[]):
+    tray.append(item)
+    return tray
 
-print(add("latte"))   # ['latte']
-print(add("tea"))     # ['latte', 'tea']
+print(add("chai"))      # ['chai']
+print(add("samosa"))    # ['chai', 'samosa']
 ```
 
-The default list is created once and reused. Write `basket=None`, then make a new list inside.
+The second call remembers the first. Python makes the default list once, when it reads `def`, and reuses it. So write `tray=None`, then make a new list inside.
 
 ## When things go wrong
 
-An **exception** is Python's way of saying "I cannot do that". Catch the ones you expect.
+`int("two")` makes no sense to Python, so it stops with an error called an **exception**. You can catch it.
 
 ```python
 for text in ["2", "two"]:
     try:
-        print(price(int(text)))      # 6.0 for the first
+        print(price(int(text)))      # 20 for the first
     except ValueError:
         print("not a number", text)  # not a number two
 ```
 
-<Flow steps="try the risky line -> it raises ValueError -> except runs -> the program carries on" />
+<Flow steps="try the risky line -> ValueError -> except runs -> program carries on" />
 
 ## Try it
 
-Write `label(cups)` that returns `"none"` for 0, `"small order"` for 1 to 4, and `"big order"` for 5 or more.
+Write `label(cups)`. Return `"none"` for 0, `"small"` for 1 to 4, else `"big"`.
 
 <Accordion title="One answer">
 
-`sep=", "` tells `print` what to put between the values.
-
 ```python
 def label(cups):
-    if not cups:
+    if cups == 0:
         return "none"
-    return "big order" if cups >= 5 else "small order"
+    if cups < 5:
+        return "small"
+    return "big"
 
-print(label(0), label(2), label(7), sep=", ")   # none, small order, big order
+print(label(0), label(2), label(7))   # none small big
 ```
 
 </Accordion>

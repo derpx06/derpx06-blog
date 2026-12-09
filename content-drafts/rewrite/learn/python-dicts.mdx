@@ -1,60 +1,52 @@
 ---
-title: "Dictionaries, defaultdict and Counter"
-summary: "Look things up by name instead of position, and count them without the boilerplate."
+title: "Dictionaries and Counter"
+summary: "Find things by name, not position. Then count them with almost no work."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**How do you find one phone number among thousands without checking them one by one?**
+**How does your phone find one contact without reading every name?**
 
-You do not read your contacts from the top, counting. You jump to "Priya". A **dictionary** does that. It maps a **key** (the name) to a **value** (the number).
+You look for "Priya", not "contact number 212". A **dictionary** works like that: you give a name, called the **key**, and get its **value**.
 
 ## The basics
 
 ```python
-ages = {"Priya": 31, "Sam": 27}
-print(ages["Priya"])    # 31
+ages = {"Priya": 19, "Arjun": 20}
+print(ages["Priya"])    # 19
 
-ages["Sam"] = 28        # replace
-ages["Lee"] = 40        # add
+ages["Arjun"] = 21      # replace
+ages["Zoya"] = 18       # add
 print(len(ages))        # 3
-print("Lee" in ages)    # True, checks keys
+print("Zoya" in ages)   # True, it checks keys
 ```
 
-| Key | Value |
-| --- | --- |
-| Priya | 31 |
-| Sam | 28 |
-| Lee | 40 |
-
-Finding a key stays fast even with millions of entries, because Python jumps to it using a **hash**, a number computed from the key. That is why keys must be things that cannot change: strings, numbers, tuples of those. Not lists.
+Python works out where to look from the key itself, so it stays fast in huge dictionaries. That's also why a key must not change. Text, numbers and simple tuples work; lists don't.
 
 ## Missing keys
 
-`ages["Zoe"]` raises a `KeyError`. When missing is normal, use `get`:
+`ages["Sam"]` gives a `KeyError`. Use `get` when a key may be missing.
 
 ```python
-print(ages.get("Zoe"))      # None
-print(ages.get("Zoe", 0))   # 0
+print(ages.get("Sam"))      # None
+print(ages.get("Sam", 0))   # 0
 ```
 
-## Looping
+## Loop over it
 
 ```python
 for name, age in ages.items():
-    print(name, age)        # Priya 31, Sam 28, Lee 40
+    print(name, age)        # Priya 19, Arjun 21, Zoya 18
 ```
 
-`.items()` hands you (key, value) tuples, which the loop unpacks into `name` and `age`. You also have `.keys()` and `.values()`. Dictionaries keep the order you inserted things.
+`.items()` gives pairs. The loop unpacks each pair. The order is the order you added things.
 
-## Counting, three ways
-
-Say you have votes for lunch.
+## Count the lunch votes
 
 ```python
-votes = ["pizza", "dosa", "pizza", "ramen", "pizza", "dosa"]
+votes = ["biryani", "dosa", "biryani", "poha", "biryani", "dosa"]
 ```
 
 <Tabs>
@@ -64,19 +56,7 @@ votes = ["pizza", "dosa", "pizza", "ramen", "pizza", "dosa"]
 counts = {}
 for food in votes:
     counts[food] = counts.get(food, 0) + 1
-print(counts)   # {'pizza': 3, 'dosa': 2, 'ramen': 1}
-```
-
-</Tab>
-<Tab label="defaultdict">
-
-```python
-from collections import defaultdict
-
-counts = defaultdict(int)   # missing keys start at int(), which is 0
-for food in votes:
-    counts[food] += 1
-print(dict(counts))   # {'pizza': 3, 'dosa': 2, 'ramen': 1}
+print(counts)   # {'biryani': 3, 'dosa': 2, 'poha': 1}
 ```
 
 </Tab>
@@ -86,45 +66,35 @@ print(dict(counts))   # {'pizza': 3, 'dosa': 2, 'ramen': 1}
 from collections import Counter
 
 counts = Counter(votes)
-print(counts.most_common(2))   # [('pizza', 3), ('dosa', 2)]
+print(counts.most_common(2))   # [('biryani', 3), ('dosa', 2)]
 ```
 
 </Tab>
 </Tabs>
 
-<Bars data="pizza: 3 | dosa: 2 | ramen: 1" unit=" votes" caption="What the Counter holds." />
+<Bars data="biryani: 3 | dosa: 2 | poha: 1" unit=" votes" caption="Biryani gets the most votes." />
 
-## Grouping
+## Make groups
 
-`defaultdict(list)` starts every new key with an empty list. Great for making piles. `food[0]` is the first letter, because strings are indexed like lists.
+`defaultdict(list)` gives every new key an empty list. `food[0]` is the first letter.
 
 ```python
 from collections import defaultdict
 
-by_letter = defaultdict(list)
-for food in ["pizza", "dosa", "pasta"]:
-    by_letter[food[0]].append(food)
+groups = defaultdict(list)
+for food in ["poha", "dosa", "paratha"]:
+    groups[food[0]].append(food)
 
-print(dict(by_letter))   # {'p': ['pizza', 'pasta'], 'd': ['dosa']}
+print(dict(groups))   # {'p': ['poha', 'paratha'], 'd': ['dosa']}
 ```
 
-<Stepper nodes="pizza | dosa | pasta | pile p | pile d" steps="pizza starts a new pile for p: 0,3 | dosa starts a new pile for d: 1,4 | pasta joins the existing p pile: 2,3" />
+<Stepper nodes="poha | dosa | paratha | pile p | pile d" steps="poha starts a pile for p: 0,3 | dosa starts a pile for d: 1,4 | paratha joins the p pile: 2,3" />
 
-One catch: just **reading** a missing key in a `defaultdict` creates it. Use `in` or `get` when you only want to look.
-
-## Merge two
-
-```python
-defaults = {"size": "M", "milk": "oat"}
-choice = {"size": "L"}
-print(defaults | choice)   # {'size': 'L', 'milk': 'oat'}
-```
-
-The right side wins. This needs Python 3.9 or newer.
+Careful. Just **reading** a missing key in a `defaultdict` creates it.
 
 ## Try it
 
-Count the letters in `"banana"` and print the most common one.
+Which letter appears most in `"banana"`?
 
 <Accordion title="One answer">
 

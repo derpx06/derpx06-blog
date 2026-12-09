@@ -7,141 +7,100 @@ tag: "Inference"
 status: "published"
 ---
 
-**A model has to write word 1 before word 2. So how can it produce several words in one step?**
+**A model must write word 1 before word 2. So how can it get several words at once?**
 
-A language model writes one **token** (a word or word piece) at a time, and each token needs a full run of the model. The trick: *guess* ahead, then check.
+A language model writes your answer one **token** (a word or word piece) at a time.
+
+Each token needs a full run of the model. The trick is to guess ahead, then check.
 
 <Definition term="Paper">
 **Fast Inference from Transformers via Speculative Decoding.** Yaniv Leviathan, Matan Kalman, Yossi Matias (Google Research). ICML 2023. [arXiv:2211.17192](https://arxiv.org/abs/2211.17192). A team at DeepMind, Chen et al., published the same idea independently: [arXiv:2302.01318](https://arxiv.org/abs/2302.01318).
 </Definition>
 
-## The idea in one sentence
+## The idea
 
-A small, fast **draft** model guesses the next few tokens, and the big **target** model checks all the guesses in one run, keeping the ones that pass a fair test.
+A small, fast **draft** model guesses the next few tokens.
 
-<Analogy title="Think of it like this">
-A junior writes the next few words. The boss reads them all in one glance, keeps the good start, and fixes the first one they don't buy.
+The big **target** model checks all the guesses in one run.
+
+<Analogy title="Like this">
+A junior writes the next few words. The boss reads them together and fixes the first bad one.
 </Analogy>
 
-The output follows exactly the same probabilities as the big model working alone. Nothing gets retrained.
+You get the same probabilities as with the big model alone, and nothing is retrained.
 
-<Loop steps="Draft guesses a few tokens -> Target checks them all at once -> Keep the good ones" />
+## Why is checking five so cheap?
 
-## How it works
+The chip must read the whole model from memory for each run. Often, this reading is the slow part.
 
-### Step 1: why checking five costs about the same as one
+So the chip has calculating power sitting idle. That's why checking five tokens takes about as long as one.
 
-To make a token, the chip has to read all the model's **weights** (the billions of numbers it is made of) out of memory. That is often limited by memory speed, not arithmetic. So the chip has spare calculating power sitting around, and checking five positions in one run takes about the same time as one.
+## What happens in one round?
 
-Two words: a **distribution** is a list of probabilities for every possible next token. **Autoregressive** means each token is picked using all the ones before it. The Greek letters below are just names: γ (gamma) is how many guesses, α (alpha) is how often a guess passes.
+<Stepper nodes="Draft model | Target model | Accept or reject | Output" steps="The draft writes a few guesses, one by one: 0 | The target checks all of them in one run: 1 | Go left to right, accepting or rejecting each guess: 2 | At the first rejection, pick a replacement and stop. If all pass, add one more token: 3" caption="Every round gives at least one token." />
 
-### Step 2: one round
+## What is the fair test?
 
-<Stepper nodes="Draft model | Target model | Accept or reject | Output" steps="The draft writes γ guesses, one by one (γ is a small number such as 4): 0 | The target reads the prompt plus all guesses in one run, and gives its own distribution at each spot, plus one after the last: 1 | Go left to right, accepting or rejecting each guess: 2 | Keep the accepted ones. At the first rejection, draw a replacement from the leftover distribution and stop. If all passed, add a bonus token from the target: 3" caption="One round gives between 1 and γ+1 tokens." />
+Each model gives each token a probability. Call the target's value $p$ and the draft's $q$.
 
-So you never get *nothing* from a round.
+- If $p$ is at least $q$, accept the token.
+- If $p$ is smaller, accept it with chance $p/q$.
 
-### Step 3: the fair test
+After a rejection, you pick from the tokens the draft rated too low.
 
-Call the target's probability for a token $p(x)$ and the draft's $q(x)$. (Chen et al. swap the two letters. Same rule.) The draft proposes $x$. Then:
+Why this rule? The draft suggests some tokens too often, so you turn some of those away. The replacements fill in what it suggested too rarely.
 
-- Target likes it at least as much ($p(x) \ge q(x)$)? Accept.
-- Target likes it less? Accept with chance $p(x)/q(x)$.
+Here is an example with our numbers.
 
-In one line: accept with probability $\min(1, p(x)/q(x))$.
+| Token | Target $p$ | Draft $q$ | Accept chance |
+| --- | --- | --- | --- |
+| A | 0.6 | 0.3 | 1 |
+| B | 0.3 | 0.5 | 0.6 |
+| C | 0.1 | 0.2 | 0.5 |
 
-Rejected? Draw a replacement from what's left over, the tokens the draft *undersold*:
+Overall, 0.3 of guesses are rejected. Only A was rated too low, so rejections become A.
 
-$$
-p'(x) = \frac{\max(0,\, p(x) - q(x))}{\sum_{x'} \max(0,\, p(x') - q(x'))}
-$$
+<Bars data="A: 0.6 | B: 0.3 | C: 0.1" caption="What comes out. It matches the target exactly, although the draft was far off." />
 
-Let's carry one example all the way through (our numbers). Three possible tokens:
-
-| Token | Target $p$ | Draft $q$ | Accept chance | Proposed *and* accepted |
-| --- | --- | --- | --- | --- |
-| A | 0.6 | 0.3 | 1 | 0.3 |
-| B | 0.3 | 0.5 | 0.6 | 0.3 |
-| C | 0.1 | 0.2 | 0.5 | 0.1 |
-
-Accepted overall: $0.7$. Rejected: $0.3$. Only A has leftover ($0.6 - 0.3$), so after any rejection you get A. Add it up:
-
-- A: $0.3 + 0.3 = 0.6$
-- B: $0.3 + 0 = 0.3$
-- C: $0.1 + 0 = 0.1$
-
-<Bars data="A: 0.6 | B: 0.3 | C: 0.1" caption="What actually comes out. Exactly the target's p, even though the draft was way off." />
-
-Wild, right? The draft's bad taste is completely cancelled.
-
-### Step 4: how many tokens per round?
-
-The **acceptance rate** $\alpha$ is the average chance a draft token passes (0.7 above). A draft closer to the target means a higher $\alpha$. The paper puts it as $\alpha = 1 - \mathbb{E}[D_{LK}(p, q)]$, where $D_{LK}$ measures how far apart the two distributions are (0 means identical) and $\mathbb{E}$ means "on average".
-
-If every guess passes with the same chance, the expected haul is:
-
-$$
-\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}
-$$
-
-With $\alpha = 0.7$ and $\gamma = 2$: you always get 1 token, a 2nd with chance 0.7, a 3rd with chance $0.7 \times 0.7$. So $1 + 0.7 + 0.49 = 2.19$ tokens per big-model run.
-
-### Step 5: the speed-up
-
-Let $c$ be the *time* of one draft run divided by the time of one target run. A round takes $\gamma c + 1$ target-runs, assuming the target checks all positions in no extra time. So:
-
-$$
-\text{speed-up} = \frac{1 - \alpha^{\gamma+1}}{(1 - \alpha)(\gamma c + 1)}
-$$
-
-Try $c = 0.1$, $\alpha = 0.8$, $\gamma = 4$. You get $3.36$ tokens for $1.4$ units of time, about $2.4$ times faster.
-
-<Bars data="α = 0.8: 2.40 | α = 0.6: 1.65 | α = 0.4: 1.18" unit="x" caption="Computed from the formula with γ = 4 and c = 0.1. Not measured." />
-
-Why not guess 100 ahead? A far guess only counts if every earlier one passed, but you pay for it every round. Here $\gamma = 8$ gives about $2.40$, no better than $\gamma = 4$.
-
-<Quiz question="The draft proposes a token with q = 0.5, and the target gives it p = 0.3. What happens?" options="Always rejected | Accepted with 60 percent chance | Always accepted" answer="2">
-Accept chance is p divided by q, so 0.3 / 0.5 = 0.6.
+<Quiz question="The draft gives a token q = 0.5. The target gives it p = 0.3. What happens?" options="Always rejected | Accepted with 60 percent chance | Always accepted" answer="2">
+The chance is p divided by q. So 0.3 / 0.5 = 0.6.
 </Quiz>
 
-## What the paper found
+## How much faster is it?
 
-Leviathan et al. used a model called T5-XXL (11 billion weights) on a TPU-v4 (Google's AI chip), one request at a time, against standard code (T5X), with smaller T5 drafts. Result: 2x to 3x faster with identical outputs.
+It depends on two things. How often do guesses pass? How cheap is the draft?
 
-| Task | Draft | Temp | $\gamma$ | $\alpha$ | Speed-up |
-| --- | --- | --- | --- | --- | --- |
-| English to German | T5-small | 0 | 7 | 0.75 | 3.4x |
-| English to German | T5-small | 1 | 7 | 0.62 | 2.6x |
-| English to German | T5-large | 0 | 7 | 0.82 | 1.7x |
-| Summarising (CNN/DM) | T5-small | 0 | 5 | 0.65 | 3.1x |
-| Summarising (CNN/DM) | T5-small | 1 | 5 | 0.53 | 2.3x |
+Guessing very far ahead doesn't help much. A far guess counts only if all earlier ones pass.
 
-**Temperature** 0 means always take the likeliest token, 1 means sample normally. Notice the tiny draft wins overall: it's right less often, but it's so cheap that it doesn't matter.
+Google researchers tested a model with 11 billion weights. Weights are the numbers inside a model.
 
-Chen et al. used Chinchilla (70 billion weights) with a 4 billion draft and 4 guesses. XSum is a summarising test. **Greedy** is the same idea as temperature 0, and **nucleus** samples only from the most likely tokens:
+They got 2x to 3x faster, with identical outputs. This was one request at a time, against standard code.
 
-| Benchmark | Sampling | Normal, per token | Speculative, per token | Speed-up |
-| --- | --- | --- | --- | --- |
-| XSum | Nucleus | 14.1 ms | 7.52 ms | 1.92x |
-| XSum | Greedy | 14.1 ms | 7.00 ms | 2.01x |
-| HumanEval (code) | Nucleus | 14.1 ms | 5.73 ms | 2.46x |
+DeepMind tested a 70 billion model with a 4 billion draft.
 
-Quality scores held. On XSum with greedy, the summary score (ROUGE-2, higher is better) was 0.157 normally and 0.156 with speculation. Code sped up most. The authors' hypothesis is a mix: code repeats common pieces, is often split into shorter tokens, and the temperature setting makes both models stick harder to their top choices.
+| Test | Speed-up |
+| --- | --- |
+| Summaries, most likely word each time | 2.01x |
+| Summaries, sampling | 1.92x |
+| Writing code, sampling | 2.46x |
 
-## What to be careful about
+Quality scores stayed about the same.
 
-- **You buy speed with extra arithmetic.** No spare compute, no benefit. In the paper's Table 1 (with $c = 0$), $\alpha = 0.8$ and $\gamma = 5$ gives $3.69\times$ the speed for $1.63\times$ the arithmetic.
-- **"Identical" means same probabilities,** not the same words every run. Sampling is still sampling. Chen et al. add that this holds up to the hardware's number rounding.
-- **$\alpha$ swings a lot.** Leviathan et al. saw 0.03 with a draft that ignores the earlier words entirely, and 0.89 with a 6 million weight draft for a small 97 million weight target.
-- **Both models need the same tokens,** since the rule compares their probabilities for the same token.
-- **The formula assumes every guess has equal odds.** Real text varies, so measure on your own data.
-- **A fast draft is not automatic.** Chen et al. found a small model spread over many chips loses time to communication, so they trained a wide one with only 8 layers (1.8 ms per token vs 14.1 ms).
+## What should you be careful about?
+
+- You buy speed with extra calculation. With no spare computing power, there's no gain.
+- "Identical" means the same probabilities, not the same words every run.
+- One team notes this holds up to the hardware's number rounding.
+- The pass rate changes a lot between drafts and tasks.
+- Both models must use the same tokens.
+- A small draft isn't always fast, so measure on your own setup.
 
 <Takeaways>
-- Making a token is often limited by memory speed, so checking several at once takes about the same time.
-- Draft guesses, target checks them all, first rejection gets replaced from the leftovers.
-- Accept with $\min(1, p/q)$ plus the leftover step, and you get exactly the target's distribution.
-- Speed-up depends on how often guesses pass and how cheap the draft is.
+
+- A draft guesses, and the target checks all guesses together.
+- The fair test keeps the target's probabilities.
+- Speed depends on good guesses and a cheap draft.
+
 </Takeaways>
 
 ## Sources

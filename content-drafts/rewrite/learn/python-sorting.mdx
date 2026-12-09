@@ -1,17 +1,17 @@
 ---
 title: "Sorting"
-summary: "Sort anything by any rule, and understand why ties keep their order."
+summary: "Sort by any rule you like, and see who wins a tie."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**When two players have the same score, who goes on top of the leaderboard?**
+**Two players have the same score. Who goes on top?**
 
-Python has a clear rule for this, and sorting a leaderboard comes almost for free.
+Python has a clear rule for this. Let's build a leaderboard.
 
-## Two ways
+## Two ways to sort
 
 ```python
 scores = [40, 10, 30]
@@ -25,29 +25,29 @@ print(scores)           # [10, 30, 40]
 
 <Compare>
 <Pros title="sorted(x)">
-Gives a new list. Works on any collection. The original stays.
+Gives a new list. The original stays as it was.
 </Pros>
 <Pros title="x.sort()">
-Rearranges the list itself. Returns `None`.
+Changes the list itself. Gives back None.
 </Pros>
 </Compare>
 
-That `None` catches everyone once:
+That `None` catches almost everyone once:
 
 ```python
 oops = [3, 1].sort()
 print(oops)   # None
 ```
 
-## Biggest first
+Want biggest first? Add `reverse=True`.
 
 ```python
 print(sorted([40, 10, 30], reverse=True))   # [40, 30, 10]
 ```
 
-## Sort by a rule
+## Sort by your own rule
 
-The `key` argument takes a function. Python calls it on each item and sorts by the answers. You hand over the name without `()`: `len` measures length, `str.lower` makes a lowercase copy of text.
+`key` takes a function. Python runs it on each item and sorts by the results. `len` gives length. `str.lower` makes text lowercase.
 
 ```python
 words = ["banana", "Cherry", "apple"]
@@ -57,55 +57,46 @@ print(sorted(words, key=str.lower))   # ['apple', 'banana', 'Cherry']
 print(sorted(words, key=len))         # ['apple', 'banana', 'Cherry']
 ```
 
-Capitals sort before small letters by default, which is why `Cherry` came first.
-
-<Flow steps="each item -> key function -> compare the keys -> return the original items in that order" caption="The key is only used for comparing. You get your items back unchanged." />
+Capital letters come before small ones. That's why `Cherry` jumped ahead.
 
 ## The leaderboard
 
 ```python
-players = [("Mia", 90), ("Raj", 75), ("Tao", 90)]
+players = [("Meera", 90), ("Raj", 75), ("Tara", 90)]
 
 board = sorted(players, key=lambda p: p[1], reverse=True)
-print(board)   # [('Mia', 90), ('Tao', 90), ('Raj', 75)]
+print(board)   # [('Meera', 90), ('Tara', 90), ('Raj', 75)]
 ```
 
-A **lambda** is a small unnamed function: inputs before the colon, answer after it. `lambda p: p[1]` takes a player `p` and gives back item 1, the score.
+`lambda p: p[1]` takes a player and gives back the score. A tiny unnamed function like this is a **lambda**.
 
-Mia is still ahead of Tao, as in the original list. Python's sort is **stable**: items with equal keys keep their order, even with `reverse=True`.
+Meera stays ahead of Tara because she was ahead before. Tied items keep their old order, so we call Python's sort **stable**.
 
-| Before | Key | After |
+| Before | Score | After |
 | --- | --- | --- |
-| Mia | 90 | Mia |
-| Raj | 75 | Tao |
-| Tao | 90 | Raj |
+| Meera | 90 | Meera |
+| Raj | 75 | Tara |
+| Tara | 90 | Raj |
 
 ## Two rules at once
 
-Return a tuple. Python compares the first parts, and uses the second only to break ties. A minus sign flips a number's order.
+Return a tuple. The second part only breaks ties. The minus sign puts big scores first.
 
 ```python
 print(sorted(players, key=lambda p: (-p[1], p[0])))
-# [('Mia', 90), ('Tao', 90), ('Raj', 75)]
+# [('Meera', 90), ('Tara', 90), ('Raj', 75)]
 ```
 
-<Stepper nodes="Mia -90 | Raj -75 | Tao -90" steps="Compare scores first, and -90 comes before -75: 0,1,2 | Mia and Tao tie on -90: 0,2 | The names break the tie, Mia before Tao: 0,2" />
+<Stepper nodes="Meera -90 | Raj -75 | Tara -90" steps="-90 comes before -75: 0,1,2 | Meera and Tara tie: 0,2 | Their names break the tie, Meera first: 0,2" />
 
-## Where it breaks
+## Two last tips
 
-Python will not guess how to compare different kinds of things:
+Python can't sort numbers mixed with text. You get a `TypeError`.
 
-```python
-try:
-    sorted([1, "two"])
-except TypeError:
-    print("cannot compare")   # cannot compare
-```
-
-If you only need the top one, skip sorting:
+Need only the top one? Use `max`.
 
 ```python
-print(max(players, key=lambda p: p[1]))   # ('Mia', 90)
+print(max(players, key=lambda p: p[1]))   # ('Meera', 90)
 ```
 
 ## Try it

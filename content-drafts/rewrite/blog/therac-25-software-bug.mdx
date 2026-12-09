@@ -1,72 +1,63 @@
 ---
 title: "Therac-25: when software was the only safety net"
-summary: "A radiation machine gave patients massive overdoses while its screen reported something minor. How two small software flaws got through, and why the real failure was bigger than both."
+summary: "A radiation machine gave patients massive overdoses. Software flaws were part of it, but not all of it."
 publishedAt: "2026-12-10T00:00:00.000Z"
 image: "/images/diagrams/therac-25-software-bug.svg"
 tag: "Engineering"
 status: "published"
 ---
 
-**What happens when a machine that can kill trusts its software to keep people safe?**
+**A machine can kill. What happens if only its software keeps people safe?**
 
-How could it show a low dose on the screen while giving a deadly one? And why did the person at the controls have no way of knowing?
-
-The machine was the Therac-25, used for radiation therapy. Nancy Leveson and Clark Turner investigated it, and this article follows their account.
+The Therac-25 was a machine for radiation treatment. It gave some patients massive overdoses. Nancy Leveson and Clark Turner studied what happened. This article follows their account.
 
 ## The machine
 
-The Therac-25, made by Atomic Energy of Canada Limited (AECL), fired a beam to destroy tumours. It had two treatment modes:
+The Therac-25 aimed a beam at tumours. It had two main modes:
 
-- **Electron mode**, for shallow tissue. Magnets spread the beam out so it is gentle enough.
-- **X-ray mode**, for deeper tissue. This needs about 100 times more beam current, aimed at a target that turns it into X-rays, then through a filter that weakens and evens out the beam.
+- **Electron mode**, for tissue near the surface. Magnets spread the beam to make it safe.
+- **X-ray mode**, for deeper tissue. It needs about 100 times more beam current. A target turns the beam into X-rays, and a filter weakens it.
 
-A rotating **turntable** put the right hardware in the beam's path. The danger is plain: a strong or unspread beam with the wrong hardware in front of it.
+A rotating **turntable** put the right parts in front of the beam. A strong beam with the wrong parts is very dangerous.
 
-Older machines guarded against this with **hardware interlocks**: physical circuits or mechanisms that block the beam when something is out of place, whatever the computer thinks. In the Therac-25, many of those jobs were handed to software.
+Older machines had **hardware interlocks**. These are physical parts that block an unsafe beam. In the Therac-25, software did many of those jobs.
 
-| | Who runs the machine | Who can block an unsafe beam |
-| --- | --- | --- |
-| Earlier Therac-20 | Computer | Software, plus independent circuits and mechanical interlocks |
-| Therac-25 | Computer | Mostly software |
+Between June 1985 and January 1987, there were six known massive overdoses. Some patients died. Others were badly injured.
 
-Eleven machines were installed in the US and Canada. Between June 1985 and January 1987 there were six known massive overdoses. Some patients died and others were seriously injured.
+## What happened in Tyler
 
-## What the patient felt
+In March 1986, in Tyler, Texas, a man came for treatment. He felt something like an electric shock, and heat on his back.
 
-On March 21, 1986, in Tyler, Texas, a man lay down for his ninth treatment after the removal of a tumour. He felt something like an electric shock, and heat on his back. The operator could not see or hear him: the video screen was unplugged and the audio monitor was broken. Her console said the machine had delivered far *less* than the planned dose. So the operator did the normal thing and pressed the key to continue.
+The operator could not see or hear him. The video screen was unplugged, and the sound monitor was broken.
+
+Her screen said he got far **less** than the planned dose. So she pressed the key to continue, as usual.
 
 He had received a massive overdose. He died from complications five months later.
 
-## The first flaw: typing too fast
+## The first flaw
 
-The software ran several tasks at once, and they shared variables. A **race condition** is a bug where the result depends on which task happens to get somewhere first.
+The software ran several tasks at once. They shared data. A **race condition** is a bug where the result depends on timing.
 
-At Tyler, the operator typed "x" (X-ray) when she meant "e" (electron). It was an easy slip, since most treatments were X-ray. She moved the cursor up, fixed it, and went back down. She was experienced, so she was quick.
+The operator typed "x" for X-ray, but meant "e" for electron. She fixed it quickly. A mistake in the code could miss such a quick change.
 
-Setting the bending magnets took about **8 seconds**. A mistake in the code meant that edits made during that time could go unnoticed.
+<Stepper nodes="Operator screen | Data entry task | Magnets and turntable" steps="The operator enters X-ray mode, and the software starts setting the magnets: 0,1 | Setting the magnets takes about 8 seconds: 1,2 | Within that time she changes the mode to electron: 0 | The screen shows electron, but the data entry task doesn't notice the change: 0,1 | The turntable moves to electron position, but the beam is still set up for X-rays: 2 | A very strong beam fires with nothing to spread it out or turn it into X-rays: 2" caption="A simple view of the Tyler fault." />
 
-<Stepper nodes="Operator screen | Data entry task | Magnets and turntable" steps="The operator enters X-ray mode, and the software starts setting the magnets: 0,1 | Setting the magnets takes about 8 seconds: 1,2 | Within that time she changes the mode to electron: 0 | The screen shows electron, but the data entry task does not notice the change: 0,1 | The turntable moves to electron position, but the beam is still set up for X-rays: 2 | A very strong beam fires with nothing to spread it out or turn it into X-rays: 2" caption="A simplified view of the Tyler fault." />
+The beam was so strong that the dose sensors reported far too little.
 
-Why did the screen show a *low* dose? The sensors that measured the beam were overwhelmed by it, and reported far too little.
-
-The screen also showed "Malfunction 54". The manuals at the clinic did not explain it. It appeared as a *pause*, the milder kind of stop, which one key could resume.
-
-Three weeks later, on the same machine with the same operator, it happened to a second man. He also died. The hospital physicist, Fritz Hager, worked with her until they could reproduce the error. Speed was the key.
-
-A **rad** is a unit of absorbed radiation dose. Compare what was planned for the first man with what he may have received:
+The screen showed "Malfunction 54". The clinic's manuals didn't explain it. One key could resume the treatment.
 
 <Stats>
 <Stat value="180 rads" label="Planned dose in the first Tyler treatment" tone="blue" />
-<Stat value="16,500 to 25,000" label="Possible dose in rads, from later simulations" tone="amber" />
+<Stat value="16,500 to 25,000" label="Possible dose in rads, from later tests by simulation" tone="amber" />
 </Stats>
 
-## The second flaw: a counter that rolled over
+Three weeks later, it happened to a second man. He also died. The hospital physicist and the operator then managed to repeat the error.
 
-In January 1987, in Yakima, Washington, another patient was overdosed through a different bug. He died that April from complications related to the overdose.
+## The second flaw
 
-Before treatment, the turntable can sit in a third position, used only to aim with a light. The beam must never fire there.
+In January 1987, in Yakima, Washington, a different bug overdosed another patient. He died in April from related complications.
 
-A one-byte variable (a very small number slot) meant "something still needs checking" whenever it was not zero. But instead of setting it to a fixed value, the code **added 1** to it on every pass. One byte only holds 0 to 255. Add one more and it returns to 0.
+One tiny variable meant "check needed" when it wasn't zero. But the code **added 1** to it each time. It could hold only 0 to 255. After 255, it went back to 0.
 
 ```python
 flag = 0
@@ -75,35 +66,25 @@ for _ in range(256):
 print(flag)                   # 0, read as "nothing to check"
 ```
 
-So on every 256th pass, the check of the turntable's position was skipped. The operator pressed "set" at exactly that moment, and the full beam came on while the turntable was still in the aiming position.
+At that moment, a safety check of the turntable was skipped. The beam fired with the turntable in the wrong position.
 
-AECL's fix was to set the variable to a fixed non-zero value.
+For some other accidents, nobody can tell which software error caused them.
 
-These are the two flaws that were pinned down. For some of the other accidents, the authors say there is no way to tell which software error was involved.
+## More than two bugs
 
-## Why it kept happening
+Leveson and Turner say the problem was bigger.
 
-It is tempting to stop at "two bugs". Leveson and Turner argue that this is the wrong lesson.
+- Users were told an overdose was impossible.
+- A safety study in 1983 left out software errors.
+- Operators saw error messages so often that continuing felt normal.
+- There was no separate hardware to stop the beam.
 
-- **Reports were not believed.** Users were told an overdose was impossible.
-- **A guess was treated as a cause.** After an earlier accident in Hamilton, Ontario, AECL suspected a switch, could not reproduce the fault, changed the switch, and claimed a huge safety improvement.
-- **The risk analysis left software out.** A 1983 safety study assumed that testing had reduced programming errors.
-- **Frequent minor errors trained people to continue.** Operators saw malfunctions all the time.
-- **There was no independent backstop.** The Therac-20 contained the same flaw as Tyler. Its hardware protection stopped the beam, so the bug only blew fuses and tripped breakers.
+<Layers items="Software checks | Independent hardware interlocks | Incident reports that get investigated | Outside review" caption="With several layers, one failure isn't enough to hurt someone." />
 
-<Layers items="Software checks | Independent hardware interlocks | Incident reports that get investigated | Outside review" caption="Safety needs several layers, so that one failure is not enough to hurt someone." />
-
-After the US and Canadian regulators stepped in, the changes included hardware that shuts off the beam independently of the software, a separate sensor for the turntable position, and clearer error messages.
-
-## Where this applies
-
-Few of us write code for radiation machines. The pattern is still common: a safeguard is removed because "the code handles it", a warning appears so often that nobody reads it, a user report gets answered with "that can't happen".
-
-The authors put it bluntly: there is always another software bug. So the useful question is not only "is this code correct?" but "what happens to a person when it is not?"
+Later, regulators stepped in. Changes included hardware that stops the beam without the software.
 
 <Takeaways>
-- Never let one piece of software be the only thing between a fault and serious harm.
-- Treat "that's impossible" reports as evidence to investigate.
-- A fault you cannot reproduce is not a fault you have explained.
-- Error messages must say what is wrong and how serious it is.
+- Software must not be the only thing preventing serious harm.
+- Investigate reports, even when they sound impossible.
+- Error messages must say what's wrong and how serious it is.
 </Takeaways>

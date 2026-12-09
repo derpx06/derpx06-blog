@@ -1,19 +1,19 @@
 ---
 title: "Classes and objects"
-summary: "Bundle data with the functions that use it, by building a tiny bank account."
+summary: "Keep data and its rules together, by building a tiny bank account."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**What stops your code from taking money out of the wrong person's account?**
+**What stops your code from letting someone withdraw money they don't have?**
 
-With one variable for Ana, one for Bo and loose functions that change them, nothing does. The fix is to keep each balance together with the things you can do to it.
+If the balance is a loose variable, any line can change it. It's safer to keep each balance together with its rules.
 
 ## A class is a blueprint
 
-A **class** describes a kind of thing. An **object** is one actual thing made from it.
+Every bank account has an owner and a balance, but each has its own values. The shared plan is a **class**. Each account made from it is an **object**.
 
 ```python
 class Account:
@@ -29,45 +29,47 @@ class Account:
             raise ValueError("not enough money")
         self.balance -= amount
 
-ana = Account("Ana", 100)
-bo = Account("Bo")
+asha = Account("Asha", 100)
+ravi = Account("Ravi")
 
-ana.deposit(50)
-print(ana.balance)   # 150
-print(bo.balance)    # 0
+asha.deposit(50)
+print(asha.balance)   # 150
+print(ravi.balance)   # 0
 ```
 
-Values stored on an object, like `self.balance`, are its **attributes**. `raise` stops the method and reports an error.
+Same blueprint, separate money.
 
 | Object | owner | balance |
 | --- | --- | --- |
-| ana | Ana | 150 |
-| bo | Bo | 0 |
-
-Same blueprint, separate data.
+| asha | Asha | 150 |
+| ravi | Ravi | 0 |
 
 ## What is self?
 
-`__init__` runs when you create an object, and sets up its starting data. A **method** is a function inside a class. Its first parameter, `self`, is the object you called it on.
+`__init__` runs when you make an object. It sets the starting data. Stored values like `self.balance` are **attributes**.
 
-<Flow steps="ana.deposit(50) -> Account.deposit(ana, 50) -> self is ana -> ana's balance goes up" caption="Python passes the object in for you." />
+A function inside a class is a **method**. `self` is the object you called it on.
 
-## Rules live with the data
+<Flow steps="asha.deposit(50) -> self is asha -> asha's balance goes up" caption="Python passes the object in for you." />
 
-Because withdrawing goes through a method, the rule cannot be forgotten. `as error` gives the caught error a name, so you can print its message.
+## The rule protects you
+
+`raise` stops the method and reports an error. `as error` gives that error a name.
 
 ```python
 try:
-    bo.withdraw(10)
+    ravi.withdraw(10)
 except ValueError as error:
     print(error)   # not enough money
 ```
 
-<Stepper nodes="bo.withdraw(10) | Check balance 0 | Raise error | Balance stays 0" steps="You ask to take out 10: 0 | The method compares it with the balance: 1 | 10 is more than 0, so it raises: 2 | Nothing was subtracted: 3" />
+<Stepper nodes="Ask for 10 | Check balance 0 | Raise error | Balance stays 0" steps="Ravi asks to take out 10: 0 | The method checks the balance: 1 | 10 is more than 0, so it raises: 2 | Nothing was taken: 3" />
 
-## Make it print nicely
+But someone can still write `asha.balance = -5`. A name like `_balance` says "please don't touch". It isn't a lock.
 
-Printing an object shows something like `<__main__.Account object at 0x...>`. A **dataclass** writes the setup and a readable display for you. The `@dataclass` line above the class asks Python to add them, and `x: int` lists a piece of data and the kind it should be (Python does not enforce the kind).
+## A shortcut for data
+
+`@dataclass` writes the setup and a clear printout for you. `x: int` says x should be a whole number. Python doesn't force it.
 
 ```python
 from dataclasses import dataclass
@@ -81,33 +83,25 @@ print(Point(2, 3))                  # Point(x=2, y=3)
 print(Point(2, 3) == Point(2, 3))   # True
 ```
 
-Use it for classes that mostly hold data. For your own display text, write a method called `__repr__` that returns a string.
+## Build on a class
 
-## Inheritance, briefly
-
-A class can start from another and add to it. (`//` divides and drops the remainder.)
+A savings account is an account with one extra job. You can start from `Account` and add only that. This is **inheritance**. `//` divides and drops the remainder.
 
 ```python
 class Savings(Account):
     def add_interest(self):
         self.deposit(self.balance // 10)
 
-s = Savings("Cy", 200)
+s = Savings("Meera", 200)
 s.add_interest()
 print(s.balance)   # 220
 ```
 
-<Layers items="Savings adds add_interest | Account provides deposit and withdraw" caption="Python looks in Savings first, then in Account." />
-
-## Do you need a class?
-
-If you only have one function and no data to remember, write a function. A class earns its place when data and behaviour travel together.
-
-One thing to know: nothing stops someone writing `ana.balance = -5`. A leading underscore, as in `_balance`, is a polite "please do not touch", not a lock.
+Only one function and no data to remember? Skip the class.
 
 ## Try it
 
-Write a `Clicker` class with a `click()` method that counts how many times it was called.
+Write a `Clicker` class. Its `click()` method counts the clicks.
 
 <Accordion title="One answer">
 

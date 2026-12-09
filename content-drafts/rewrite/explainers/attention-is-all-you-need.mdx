@@ -1,17 +1,19 @@
 ---
 title: "Attention Is All You Need, explained simply"
-summary: "The 2017 paper that built a translation model from attention alone, letting words look at each other directly. Many modern language models build on it."
+summary: "The 2017 paper that built a translation model from attention alone. Words look at each other directly. Many modern language models build on it."
 publishedAt: "2024-04-12T00:00:00.000Z"
 image: "/images/explainers/attention-is-all-you-need-1.png"
 tag: "Research Papers"
 status: "published"
 ---
 
-**"The dog didn't cross the road because it was tired." How would a computer know that "it" means the dog?**
+**"The dog didn't cross the road because it was tired." How would a computer know "it" means the dog?**
 
-Before 2017, many leading translation programs read one word at a time, passing a summary along (**recurrence**). The best ones could already glance back at earlier words (that glance is called **attention**), but they still read in order. Others looked at a few neighbouring words at a time (**convolution**), so far-apart words were hard to link.
+Before 2017, many top translation programs read a sentence one word at a time, passing notes along. That's **recurrence**.
 
-This paper said: drop both. Keep only the glance, and let words look at each other.
+The best ones could also glance back at earlier words, which is called **attention**. But they still read in order.
+
+Others looked only at a few nearby words at once. So far-apart words were hard to link.
 
 <Definition term="Paper">
 
@@ -25,126 +27,89 @@ This paper said: drop both. Keep only the glance, and let words look at each oth
 
 </Definition>
 
-## The idea in one sentence
+## The big idea
 
-Build a translation model out of **attention** only (every word looks at the other words and grabs what it needs), and call it the **Transformer**.
+What if you keep only the glance? Every word looks at the other words and takes what it needs.
+
+The authors called this model the **Transformer**.
 
 <BeforeAfter beforeLabel="Recurrence" before="Read word 1, then word 2, then word 3. Each step waits for the last." afterLabel="Attention" after="Words look at each other directly. Much of the work happens at the same time." />
 
-"At the same time" matters, because a GPU (a chip made for many small calculations at once) loves that. I'll say "word", but the model really works on **tokens**: words or pieces of words.
+That helps on a GPU, a chip that does many small sums at once.
 
-## How it works
+I say "word" here. The model really uses **tokens**, which are words or pieces of words.
 
-### Query, key, value
+## How does a word "look"?
 
-Each word starts as a **vector**, which is just a list of numbers. From it the model makes three more lists: a query, a key and a value.
+Each word becomes a **vector**, which is just a list of numbers. From it, the model makes three more lists.
 
-<Analogy title="Think of it like a library">
-Your **query** is what you're searching for. Each book's **key** is the label on its spine. Its **value** is what's inside. Better label match, more of that book you take home. Here you take a bit of *every* book.
+<Analogy title="Think of a library">
+Your **query** is what you're searching for. Each book's **key** is its label. Its **value** is what is inside. A better match means you take more of that book. Here you take a bit of every book.
 </Analogy>
 
-In the dog sentence, "it" sends out a query. If the model has learned well, the key of "dog" matches it, so "it" takes in a lot of the value of "dog".
+In our sentence, "it" sends a query. Suppose the model has learned well. Then the key of "dog" matches.
 
-<Stepper nodes="Query | Keys | Scores | Weights | Output" steps="One word asks its question, the query: 0 | Compare it with every word's key to get scores: 0,1,2 | Squash the scores into weights that add up to 1: 2,3 | Mix everyone's values using those weights: 3,4" />
+So "it" takes in a lot from "dog", and now it carries some of that meaning.
 
-When queries, keys and values all come from the same sentence, it's called **self**-attention.
+<Stepper nodes="Query | Keys | Scores | Weights | Output" steps="One word asks its question, the query: 0 | Compare it with every word's key to get scores: 0,1,2 | Turn the scores into weights that add up to 1: 2,3 | Mix all the values using those weights: 3,4" />
 
-### One example, all the way through
+The score comes from multiplying the query and key number by number, then adding up.
 
-These are my own toy numbers, not the paper's. One query $q=(1,0)$ looks at three words.
+The paper also shrinks the scores. The authors suspect huge scores would slow learning.
 
-| Word | Key | Value |
-|---|---|---|
-| A | (1, 0) | (10, 0) |
-| B | (0, 1) | (0, 10) |
-| C | (1, 1) | (5, 5) |
+When all three lists come from the same sentence, it's **self-attention**.
 
-1. **Score.** Take the **dot product** (multiply entry by entry, add up) of the query with each key. For key C that is $1\times1 + 0\times1 = 1$. All three scores: 1, 0, 1.
-2. **Shrink.** Divide by $\sqrt{2}$, because the key has 2 numbers: 0.707, 0, 0.707.
-3. **Softmax.** A step that turns any scores into positive weights adding to 1.
-4. **Mix.** Add up the values, each times its weight. Out comes about (6.02, 3.98).
+## Many heads
 
-<Bars data="Word A: 40.1 | Word B: 19.8 | Word C: 40.1" unit="%" caption="The attention weights in the toy example." />
+One round of attention gives each word one blended answer. But a sentence has several kinds of links at once.
 
-<Accordion title="The actual formula">
+So the paper runs 8 attention steps side by side.
 
-$$
-\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^{T}}{\sqrt{d_k}}\right)V
-$$
+Each one is called a **head**. Each head learns its own numbers and uses smaller lists.
 
-$d_k$ is the length of a key vector. Why divide? Earlier work found that with long keys, plain dot-product attention did worse than another method (additive attention). The authors *suspect* the scores get huge, softmax hands nearly everything to one word, and learning slows.
+The total cost is about the same as one big head.
 
-</Accordion>
+## What about word order?
 
-### Many heads
+On its own, attention can't tell "dog bites man" from "man bites dog". It sees the words, not their order.
 
-One attention step gives each word one blended answer. But a sentence has several kinds of links going on at once. So the paper runs **8 attention steps side by side**, called **heads**, each with its own learned numbers and smaller vectors (64 numbers each, in a model 512 wide). Then it glues the results together. Total cost is similar to one big head.
+So the model adds a **positional encoding** to each word. It's a number pattern, different for every position.
 
-<Media src="/images/explainers/multi-head-attention.png" alt="Multi-head attention architecture" radius="l" marginBottom="24" enlarge caption="Multi-head attention." />
-
-On the development data (a practice set used to compare settings), using just one head was 0.9 BLEU worse than the best setting (BLEU is a translation score, higher is better). Too many heads hurt too.
-
-### Wait, what about word order?
-
-Attention alone can't tell "dog bites man" from "man bites dog". Oops.
-
-Fix: add a **positional encoding** to each word, a pattern of numbers made from sine and cosine waves. Every position gets its own pattern. The authors also tried learning the position vectors instead, and got nearly identical results.
-
-### Reader and writer
+## Reader and writer
 
 <Flow steps="Input sentence -> Encoder, 6 layers -> Decoder, 6 layers -> Next word" caption="The decoder also reads the words it has written so far." />
 
-A **layer** is one round of processing. Six layers means six rounds, one after another.
+A **layer** is one round of processing.
 
-- The **encoder** reads. Each layer does self-attention, then a **feed-forward network** (a small neural network run on each position separately).
-- The **decoder** writes, one word at a time. It attends to its own words so far, then to the encoder's output, then runs its feed-forward network.
+The **encoder** reads the input. The **decoder** writes the translation, one word at a time.
 
-The decoder isn't allowed to peek. A **mask** gives all later words a weight of 0. Each part also adds its input back to its output and rescales the numbers, which keeps them in a steady range.
+The decoder mustn't peek at words it hasn't written yet. A **mask** gives all later words a weight of 0.
 
-<Quiz question="Why does the decoder mask later words?" options="To save memory | So it can't look at words it hasn't written yet | To remember word order" answer="2">
-No peeking at the answer. Word order is the job of the positional encoding.
-</Quiz>
+## Did it work?
 
-## What the paper found
-
-Translation tests on WMT 2014, a standard public test set:
-
-| Model | English to German | English to French | Training cost, German (FLOPs) |
-|---|---|---|---|
-| ConvS2S | 25.16 | 40.46 | 9.6e18 |
-| MoE | 26.03 | 40.56 | 2.0e19 |
-| GNMT + RL | 24.6 | 39.92 | 2.3e19 |
-| ConvS2S ensemble | 26.36 | 41.29 | 7.7e19 |
-| Transformer (base) | 27.3 | 38.1 | 3.3e18 |
-| Transformer (big) | 28.4 | 41.8 | 2.3e19 |
-
-**FLOPs** count the arithmetic used in training (3.3e18 means 3.3 times 10 to the power 18, about 3 billion billion). An **ensemble** is several models combined.
+The test was translation, scored with **BLEU**. Higher is better.
 
 <Stats>
 <Stat value="28.4" label="BLEU, English to German, more than 2 above the best earlier results" />
-<Stat value="3.5 days" label="to train the big model on 8 GPUs" tone="blue" />
 <Stat value="41.8" label="BLEU, English to French, for under a quarter of the previous best single model's training cost" tone="green" />
+<Stat value="3.5 days" label="to train the big model on 8 GPUs" tone="blue" />
 </Stats>
 
-(The paper's body text says 41.0 for French. The abstract and Table 2 say 41.8.)
+Was it cheaper than every model? No.
 
-It also tried a second job: breaking English sentences into their grammar parts. A 4-layer Transformer scored 91.3 when trained only on Wall Street Journal sentences, and 92.7 with extra data (higher is better).
+On German, the big Transformer cost more to train than some earlier models. It was far cheaper than the best **ensemble** (several models combined).
 
-Cheaper than *every* model? Nope. On German, the big one cost more than ConvS2S and MoE. It was far cheaper than the best ensemble.
+## Where to be careful
 
-## What to be careful about
-
-- **Long text gets pricey.** Every word looks at every word, so double the length means about four times that work. The paper lists restricted attention as future work.
-- **It's mostly a translation paper.** Chatbots came from later work.
-- **The "why divide" story is a hunch**, not a proof.
-- **Longer inputs than in training?** The authors hoped sine waves would help. The paper doesn't test it.
+- Every word looks at every word. Double the length means about four times that work.
+- This is mostly a translation paper. Chatbots came from later work.
+- The paper doesn't test inputs longer than those seen in training.
 
 <Takeaways>
 
-- Words look at each other directly, so much of the work runs in parallel. The decoder still writes one word at a time.
-- Query, key, value: score, softmax, mix.
-- Several heads give several views. Positional encoding gives order. Masking stops peeking.
-- The big Transformer scored 28.4 and 41.8 BLEU, far cheaper to train than the best ensemble.
+- Words look at each other directly, so much work runs at the same time.
+- Query, key, value: score the match, make weights, mix.
+- Heads give several views, positions give order, and the mask stops peeking.
 
 </Takeaways>
 

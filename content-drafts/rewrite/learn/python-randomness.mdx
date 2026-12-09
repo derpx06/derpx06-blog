@@ -1,65 +1,60 @@
 ---
 title: "Randomness"
-summary: "Roll dice, shuffle cards, and repeat the same 'random' run when you need to."
+summary: "Roll dice, shuffle cards, and replay the same random game again."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**If something is random, how can you get the exact same result again to fix a bug?**
+**If something is random, how can you get the same result again?**
 
-A quiz game should shuffle its questions. But when a bug shows up on one particular order, you need that order back. Python's `random` module handles both.
+Say your quiz game shuffles its questions. A bug appears in one order. You want that exact order back.
 
-## The everyday tools
+## Everyday tools
 
 ```python
 import random
 
-roll = random.randint(1, 6)          # 1 to 6, both ends included
+roll = random.randint(1, 6)          # 1 to 6, both included
 coin = random.choice(["heads", "tails"])
-chance = random.random()             # from 0 up to, not including, 1
+chance = random.random()             # 0 up to, but below, 1
 
 print(1 <= roll <= 6)                # True
 print(coin in ["heads", "tails"])    # True
 print(0 <= chance < 1)               # True
 ```
 
-| Call | You get |
-| --- | --- |
-| `randint(1, 6)` | a whole number, 6 included |
-| `randrange(1, 6)` | a whole number, 6 excluded |
-| `random()` | a decimal from 0 to just under 1 |
-| `uniform(1, 6)` | a decimal between 1 and 6 |
+Your numbers change on each run. So we only check their limits.
 
-## Shuffle and sample
+## Shuffle and pick
 
 ```python
-deck = ["A", "K", "Q", "J"]
-random.shuffle(deck)          # reorders the list itself
-print(sorted(deck))           # ['A', 'J', 'K', 'Q']
+cards = ["A", "K", "Q", "J"]
+random.shuffle(cards)         # mixes the list itself
+print(sorted(cards))          # ['A', 'J', 'K', 'Q']
 
-hand = random.sample(deck, 2)       # 2 different positions
-rolls = random.choices(deck, k=6)   # repeats allowed
-print(len(set(hand)), len(rolls))   # 2 6
+hand = random.sample(cards, 2)       # 2 different cards
+rolls = random.choices(cards, k=6)   # repeats allowed
+print(len(set(hand)), len(rolls))    # 2 6
 ```
 
 <Compare>
 <Pros title="sample">
-Like dealing cards. A card dealt cannot be dealt again.
+Like dealing cards. A dealt card can't come again.
 </Pros>
 <Pros title="choices">
 Like rolling a die. Every pick starts fresh.
 </Pros>
 </Compare>
 
-`choices` also takes `weights`, so some outcomes come up more often.
+`choices` also takes `weights`. Then some results come up more often.
 
 <Bars data="common: 70 | rare: 25 | epic: 5" unit="%" caption="random.choices(['common', 'rare', 'epic'], weights=[70, 25, 5])" />
 
-## It is not truly random
+## The secret: it isn't truly random
 
-These numbers are **pseudorandom**: a formula produces them from a starting value called the **seed**. Same seed, same sequence.
+A formula makes these numbers, starting from a value called the **seed**. Start from the same seed and you get the same numbers.
 
 ```python
 random.seed(2024)
@@ -68,9 +63,11 @@ random.seed(2024)
 print(random.random() == first)   # True
 ```
 
-<Flow steps="seed 2024 -> formula -> same numbers every run" caption="Change the seed and you get another sequence." />
+<Flow steps="seed 2024 -> formula -> same numbers every time" />
 
-That solves the bug: save the seed, replay the game. `random.seed` affects every later `random` call in your program. To avoid disturbing other code, make your own private random machine (here "generator" means a number maker, not the `yield` kind):
+So save the seed, and you can replay the bug.
+
+You can also make a private random maker. It doesn't disturb other code.
 
 ```python
 a = random.Random(42)
@@ -78,26 +75,22 @@ b = random.Random(42)
 print(a.randint(1, 100) == b.randint(1, 100))   # True
 ```
 
-Without a seed, Python picks a starting point from your operating system, so each run differs.
+## Never use it for secrets
 
-## Never for secrets
-
-Because the sequence follows a formula, someone who sees enough output can predict the rest. For passwords and tokens, use `secrets`.
+Because a formula makes the numbers, someone who sees enough of them can predict the rest. For passwords and secret keys, use `secrets`.
 
 ```python
 import secrets
 
-token = secrets.token_hex(16)
-print(len(token))   # 32 characters, from 0-9 and a-f
+key = secrets.token_hex(16)
+print(len(key))   # 32
 ```
 
-<BeforeAfter before="random is for games and simulations" after="secrets is for passwords and tokens" beforeLabel="Predictable" afterLabel="Secure" />
-
-And a reminder: do not name your own file `random.py`, or the import picks up your file instead.
+Also, never name your file `random.py`. Python may import your file instead.
 
 ## Try it
 
-Pick 3 different winners from `["a", "b", "c", "d", "e"]`, and make the result repeat on every run.
+Pick 3 different winners from five people. Make the result the same every run.
 
 <Accordion title="One answer">
 

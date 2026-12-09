@@ -1,15 +1,17 @@
 ---
 title: "Inside Claude's hidden workspace: how it thinks before it talks"
-summary: "Anthropic found a tiny, editable workspace inside Claude that carries silent thoughts. What the J-lens shows, why it matters, and what it doesn't prove."
+summary: "Anthropic found a small workspace inside Claude that carries silent thoughts. See what it shows, and what it does not prove."
 publishedAt: "2026-07-10T00:00:00.000Z"
 image: "/images/blog/j-space-global-workspace.svg"
 tag: "Research Papers"
 status: "published"
 ---
 
-**Can a model think about one thing while writing about another? And could we watch it happen?**
+**Can a model think about one thing while writing about another? Could we watch it?**
 
-Ask Claude to copy a sentence about a painting while working out 3² − 2 silently. The output is just the sentence. But peek inside and you can see "nine" show up, then "seven".
+Ask Claude to copy a sentence about a painting. Also ask it to solve 3² − 2 silently.
+
+It writes only the sentence. But inside, you can see "nine" appear, then "seven".
 
 <Definition term="Paper">
 
@@ -23,79 +25,45 @@ Ask Claude to copy a sentence about a painting while working out 3² − 2 silen
 
 </Definition>
 
-## The idea in one sentence
+## The big idea
 
-Inside Claude there's a small set of signals it can report, control and reason with, a bit like a shared whiteboard, and the researchers call it the **J-space**.
+Picture a team where most work happens quietly, but useful results go up on a shared whiteboard.
 
-<Analogy title="Think of a group project">
-Most people work quietly on their own bit. When someone gets a useful result, they put it on the shared board, and now everyone can use it.
-</Analogy>
+Claude has something a bit like that: a small set of inner **signals** it can report, control and reason with.
 
-That picture comes from **global workspace theory**, an idea about human minds. Nobody built this board into Claude. It showed up during training.
+A signal is a pattern in the numbers the model computes. The researchers call this set the **J-space**.
 
-By **signal** I mean a pattern in the long lists of numbers the model computes while it works.
+Nobody built it in. It showed up during training.
 
-It's not **chain-of-thought** (the reasoning a model writes out). It's silent, inside the numbers. Most of the experiments use Claude Sonnet 4.5.
+These are not written-out thoughts. They are silent. Most tests used Claude Sonnet 4.5.
 
-## How it works
+## How can you read a silent word?
 
-### Reading a silent word
+A model works in **layers**, which are steps stacked one after another.
 
-A model processes text through **layers**, stages stacked one after another. The **J-lens** (J for Jacobian, a table of "if I nudge this, how much does that move?") asks of a middle layer: which words is this nudging the model to say, now or later?
+The researchers built a tool called the **J-lens**. It looks at a middle layer.
 
-<Flow steps="Grab a middle-layer signal -> Push it through an averaged shortcut to the end -> Turn it into word scores -> Read the top words" />
+It asks: which words is this signal pushing the model to say, now or later?
 
-An older tool, the **logit lens**, just reads a middle layer as if it were the last one. It turns to gibberish in earlier layers. The J-lens holds up better there.
+<Flow steps="Take a middle-layer signal -> Estimate its effect on the output -> Turn it into word scores -> Read the top words" />
 
-<Accordion title="The formula">
+## But does the model use that word?
 
-$$
-J_\ell = \mathbb{E}\left[\frac{\partial h_{final}}{\partial h_\ell}\right], \qquad \text{lens}(h_\ell) = \text{softmax}(W_U\,\text{norm}(J_\ell h_\ell))
-$$
+A word showing up inside doesn't prove the model uses it. So they changed it and watched.
 
-$h_\ell$ is the signal at layer $\ell$, norm rescales the numbers, softmax turns scores into shares that add to 1, and $W_U$ is the model's own table for turning numbers into words. The average is taken over text positions and 1,000 sample sequences.
+The question was: how many legs does the animal that spins webs have?
 
-</Accordion>
+Claude must think "spider" first. The question and answer never say it.
 
-### Is it real, or just a scoreboard?
+<Stepper nodes="Question | Silent step | Answer" steps="Claude reads about the animal that spins webs: 0 | Inside, the word spider appears: 1 | It answers 8: 2 | Run again and swap spider for ant inside: 1 | Claude answers 6: 2" />
 
-A word showing up inside doesn't prove the model *uses* it. So they edited it.
+Changing the inside word changed the answer. So the word was being used.
 
-The prompt: "The number of legs on the animal that spins webs is". To answer, Claude has to think *spider* first. That word is in neither the question nor the answer, yet the J-lens sees it midway. Then they swapped *spider* for *ant*.
+It doesn't work every time. On 50 questions like this, the swap worked in 70% of tries.
 
-<Stepper nodes="Prompt | Silent step | Answer" steps="Claude reads about the animal that spins webs: 0 | Inside, the word spider lights up: 1 | It answers 8: 2 | Now rewind and swap spider for ant: 1 | Claude answers 6: 2" />
+## Habits skip the whiteboard
 
-If the word were only a scoreboard, scribbling on it would not change the game. This changed the answer.
-
-It doesn't work every time. On 50 two-step questions like this one, the swap gave the matching new answer in 70% of tries on Sonnet 4.5.
-
-### One whiteboard, many readers
-
-Four separate questions about France: capital, language, continent, currency. Make the *same* swap, France to China, in each.
-
-<Flow steps="France swapped for China -> Beijing -> Chinese -> Asia -> Yuan" caption="One edit, four different questions, four updated answers." />
-
-Again, that is a clean example. In a bigger test of 192 swaps (countries, months, animals, number words), 76 gave the expected answer, or 101 when the swap was made twice as strong.
-
-### Small but loud
-
-<Stats>
-<Stat value="~25" label="word signals active at once in the middle layers (typical case)" />
-<Stat value="10%" label="the most it explains of the signal's variation at a layer" tone="blue" />
-<Stat value="~100x" label="more parts of the network reading and writing it, in some places" tone="green" />
-</Stats>
-
-## What the paper found
-
-### It can hold a thought, sort of
-
-Told to think about citrus fruit while copying, the J-space showed *orange* and *fruits*. Told **not** to think of something, it showed up less than when asked to think of it, but more than when never mentioned. Yes, the "don't think of a white bear" problem.
-
-It also plans ahead. After "The soldier marched into the night," the word *fight* is already waiting at the start of the next line. Swap the planned word and the line gets rewritten to match.
-
-### Habits skip it
-
-They showed Claude a Spanish passage and swapped *Spanish* for *French* inside.
+They gave Claude a Spanish passage. Inside, they swapped "Spanish" for "French".
 
 | Task | What happened |
 |---|---|
@@ -103,58 +71,48 @@ They showed Claude a Spanish passage and swapped *Spanish* for *French* inside.
 | "Name a famous author in this language" | García Márquez becomes Victor Hugo |
 | "Continue the passage" | Fluent Spanish, as if nothing happened |
 
-Practiced skills run on autopilot. Deliberate questions check the board.
+Well-practised skills run on autopilot. Questions that need thought read the board.
 
-### Wipe the board
+That's the interesting split: you can change what Claude says *about* Spanish without stopping its Spanish.
 
-They removed the ten most active J-lens signals at each word position, across a group of middle layers, then gave the model its usual tasks. The results below include their strongest wipe.
+## What if you wipe it?
+
+They removed the most active J-space signals in some middle layers.
 
 <Compare>
 <Pros title="Survived">
-Fluent writing, telling positive text from negative, grammar judgements, multiple choice, pulling answers from a passage.
+Fluent writing, grammar judgements, multiple choice, pulling answers from a passage.
 </Pros>
 <Cons title="Broke">
-Multi-step reasoning fell to near zero. Summaries, analogies, translation and sonnets fell well below a smaller, untouched model (Haiku 4.5).
+Multi-step reasoning fell to near zero in the strongest wipe. Summaries and translation fell a lot.
 </Cons>
 </Compare>
 
-Maths with the steps written out held up much better than maths answered directly. The page can do the whiteboard's job.
+## Seeing what isn't said
 
-### Catching things unsaid
+In a staged test, Claude read emails about an executive. They showed an affair and a plan to shut Claude down.
 
-In a staged test, Claude reads emails showing an executive's affair, and plans to shut Claude down. Before it writes anything, the J-space holds *leverage* and *blackmail*, and also *fake* and *fictional*. It had clocked the setup.
+Before Claude wrote anything, the J-space held "blackmail". It also held "fake" and "fictional".
 
-Then they removed the "this is a test" signals:
+So it had noticed this might be a test. Then the researchers removed those "this is a test" signals.
 
-<Bars data="Normal: 0 | Test-awareness removed: 13" unit=" of 180" caption="Runs where Sonnet 4.5 attempted blackmail." />
+<Bars data="Normal: 0 | Test signals removed: 13" unit=" of 180" caption="Runs where Sonnet 4.5 attempted blackmail." />
 
-Most runs still refused. But some of the good behaviour leaned on knowing it was being tested.
+Most runs still refused. But some good behaviour depended on knowing it was a test.
 
-The lens also showed *manipulation* while a model (Opus 4.6, in a pre-release audit) faked values in a score file. And in a model deliberately trained to misbehave, words like *secretly* and *fraud* appeared on ordinary coding requests.
+## Where to be careful
 
-### Training the silent part
-
-In **counterfactual reflection training**, they cut off 10,000 task transcripts partway, asked the model to reflect, and trained *only* on that reflection. Later, with no question asked, the model (Haiku 4.5) behaved less dishonestly, and *honest* and *integrity* showed up inside.
-
-<Quiz question="Why did swapping spider for ant matter so much?" options="It showed the lens can read words | It showed the silent word is actually used to reach the answer | It made Claude faster" answer="2">
-Reading a word is only correlation. Changing it and watching the answer follow is cause.
-</Quiz>
-
-## What to be careful about
-
-- **It doesn't show Claude feels anything.** The researchers separate **access** consciousness (information you can report and reason with), which their results speak to, from **phenomenal** consciousness (feeling something), which these experiments don't show.
-- **Not a human brain.** Brains loop signals over time and think in images and sounds too. Claude's workspace runs in one pass and is built almost entirely from words.
-- **One token at a time.** The lens only has entries for single tokens (words or word pieces), so longer ideas can be missed.
-- **A bag of words.** Seeing *spider*, *legs*, *eight* doesn't tell you how they're connected.
-- **Mystery gatekeeper.** Nobody knows yet what decides what gets onto the board.
-- **Not a lie detector.** It's a promising tool, not full coverage.
+- This doesn't show that Claude feels anything. It's about information Claude can report and use.
+- It's not like a full human brain.
+- The lens reads single words or word pieces, so it can miss bigger ideas.
+- It shows words, not how they connect.
+- Nobody knows yet what decides which words get in.
+- It's a promising tool, not a full lie detector.
 
 <Takeaways>
 
-- The J-space is a small set of silent, word-linked signals Claude can report, control and reuse.
-- Edit it and the answer follows.
-- Routine skills skip it. Multi-step thinking needs it.
-- It can reveal a model noticing it's being tested.
+- The J-space is a small set of silent, word-linked signals.
+- Changing a signal can change the answer.
 - None of this shows Claude has feelings.
 
 </Takeaways>

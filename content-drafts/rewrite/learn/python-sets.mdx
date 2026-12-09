@@ -1,91 +1,88 @@
 ---
 title: "Sets"
-summary: "A bag with no duplicates that answers 'is it in there?' very fast."
+summary: "No duplicates, and a very fast answer to: is it in there?"
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**Two guest lists, some names on both: who is actually coming, without writing a single loop?**
+**Two wedding guest lists share some names. How many people are really coming?**
 
-Use a **set**: a collection where every item appears only once.
+If you write each name once, you can just count them. A **set** does that for you: it keeps each item only once.
 
 ## Duplicates vanish
 
 ```python
-guests = ["Ana", "Bo", "Ana", "Cy", "Bo"]
+guests = ["Asha", "Bala", "Asha", "Chitra", "Bala"]
 unique = set(guests)
 
 print(len(guests), len(unique))   # 5 3
-print(sorted(unique))             # ['Ana', 'Bo', 'Cy']
+print(sorted(unique))             # ['Asha', 'Bala', 'Chitra']
 ```
 
-I used `sorted` because a set has **no order**. You cannot ask for `unique[0]`.
+A set has **no order**, so `unique[0]` doesn't work. `sorted` gives you an ordered list.
 
-<BeforeAfter before="Ana, Bo, Ana, Cy, Bo" after="Ana, Bo, Cy" beforeLabel="List" afterLabel="Set" caption="Order in the set is not promised." />
+<BeforeAfter before="Asha, Bala, Asha, Chitra, Bala" after="Asha, Bala, Chitra" beforeLabel="List" afterLabel="Set" />
 
-If you want duplicates gone but the order kept, use a dict: `list(dict.fromkeys(guests))`.
-
-## Add, remove, check
+## Add and check
 
 ```python
-seen = set()        # not {}, that is an empty dict
-seen.add("Ana")
-seen.add("Ana")     # nothing happens
-print(seen)         # {'Ana'}
+seen = set()        # {} would make an empty dictionary
+seen.add("Asha")
+seen.add("Asha")    # nothing happens
+print(seen)         # {'Asha'}
 
-seen.discard("Zed")      # missing, no complaint
-print("Ana" in seen)     # True
+seen.discard("Zed")      # not there, no complaint
+print("Asha" in seen)    # True
 ```
 
-`remove` works like `discard`, but raises `KeyError` if the item is missing.
+`remove` is like `discard`, but a missing item gives a `KeyError`.
 
 ## Compare two groups
 
 ```python
-mine = {"Ana", "Bo", "Cy"}
-yours = {"Bo", "Cy", "Dee"}
+mine = {"Asha", "Bala", "Chitra"}
+yours = {"Bala", "Chitra", "Dev"}
 
-print(sorted(mine | yours))   # ['Ana', 'Bo', 'Cy', 'Dee']
-print(sorted(mine & yours))   # ['Bo', 'Cy']
-print(sorted(mine - yours))   # ['Ana']
-print(sorted(mine ^ yours))   # ['Ana', 'Dee']
+print(sorted(mine | yours))   # ['Asha', 'Bala', 'Chitra', 'Dev']
+print(sorted(mine & yours))   # ['Bala', 'Chitra']
+print(sorted(mine - yours))   # ['Asha']
+print(sorted(mine ^ yours))   # ['Asha', 'Dev']
 ```
 
-| Symbol | Name | Plain words |
-| --- | --- | --- |
-| `\|` | union | on either list |
-| `&` | intersection | on both |
-| `-` | difference | on mine, not yours |
-| `^` | symmetric difference | on exactly one |
+| Symbol | Plain words |
+| --- | --- |
+| `\|` | on either list |
+| `&` | on both lists |
+| `-` | on mine, not yours |
+| `^` | on exactly one list |
 
-## Why `in` is so fast
+## Why is it so fast?
 
-To find a name in a **list**, Python checks one item, then the next, until it finds it or runs out. A set computes a number from the item (a **hash**) and jumps close to where it would be.
+A list has to check items one by one. A set works out a number from the item, called a **hash**, which tells it where to look.
 
 <Latency steps="Set lookup: 1 | List of a million, worst case: 1000000" unit="checks" caption="Typical case, counted roughly." />
 
-So if you check membership again and again, build the set **once**:
+So for many checks, build the set once.
 
 ```python
-blocked = ["spam", "scam", "bot"]
-blocked_set = set(blocked)
+blocked = {"spam", "scam"}
 
-for message in ["hi", "spam", "yo", "bot"]:
-    if message not in blocked_set:
+for message in ["hi", "spam", "yo"]:
+    if message not in blocked:
         print(message)    # hi, then yo
 ```
 
 ## The limit
 
-Items must be **hashable**, which for everyday purposes means they cannot change. Strings, numbers and tuples are fine. A list is not:
+Items must not change, or their hash would no longer point to them. Text, numbers and simple tuples are fine. A list isn't.
 
 ```python
 try:
     {[1, 2]}
 except TypeError:
-    print("lists cannot go in a set")   # lists cannot go in a set
+    print("no lists in a set")   # no lists in a set
 ```
 
 ## Try it
@@ -98,6 +95,6 @@ Which letters do `"python"` and `"typhoon"` **not** share?
 print(set("python") ^ set("typhoon"))   # set()
 ```
 
-An empty set! They use exactly the same letters, just not the same number of times.
+Nothing. Both use the same letters. Only the counts differ.
 
 </Accordion>

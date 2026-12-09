@@ -1,19 +1,19 @@
 ---
 title: "Indentation and imports"
-summary: "Python uses spaces to group code, and import to borrow code. Here is how both bite."
+summary: "Spaces group your code. Import borrows code. Both can surprise you."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**Can moving one line four spaces to the right change what your program does?**
+**Can four extra spaces change what your program does?**
 
-In many languages, no. In Python, yes.
+In Python, it can. Python reads those spaces to decide which lines belong together.
 
-## Indentation is the structure
+## Spaces show what belongs where
 
-Other languages group code with curly braces. Python uses **indentation**: the spaces at the start of a line.
+The spaces at the start of a line are called **indentation**.
 
 ```python
 for team in ["red", "blue"]:
@@ -23,15 +23,13 @@ for team in ["red", "blue"]:
 print("done")                # done
 ```
 
-A colon opens a **block**, a group of lines that belong together. The block ends where the indentation steps back.
+A colon `:` opens a **block**, a group of lines that go together. The block ends when the spaces step back.
 
-<Layers items="Outer loop runs once per team | Inner loop runs once per player | The line inside both runs 2 x 2 = 4 times" caption="Each step to the right is one level deeper." />
+<Layers items="Outer loop runs once per team | Inner loop runs once per player | The deepest line runs 2 x 2 = 4 times" caption="Each step to the right is one level deeper." />
 
-Use 4 spaces. That is what PEP 8, Python's style guide, asks for. Mixing tabs and spaces can stop your program with a `TabError`.
+Use 4 spaces. Mixing tabs and spaces can stop your program with a `TabError`.
 
-## Long lines
-
-Inside brackets, line breaks are free:
+Inside brackets, you can break a long line freely:
 
 ```python
 total = (100
@@ -40,24 +38,20 @@ total = (100
 print(total)   # 400
 ```
 
-You can also end a line with a backslash, but brackets are less fragile: one stray space after a backslash breaks it.
+## Borrow code with import
 
-## Borrowing code
-
-A **module** is a file of Python code you can use from yours. Python ships with many. You bring one in with `import`, then reach inside it with a dot.
+You don't have to write everything yourself. A file of ready Python code is a **module**, and Python comes with many.
 
 <Tabs>
-<Tab label="The whole module">
+<Tab label="Whole module">
 
 ```python
 import math
 print(math.sqrt(16))   # 4.0, the square root
 ```
 
-You can always see where `sqrt` came from.
-
 </Tab>
-<Tab label="With a short name">
+<Tab label="Short name">
 
 ```python
 import statistics as stats
@@ -68,18 +62,16 @@ print(stats.mean([2, 4, 9]))   # 5, the average
 <Tab label="Just one thing">
 
 ```python
-from collections import Counter
-print(Counter("noon"))   # Counter({'n': 2, 'o': 2})
+from math import sqrt
+print(sqrt(25))   # 5.0
 ```
-
-`Counter` counted each letter: two n, two o.
 
 </Tab>
 </Tabs>
 
-## The import to avoid
+## Avoid the star
 
-`from module import *` dumps every name the module offers into your file. It can silently replace yours.
+`from module import *` pulls in many names at once. It can quietly replace yours.
 
 ```python
 e = "my error message"
@@ -89,13 +81,13 @@ print(e)   # 2.718281828459045
 
 No warning. `math` has its own `e`, and yours is gone.
 
-<BeforeAfter before="e holds your error message" after="e holds the number 2.718..." beforeLabel="Before import *" afterLabel="After" />
-
 ## Your own modules
 
-Any `.py` file is a module. If `greetings.py` sits next to your script and defines `hello()`, then `import greetings` lets you call `greetings.hello()`. That is also why a file named `math.py` or `random.py` can cause strange errors.
+Any `.py` file is a module. Say `greetings.py` sits next to your script. Then `import greetings` lets you use its code.
 
-Lines that are not indented run as soon as the file is imported. Python also gives every file a variable called `__name__`. It equals `"__main__"` only when you launch that file yourself, so you can guard the part that should not run on import:
+So don't name a file `math.py` or `random.py`. Python may pick up your file by mistake.
+
+Importing a file runs it. To protect some lines, use this check. `__name__` is `"__main__"` only when you run that file yourself.
 
 ```python
 def main():
@@ -105,6 +97,8 @@ if __name__ == "__main__":
     main()   # running
 ```
 
-<Quiz question="A line meant to run once, after a loop, is indented into the loop by mistake. What happens?" options="Python ignores the extra spaces | It runs on every turn of the loop instead of once | It always raises an error" answer="2">
-Because it lines up with the loop body, Python happily runs it every time. No error, just a wrong result.
+<Flow steps="You run the file -> __name__ is __main__ -> main() runs" caption="When another file imports it, main() stays quiet." />
+
+<Quiz question="A line meant to run once, after a loop, is indented into the loop. What happens?" options="Python ignores the spaces | It runs on every turn of the loop | It always gives an error" answer="2">
+Python treats it as part of the loop. No error, just a wrong result.
 </Quiz>

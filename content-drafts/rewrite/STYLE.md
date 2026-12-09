@@ -22,3 +22,13 @@ Definition, Accordion, Takeaways, ```mermaid diagrams, tables. In string attribu
 ## Files
 Keep each file's frontmatter keys, slug, image and publishedAt. You may improve title and summary.
 Write only inside content-drafts/rewrite/. Do not touch the database, run content:import, git, or edit src/.
+
+## Second round: much shorter and much simpler (this overrides anything above)
+- Reader: a first-year student whose English is not strong.
+- Sentences of 15 words or fewer. One idea per sentence. Common words only ("use", not "utilise"; "about", not "approximately").
+- A hard word is allowed only if the piece is about it. Explain it in plain words the first time.
+- Body words (not counting code or visual block text): articles 350-550, explainers 450-700, lessons 200-400. Cut side stories, extra numbers, history, caveats that do not change what the reader should believe. Never cut one that does.
+- Short paragraphs, 1-3 lines. Headings are short plain questions or statements.
+- Keep: the question as the very first line (bold), the interactive demos (<...Demo />), Indian examples, the best 2-4 visuals (cut the weaker ones), the Takeaways (3 short bullets at most).
+- No emoji. Do not add any new fact; only cut and reword. Simplifying must not make a claim stronger than before ("some" stays "some").
+- blog: no Sources section. explainers: keep the Paper block and "## Sources" exactly; you may now shorten or rename other "## " headings.

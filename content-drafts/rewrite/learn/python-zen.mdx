@@ -1,23 +1,25 @@
 ---
 title: "The Zen of Python"
-summary: "Nineteen short lines about taste, and what they change in your code."
+summary: "A short poem inside Python about writing code people can read."
 publishedAt: "2024-01-01T00:00:00.000Z"
 image: ""
 tag: ""
 status: "published"
 ---
 
-**If two programs both work, how can one still be better?**
+**Two programs both work. How can one still be better?**
 
-One you understand at a glance. The other you read three times, then quietly rewrite. Python has an opinion about this, and it ships that opinion inside the language.
+One you understand on the first read. With the other, you read it three times and you're still unsure.
 
 ## Ask Python
+
+Type this one line:
 
 ```python
 import this
 ```
 
-Run it and you get "The Zen of Python", written by Tim Peters. It starts like this:
+Python prints a poem called "The Zen of Python", by Tim Peters. It starts like this:
 
 > Beautiful is better than ugly.
 >
@@ -25,47 +27,41 @@ Run it and you get "The Zen of Python", written by Tim Peters. It starts like th
 >
 > Simple is better than complex.
 
-There are 19 lines. They are not rules the computer checks. They are advice for the human who reads your code next, who is often you.
+Writing something out clearly is being *explicit*. Leaving the reader to guess is *implicit*.
 
-## Four words before the examples
+The computer doesn't check these 19 lines. They are advice for whoever reads your code next. Often that's you.
 
-You only need to recognise these for now. The next lessons slow down on each.
+## Three words first
+
+You only need a rough feel for these now. Later lessons take them one at a time.
 
 ```python
-names = ["Ada", "Linus"]      # a list: several values in order
-for name in names:            # a loop: run the indented line once per item
-    print(name)               # Ada, then Linus
+names = ["Asha", "Ravi"]      # a list: values in order
+for name in names:            # a loop: repeat once per item
+    print(name)               # Asha, then Ravi
 
-def greet(name):              # a function: steps you give a name to
-    return "Hi " + name       # return hands the answer back
+def greet(name):              # a function: steps with a name
+    return "Hi " + name       # return gives back the answer
 
-print(greet("Ada"))           # Hi Ada
+print(greet("Asha"))          # Hi Asha
 ```
 
-The fourth is `try` and `except`: "try this, and if it fails in this particular way, do that instead".
-
-## What it looks like in practice
-
-People call code **Pythonic** when it does things the way Python makes easiest to read.
-
-<BeforeAfter before="keep a counter i yourself, read names[i], then add 1 to i, again and again" after="for name in names" beforeLabel="Works" afterLabel="Pythonic" caption="Same result. Far fewer places to make a mistake." />
-
-Here are three lines from the Zen, each with code.
+## The Zen in real code
 
 <Tabs>
 <Tab label="Readability counts">
 
 ```python
-names = ["Ada", "Linus"]
+names = ["Asha", "Ravi"]
 
 for i in range(len(names)):   # works, but noisy
-    print(names[i])           # Ada, then Linus
+    print(names[i])           # Asha, then Ravi
 
 for name in names:            # says what it means
-    print(name)               # Ada, then Linus
+    print(name)               # Asha, then Ravi
 ```
 
-`len(names)` is how many items there are (2), `range(2)` counts 0, 1, and `names[i]` picks the item at position `i`. Positions start at 0.
+`len` counts the items. `range(2)` gives 0 and 1. `names[i]` picks the item at position `i`.
 
 </Tab>
 <Tab label="Explicit is better">
@@ -78,10 +74,10 @@ print(area(3, 4))                 # 12
 print(area(width=3, height=4))    # 12
 ```
 
-`*` means multiply. The second call tells you what the numbers are.
+`*` means multiply. The second call tells you what each number is.
 
 </Tab>
-<Tab label="Errors should never pass silently">
+<Tab label="Don't hide errors">
 
 ```python
 def to_number(text):
@@ -94,25 +90,23 @@ print(to_number("42"))      # 42
 print(to_number("lots"))    # None
 ```
 
-`int` turns text into a whole number, and raises a `ValueError` (an error saying "bad value") when it cannot. `None` means "nothing here". A bare `except:`, with no error name, would also hide misspelled names and your Ctrl+C (the keys that stop a program).
+`int` turns text into a whole number. If it can't, you get a `ValueError`. `try` and `except` catch it. `None` means "nothing here".
 
 </Tab>
 </Tabs>
 
-## The famous one
+People call clear, natural Python code **Pythonic**.
 
-> There should be one-- and preferably only one --obvious way to do it.
+<BeforeAfter before="keep your own counter and read names[i]" after="for name in names" beforeLabel="Works" afterLabel="Pythonic" caption="Same result. Fewer places to make a mistake." />
 
-"Obvious" does not mean you already know it. It means that once you learn it, you stop wondering. Looping over a list is `for item in items`. Checking membership is `item in items`.
+## Short isn't always simple
 
-## Do not overdo it
+One line stuffed with three loops is short and painful. The poem says: *Sparse is better than dense.* In other words, don't pack too much into one line.
 
-Short is not the same as simple. One line that crams in three loops and two conditions is short and miserable. The Zen covers that too: *Sparse is better than dense.*
+## Your turn
 
-<Flow steps="Make it work -> Read it like a stranger -> Rename and simplify -> Stop" caption="A good habit for every function you write." />
+`if` runs code only when something is true. `==` asks "are these equal?".
 
-For the quiz: `if` runs the code under it only when something is true, `len` counts items, and `==` asks "are these equal?".
-
-<Quiz question="Which line is the most Pythonic way to check that the list items is empty?" options="if len(items) == 0 | if not items | if items == None" answer="2">
-An empty list counts as false, so not items is true. The first works too, it is just longer. The third asks a different question.
+<Quiz question="What is the most Pythonic way to check that the list items is empty?" options="if len(items) == 0 | if not items | if items == None" answer="2">
+An empty list counts as false. The first works too, but is longer. The third asks a different question.
 </Quiz>

@@ -1,5 +1,5 @@
 ---
-title: "VL-JEPA explained: an AI that predicts meaning, not pixels"
+title: "VL-JEPA explained: an AI that predicts meaning, not words"
 summary: "VL-JEPA predicts the meaning of an answer as a list of numbers instead of writing it word by word. In a matched test, it beat a word-writing model."
 publishedAt: "2026-01-23T00:00:00.000Z"
 image: "/images/explainers/jepa/vl-jepa-architecture.png"
@@ -7,134 +7,109 @@ tag: "Research Papers"
 status: "published"
 ---
 
-**"The lamp turns off." "The room goes dark." Both are right. So why punish a model for choosing the "wrong" words?**
+**"The lamp turns off." "The room goes dark." Both are right. So why punish a model for its words?**
 
-A **vision-language model** (it looks at images or video and answers in text) usually writes answers one **token** (a word or word piece) at a time. So it has to learn all those different wordings. This paper asks: what if it just predicted the *meaning*, and only found words when somebody wants to read them?
+A **vision-language model** looks at pictures or video and answers in text.
+
+It usually writes one word piece at a time. So it has to learn all the different ways of saying things.
+
+This paper asks: what if it predicts the meaning first? Words come only when someone wants them.
 
 <Definition term="Paper">
 VL-JEPA: Joint Embedding Predictive Architecture for Vision-language. Delong Chen, Mustafa Shukor, Théo Moutakanni, Willy Chung, Jade Yu, Tejaswi Kasarla, Yejin Bang, Allen Bolourchi, Yann LeCun, Pascale Fung (Meta FAIR, HKUST, Sorbonne Université, NYU). arXiv:2512.10942, December 2025 (v2 February 2026). Read it at [arxiv.org/abs/2512.10942](https://arxiv.org/abs/2512.10942).
 </Definition>
 
-## The idea in one sentence
+## The big idea
 
-Train the model to predict the **embedding** of the right answer (a list of numbers standing for its meaning) instead of its words.
+Imagine a map where sentences with similar meanings sit close together. The model aims for a spot on it.
 
-<BeforeAfter beforeLabel="Predicting words" before="Two right answers, very different word sequences. Learn both." afterLabel="Predicting meaning" after="The two answers can sit close together. One target area to hit." />
+That spot is an **embedding**: a list of numbers standing for the answer's meaning.
 
-**JEPA** (Joint Embedding Predictive Architecture) is the family name for models that predict embeddings, not raw pixels or words.
+<BeforeAfter beforeLabel="Predicting words" before="Two right answers, very different words. Learn both." afterLabel="Predicting meaning" after="The two answers can sit close together. One target area to hit." />
 
-## How it works
+**JEPA** is the family name for models that predict embeddings, not pixels or words.
 
-### Four parts
+## How is it built?
 
-An **encoder** turns an input into an embedding. A **decoder** goes the other way. **Parameters** are the adjustable numbers inside a model (M means million, B means billion).
-
-<Image
-    src="/images/explainers/jepa/vl-jepa-architecture.png"
-    alt="Figure 1 of the VL-JEPA paper: the X-Encoder turns the visual input into S_V, the Predictor uses S_V and the textual query X_Q to predict S_Y-hat, the Y-Encoder turns the textual target Y into S_Y, and a loss L compares them. A Y-Decoder is used only at inference."
-    marginBottom="24"
-/>
-
-<Tabs>
-<Tab label="Video reader">
-The **X-Encoder** turns frames into embeddings. It's a V-JEPA 2 Vision Transformer (a network that reads an image as small patches), 304M parameters, and **frozen**: it doesn't change during training.
-</Tab>
-<Tab label="Predictor">
-Reads those embeddings plus your question, and guesses the answer's embedding. It starts from the last 8 layers of Llama-3.2-1B (490M parameters).
-</Tab>
-<Tab label="Target maker">
-The **Y-Encoder** turns the true answer text into the target embedding. It starts from EmbeddingGemma-300M and keeps training.
-</Tab>
-<Tab label="Word finder">
-The **Y-Decoder** is a small decoder that turns a predicted embedding back into words. It's not part of the main training.
-</Tab>
-</Tabs>
+An **encoder** turns an input into an embedding.
 
 ```mermaid
 flowchart LR
-    V[Video] --> X[X-Encoder]
+    V[Video] --> X[Video encoder]
     X --> P[Predictor]
     Q[Question] --> P
     P --> S[Guessed meaning]
-    A[True answer] --> Y[Y-Encoder]
+    A[True answer] --> Y[Answer encoder]
     Y --> T[Target meaning]
     S --> L{How close?}
     T --> L
 ```
 
-Guess and target are lists of 1,536 numbers. The whole model has 1.6B parameters.
+The video encoder is **frozen**, so it doesn't change during training. The answer encoder keeps learning.
 
-### Hold on, isn't there a cheat?
+The predictor reads the video and your question. Then it guesses the answer's meaning.
 
-If the only goal is "make the guess close to the target", then the Y-Encoder could output the same list for *every* answer. The Predictor outputs that list too. Perfect score, learned nothing.
+A separate small **decoder** can turn that guess back into words. It isn't part of the main training.
 
-That's called **representation collapse**.
+## Wait, can it cheat?
 
-The fix is the **InfoNCE loss** (loss is the number training pushes down). Take a **batch**, a group of examples. Each guess must be closer to *its own* target than to anyone else's. It works in both directions.
+Suppose the only goal is "make the guess close to the target".
 
-Two examples, my own numbers. Each cell is a similarity score between a guess and a target (higher means closer). "Chance" turns each row into shares that add to 1, and the loss gets smaller as the share on the right target gets bigger:
+Then it could give the same list for every question and answer. Perfect score, nothing learned.
 
-| | Target 1 | Target 2 | Chance on the right one | Loss |
-|---|---|---|---|---|
-| Guess 1 | 0.9 | 0.1 | 0.69 | 0.371 |
-| Guess 2 | 0.2 | 0.8 | 0.646 | 0.437 |
+This is called **collapse**.
 
-Now cheat: make every similarity 0.9. Each guess has a 50-50 shot, and the loss jumps to 0.693.
+The fix is a rule called **InfoNCE**. Train on a group of examples together.
 
-<Bars data="Honest model: 0.404 | Collapsed model: 0.693" caption="Average loss, lower is better (toy numbers, one direction only, scores not rescaled). The cheat loses." />
+Each guess must be closer to its own target than to the others. It works the other way round too.
 
-<Quiz question="Why can't the model just map everything to one point?" options="The video encoder is frozen | Then it can't tell targets apart, and InfoNCE punishes that | The decoder would crash" answer="2">
-A frozen video encoder doesn't stop the answer side from collapsing. Being compared against the other targets does.
-</Quiz>
+If every list were identical, you couldn't tell which target belongs to which guess.
 
-### Talk only when something changes
+<Bars data="Honest model: 0.404 | Collapsed model: 0.693" caption="My toy example with two answers. This is the loss, a penalty, so lower is better." />
 
-The model can produce a stream of meanings without writing a word. Watching live video, it could speak only when the meaning shifts. That's **selective decoding**.
+The cheating model gets a bigger penalty. So cheating doesn't pay.
 
-<Stepper nodes="Frames | Meaning embeddings | Similar ones grouped | Text" steps="Video comes in: 0 | Each moment gets a guessed meaning: 1 | Neighbouring moments with similar meaning are grouped and averaged: 2 | The decoder writes once per group: 3" />
+## Talk only when something changes
 
-## What the paper found
+The model can follow a video in meanings, without writing a word.
 
-**The fair fight.** Same video reader, data, batch size and training steps. The only difference: predict embeddings, or predict tokens. (Here both used a Perception Encoder to read video, not V-JEPA 2.)
+It could speak only when the meaning shifts.
 
-| After 15M training samples | VL-JEPA | Token-writing model |
+<Stepper nodes="Frames | Meanings | Similar ones grouped | Text" steps="Video comes in: 0 | Each moment gets a guessed meaning: 1 | Nearby moments with similar meaning are grouped: 2 | The decoder writes once per group: 3" />
+
+## Did it work?
+
+First, a matched test. Both models had the same video reader, data and training steps.
+
+(Here the video reader was a different one, called Perception Encoder.)
+
+One predicted meanings. The other predicted words.
+
+| After 15 million training samples | VL-JEPA | Word-writing model |
 | --- | --- | --- |
-| Video captioning score (CIDEr, 3 datasets) | 14.8 | 7.1 |
-| Classification, top-5 accuracy (3 tests) | 41.0% | 27.2% |
+| Video captioning score (CIDEr) | 14.8 | 7.1 |
+| Picking the label, right one in top 5 | 41.0% | 27.2% |
 
-Both were **zero-shot**: no training on the test's labels. CIDEr measures closeness to human captions. Top-5 means the right class is in the five best guesses. VL-JEPA did this with about half the trainable parameters (0.5B against 1B), and similar speed when generating text.
+Neither was trained on the test's labels. VL-JEPA had about half as many trainable numbers.
 
-**Against a strong video model**, PE-Core-G, using VL-JEPA after its first training stage. Two jobs: **classification** (pick the right label for a video) and **retrieval** (given a sentence, find the matching video).
+Second, they compared it with PE-Core-G, a strong video model.
 
-<Bars data="PE-Core-G: 44.7 | VL-JEPA BASE: 52.5" unit="%" caption="Top-1 accuracy averaged over 8 video classification datasets." />
+Over 8 video labelling tests, VL-JEPA's first guess was right 52.5% of the time. PE-Core-G got 44.7%.
 
-<Bars data="PE-Core-G: 58.1 | VL-JEPA BASE: 63.7" caption="Recall@1 (the first video found for a text is the right one), averaged over 8 datasets." />
+VL-JEPA was strong on motion. It was weaker on some tests about how things look.
 
-It was strong on motion, weaker on appearance tests like Kinetics-400. The authors link that to far fewer visual-text training pairs: 3.6B against 86B (their Table 1 says 3.3B for VL-JEPA BASE).
+## Where to be careful
 
-**Question answering**, after a second training stage on labelled examples. The model picked the candidate answer closest to its guess. GQA asks about objects in a picture and how they relate, TallyQA asks the model to count, and POPE and POPEv2 check whether it claims to see things that aren't there.
-
-| Test | GQA | TallyQA | POPE | POPEv2 |
-|---|---|---|---|---|
-| Accuracy | 61.5 | 69.9 | 85.7 | 86.3 |
-
-On par with older families like InstructBLIP and Qwen-VL, the paper says. Others scored higher on single tests: InternVL-Chat (13B) got 66.6 on GQA, PaliGemma (3B) got 76.8 on TallyQA.
-
-**Talking less.** On long videos (EgoExo4D), decoding about once every 2.85 seconds matched the caption quality of decoding every second.
-
-## What to be careful about
-
-- **Not a replacement for all vision-language models**, say the authors, at least not yet. Reasoning, tool use and multi-step agent tasks need more testing.
-- **One matched setup.** One encoder, one data mix. Scaling up parameters and data wasn't fully studied.
-- **"2.85x fewer" counts decoder runs**, not total compute. And it grouped each video's full stream, so it isn't a live-stream measurement.
-- **Other anti-cheat tricks** (VICReg, SIGReg) are left for future work.
+- The authors say it can't yet replace all vision-language models.
+- Reasoning, tool use and multi-step tasks need more testing.
+- The matched test used only one setup.
+- Writing less saves decoder runs, not all computing. It wasn't measured on live streams.
 
 <Takeaways>
 
-- Predict the meaning, not the wording.
-- A frozen video reader, a Predictor, a target maker, and a decoder used only when you need text.
+- Predict the meaning, not the exact wording.
 - InfoNCE blocks the "same answer for everything" cheat.
-- In a matched test it beat a token-writing model with about half the trainable parameters.
+- In a matched test, it beat a word-writing model.
 
 </Takeaways>
 

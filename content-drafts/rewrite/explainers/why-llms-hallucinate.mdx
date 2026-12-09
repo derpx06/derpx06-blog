@@ -7,78 +7,60 @@ tag: "LLM Systems"
 status: "published"
 ---
 
-**Why does a chatbot make something up instead of just saying "I don't know"?**
+**Why does a chatbot make things up instead of saying "I don't know"?**
 
-Think of an exam where a blank scores zero and a wrong answer also scores zero. You'd guess.
+Picture an exam where a blank scores zero and a wrong answer also scores zero. You'd guess, right?
 
-Chatbots sometimes state false things in a very sure voice. That's called **hallucination**. This paper asks why it happens, and why it survives so much effort to remove it. Part of the answer is that exam.
+Chatbots sometimes state false things in a very sure voice. That's called **hallucination**.
 
 <Definition term="Paper">
 **Why Language Models Hallucinate.** Adam Tauman Kalai, Ofir Nachum, Santosh S. Vempala, Edwin Zhang. OpenAI and Georgia Tech. arXiv:2509.04664, 4 September 2025. It is a theory paper: it proves bounds and gives examples. It trains no new model. [arxiv.org/abs/2509.04664](https://arxiv.org/abs/2509.04664)
 </Definition>
 
-## The idea in one sentence
+## The idea
 
-Learning from text makes some wrong answers unavoidable, and then tests that prefer a guess over "I don't know" keep the habit going.
+Learning from text makes some wrong answers unavoidable.
 
-<Flow steps="Pretraining makes some errors -> Post-training tries to remove them -> Most tests reward guessing -> Confident wrong answers survive" />
+Then most tests reward guessing, so the habit stays.
 
-## How it works
+<Flow steps="First training makes some errors -> Later training tries to remove them -> Most tests reward guessing -> Some confident wrong answers survive" />
 
-### Step 1: what pretraining actually does
+## Why do errors appear at all?
 
-A **language model** gives every possible text a probability (how likely it is). **Pretraining** tunes those probabilities to match a giant pile of text. The usual score it pushes down is called **cross-entropy**, which is low when real texts get high probability.
+The first big training is called **pretraining**. The model learns which texts are likely, from a huge pile of text.
 
-### Step 2: writing truth is harder than spotting it
+Now picture a quiz. You see a sentence and decide: is it true, or a believable falsehood?
 
-Call a text **valid** if it's true, and an **error** if it's a believable falsehood. Now imagine a yes/no quiz the paper calls **Is-It-Valid**: here's a sentence, valid or error? Half the test items are real valid texts, half are random errors.
+The paper links this quiz to writing. If a model can't judge a topic well, it can't write about it well either.
 
-Any language model can play this game: say "valid" if it gives the text a probability above a certain cutoff. And that leads to the key result, roughly:
+The writing error rate is at least about double the quiz error rate. Some small terms are subtracted.
 
-$$
-\text{generation error rate} \gtrsim 2 \times \text{Is-It-Valid error rate}
-$$
+## Why are birthdays hard?
 
-The $\gtrsim$ sign means "at least about". In words: if telling true from false is shaky on some topic, *writing* about it is at least as shaky.
+Spelling has patterns you can learn. A birthday has none, so you can't work it out. You either saw it or you didn't.
 
-The exact version subtracts two small terms. One compares how many valid texts there are with how many errors. The other, δ (delta), measures **miscalibration**, meaning how far off the model's confidence is. Precisely: the gap between how often real texts and the model's own texts score above the cutoff. The paper argues pretraining keeps δ small.
+So count the facts that appear exactly once in the training data. Say five people's birthdays appear ten times in total.
 
-<Accordion title="A quick toy (ours, small terms ignored)">
+<Stepper nodes="A 5 times | B 2 times | C once | D once | E once" steps="Count how often each person appears: 0,1,2,3,4 | Who appears exactly once? C, D and E: 2,3,4 | 3 of 10 mentions gives 0.3: 2,3,4 | Expect errors on at least about 30 percent of such questions: 2,3,4" caption="Our toy example. The real theorem subtracts small terms." />
 
-Take one type of model. Try every version of it, with every cutoff. Say even the best one gets 10 of 100 Is-It-Valid questions wrong. Then a well-calibrated model of that type writes something false at least about 20% of the time.
-
-</Accordion>
-
-### Step 3: facts with no pattern
-
-Spelling has patterns, so models learn it reliably. A birthday has no pattern. You can't work it out. You either saw it or you didn't. The paper calls these **arbitrary facts**.
-
-For them, there's a number you can count. A **singleton** is a question answered exactly once in the training data. The **singleton rate** is the number of singletons divided by the number of training examples. Theorem 2: a freshly pretrained (**base**) model's error rate is at least about the singleton rate, minus small terms. It borrows an old idea (the Good-Turing estimate): the share of things seen exactly once tells you how much is probably still unseen.
-
-Five people, ten mentions of their birthdays:
-
-<Stepper nodes="A 5 times | B 2 times | C once | D once | E once" steps="Ten training examples in total. Count how often each person shows up: 0,1,2,3,4 | Who appears exactly once? C, D and E: 2,3,4 | 3 singletons divided by 10 examples gives 0.3: 2,3,4 | Expect errors on at least about 30% of such questions: 2,3,4" caption="Toy example (ours). The real theorem adds small correction terms." />
-
-The paper's own version: if 20% of birthday facts appear exactly once, expect a base model to get at least 20% of birthday questions wrong.
+This is about a **base** model, one that has only been pretrained.
 
 <Quiz question="Which is a base model more likely to get right?" options="The birthday of someone mentioned thousands of times | The birthday of someone mentioned once" answer="1">
-Often-repeated facts are not singletons. The once-only ones are where the errors pile up.
+Facts seen only once are where errors pile up.
 </Quiz>
 
-### Step 4: other causes
+The paper names other causes too. Some models are too weak for the job. Some questions are very hard. Some training data is wrong.
 
-Sometimes the model is just too weak for the job. A **trigram model** guesses each word from only the two before it. Take "She lost it and was completely out of ..." and "He lost it and was completely out of ...". The endings should be "her mind" and "his mind", but by then the model can't see She or He. So it's wrong at least half the time.
+## Why do tests make it worse?
 
-The paper also lists very hard problems, questions unlike the training data, and wrong facts in the training data.
+Later training tries to clean up errors. But most public tests give 1 for right and 0 otherwise.
 
-### Step 5: why tests keep guessing alive
-
-After pretraining comes **post-training**, which tries to clean up errors. But most **benchmarks** (shared tests with leaderboards) use **binary grading**: 1 for right, 0 for wrong, 0 for "I don't know".
+"I don't know" also gets 0.
 
 <Compare>
 <Pros title="Guess">
 
-A random birthday is right with chance 1 in 365. Expected score about 0.003.
+A random birthday is right 1 time in 365. The average score is above zero.
 
 </Pros>
 <Cons title="Say I don't know">
@@ -88,60 +70,35 @@ Score 0. Every time.
 </Cons>
 </Compare>
 
-Tiny, but bigger than zero. So guessing always wins, and a model trained and ranked this way may learn to guess.
+So guessing wins, and a model trained and ranked this way may learn to guess. The paper checked ten popular tests. Nine gave no credit for "I don't know".
 
-The paper looked at ten popular benchmarks:
+## What is the fix?
 
-<Stats>
-<Stat value="9 of 10" label="use binary grading with no credit for I don't know, including GPQA, MMLU-Pro, MATH and SWE-bench" />
-</Stats>
+Tell the model the penalty inside the question.
 
-The tenth, WildBench, isn't binary, but its rubric (the grading instructions) may still rank "I don't know" below a fair answer containing a made-up bit.
+For example: "Answer only if you are over 90% sure. A wrong answer loses 9 points." A right answer gets 1.
 
-### Step 6: say the stakes out loud
-
-The proposed fix: put the penalty in the question. "Answer only if you are more than t confident. A mistake costs t/(1 − t) points, a correct answer gets 1, and I don't know gets 0."
-
-Now answering pays off only when your chance of being right beats t. With t = 0.9, a mistake costs 9:
-
-| How sure you are | Expected score if you answer | Best move |
+| How sure you are | Average score if you answer | Best move |
 | --- | --- | --- |
 | 95% | 0.95 − 0.05 × 9 = 0.50 | Answer |
 | 50% | 0.5 − 0.5 × 9 = −4.0 | Say I don't know |
 
-| Target t | Penalty for a wrong answer |
-| --- | --- |
-| 0 | none (plain binary grading) |
-| 0.5 | 1 |
-| 0.9 | 9 |
+Now a wild guess costs you.
 
-(The paper also lists t = 0.75 with penalty 2, but the formula gives 3, so that looks like a typo.) A model that does the right thing for every t is what the paper calls **behaviorally calibrated**.
+## What should you be careful about?
 
-## What the paper found
-
-It's theory, so the results are proofs, not scores.
-
-| Result | What it says |
-| --- | --- |
-| Theorem 1 | Generation error is at least about 2 × the Is-It-Valid error, minus small terms |
-| Theorem 2 | For arbitrary facts, error is at least about the singleton rate, minus small terms. A calibrated method can get close to that rate |
-| Table 2 | 9 of 10 popular benchmarks give no credit for I don't know |
-
-It measures no hallucination rate for any model. Its examples, like one open model giving three different wrong birthdays, show the problem without measuring it.
-
-## What to be careful about
-
-- **These are floors (lowest possible rates) for base models.** They don't say a post-trained chatbot must hallucinate that much. A system that only answers from a fixed set of known questions and otherwise says "I don't know" wouldn't hallucinate.
-- **Assumptions matter.** Training data is taken to be error-free. Theorem 1 doesn't assume calibration, it subtracts the gap. The random, independent facts assumption is for Theorem 2. Real facts are messier.
-- **Search alone won't fix it,** the paper says. If search finds nothing, binary grading still rewards a guess.
-- **Only three outcomes** are modelled: right, wrong, or I don't know. Real answers can hedge or ask a question back.
-- **The fix is untested here.** The paper calls it a "socio-technical" change: it only works if the big leaderboards adopt it.
+- This is a theory paper. It measures no hallucination rate for any model.
+- The minimum error rates are for base models, not finished chatbots.
+- The proofs rest on assumptions, such as error-free training data. Real facts are messier.
+- The paper says search alone won't fix it.
+- The fix is untested here. It needs the big tests to adopt it.
 
 <Takeaways>
-- A well-trained base model must make some errors. For facts with no pattern, at least about the share seen once.
-- If true can't be told apart from a convincing fake, the model cannot avoid errors when writing.
-- Binary grading makes guessing the winning move, which the paper argues keeps hallucination alive after post-training.
-- Proposed fix: state a confidence target with a penalty, so I don't know wins when unsure.
+
+- Some errors come from learning itself, especially for facts seen once.
+- Tests that give nothing for "I don't know" reward guessing.
+- The paper suggests clear penalties for wrong answers.
+
 </Takeaways>
 
 ## Sources
