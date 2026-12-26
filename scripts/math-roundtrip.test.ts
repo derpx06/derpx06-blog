@@ -67,11 +67,9 @@ const mathDocs = snapshot.content
   .map((doc) => ({ doc, nodes: mathNodes(parse(doc.content as string)) }))
   .filter((entry) => entry.nodes.length > 0);
 
+// How many articles use maths is an editorial choice; we only need real ones to check.
 test("the snapshot really contains maths documents", () => {
-  assert.ok(
-    mathDocs.length >= 10,
-    `expected at least 10 documents with maths, found ${mathDocs.length}`,
-  );
+  assert.ok(mathDocs.length > 0, "no document with maths, so the next test would check nothing");
 });
 
 test("every published maths body round-trips byte-identically", () => {
@@ -116,17 +114,8 @@ test("the maths syntax extension is what stops acorn choking on braces", () => {
       mdastExtensions: [mdxFromMarkdown(), gfmFromMarkdown()],
     });
 
-  const casualties = mathDocs.filter(({ doc }) => {
-    try {
-      withoutMath(doc.content as string);
-      return false;
-    } catch {
-      return true;
-    }
-  });
-
-  assert.ok(casualties.length > 0, "expected some bodies to be unparseable without math()");
-  for (const { doc } of casualties) {
-    assert.doesNotThrow(() => parse(doc.content as string), `${doc.section}/${doc.slug}`);
-  }
+  // `{2x}` is valid LaTeX and invalid JavaScript.
+  const source = "Inline $\\frac{1}{2x}$ here.\n";
+  assert.throws(() => withoutMath(source));
+  assert.doesNotThrow(() => parse(source));
 });

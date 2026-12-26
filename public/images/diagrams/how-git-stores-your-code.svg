@@ -1,23 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" role="img">
 <defs>
-<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a89f8e"/></marker>
-<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#d99a1f"/></marker>
+<marker id="a-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#82796a"/></marker>
+<marker id="a-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9e7418"/></marker>
 </defs>
-<g font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.4" text-anchor="middle">
-<text x="240" y="28" fill="#a89f8e" opacity="0.85">COMMIT</text>
-<rect x="215" y="38" width="50" height="22" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
-<line x1="240" y1="60" x2="240" y2="84" stroke="#d99a1f" stroke-width="1.9" marker-end="url(#a-acc)"/>
-<rect x="215" y="88" width="50" height="22" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
-<text x="296" y="103" fill="#a89f8e" text-anchor="start" opacity="0.85">TREE</text>
-<line x1="228" y1="110" x2="150" y2="150" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" marker-end="url(#a-ink)"/>
-<line x1="240" y1="110" x2="240" y2="150" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" marker-end="url(#a-ink)"/>
-<line x1="252" y1="110" x2="330" y2="150" stroke="#a89f8e" stroke-width="1.9" opacity="0.7" marker-end="url(#a-ink)"/>
-<rect x="125" y="154" width="50" height="22" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
-<rect x="215" y="154" width="50" height="22" rx="3" fill="none" stroke="#a89f8e" stroke-width="1.9" opacity="0.75"/>
-<rect x="305" y="154" width="50" height="22" rx="3" fill="none" stroke="#d99a1f" stroke-width="1.9"/>
-<text x="150" y="194" fill="#a89f8e" opacity="0.85">BLOB</text>
-<text x="240" y="194" fill="#a89f8e" opacity="0.85">BLOB</text>
-<text x="330" y="194" fill="#d99a1f">NEW BLOB</text>
-<text x="240" y="236" fill="#a89f8e" opacity="0.95">A COMMIT IS A SNAPSHOT: ONLY WHAT CHANGED IS NEW</text>
-</g>
+<rect x="36" y="14" width="104" height="36" rx="2" fill="none" stroke="#82796a" stroke-width="1.5"/>
+<text x="88" y="29.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">commit 1</text>
+<text x="88" y="42.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">38e7942</text>
+<rect x="340" y="14" width="104" height="36" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5"/>
+<text x="392" y="29.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">commit 2</text>
+<text x="392" y="42.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">8897dcb</text>
+<line x1="336" y1="32" x2="144" y2="32" stroke="#82796a" stroke-width="1.5" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<text x="240" y="24" fill="#82796a" font-size="10" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">parent</text>
+<rect x="36" y="80" width="104" height="36" rx="2" fill="none" stroke="#82796a" stroke-width="1.5"/>
+<text x="88" y="95.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">top folder tree</text>
+<text x="88" y="108.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">5c32e4d</text>
+<rect x="340" y="80" width="104" height="36" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5"/>
+<text x="392" y="95.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">top folder tree</text>
+<text x="392" y="108.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">290108d</text>
+<line x1="88" y1="52" x2="88" y2="77" stroke="#82796a" stroke-width="1.5" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="392" y1="52" x2="392" y2="77" stroke="#9e7418" stroke-width="1.5" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<rect x="36" y="154" width="104" height="36" rx="2" fill="none" stroke="#82796a" stroke-width="1.5"/>
+<text x="88" y="169.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">README.md blob</text>
+<text x="88" y="182.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">1b2f858</text>
+<rect x="188" y="140" width="104" height="36" rx="2" fill="none" stroke="#82796a" stroke-width="1.5"/>
+<text x="240" y="155.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">src folder tree</text>
+<text x="240" y="168.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">fd53ac7</text>
+<rect x="340" y="154" width="104" height="36" rx="2" fill="none" stroke="#9e7418" stroke-width="1.5"/>
+<text x="392" y="169.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">README.md blob</text>
+<text x="392" y="182.5" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">105fcbb</text>
+<line x1="88" y1="118" x2="88" y2="151" stroke="#82796a" stroke-width="1.5" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="392" y1="118" x2="392" y2="151" stroke="#9e7418" stroke-width="1.5" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<line x1="142" y1="108" x2="196" y2="137" stroke="#82796a" stroke-width="1.5" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<line x1="338" y1="108" x2="284" y2="137" stroke="#9e7418" stroke-width="1.5" marker-end="url(#a-acc)" stroke-linecap="round"/>
+<rect x="188" y="204" width="104" height="36" rx="2" fill="none" stroke="#82796a" stroke-width="1.5"/>
+<text x="240" y="219.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">app.js blob</text>
+<text x="240" y="232.5" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">702f428</text>
+<line x1="240" y1="178" x2="240" y2="201" stroke="#82796a" stroke-width="1.5" marker-end="url(#a-ink)" stroke-linecap="round"/>
+<text x="88" y="222" fill="#82796a" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">src is shared</text>
+<text x="392" y="214" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">amber = new</text>
+<text x="392" y="229" fill="#9e7418" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="400" text-anchor="middle">3 new objects</text>
 </svg>

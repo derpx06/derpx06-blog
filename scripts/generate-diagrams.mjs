@@ -72,42 +72,55 @@ const panel = (x, label, body) =>
     body,
   ].join("\n");
 
+/** Sentence-case label for the simple drawings: never below 10px, never faded. */
+const say = (x, y, value, { acc, ...o } = {}) =>
+  text(x, y, value, { fill: acc ? ACC : INK, ...o });
+
+/** A box with one or two centred lines; `acc` marks the part to look at. */
+const box = (x, y, w, h, lines, { acc, size = 11, dash } = {}) =>
+  [
+    rect(x, y, w, h, { stroke: acc ? ACC : INK, dash }),
+    ...lines.map((value, i) =>
+      say(x + w / 2, y + h / 2 + 4 + (i - (lines.length - 1) / 2) * 13, value, { acc, size }),
+    ),
+  ].join("\n");
+
 // --- the drawings ----------------------------------------------------------
 
 const DIAGRAMS = {
   // ---------- explainers ----------
 
-  /** The pantry and the worktop: many trips versus one. */
+  /** The whole table makes four trips, against small blocks and running answers. */
   "flashattention-io-awareness": () => {
-    const trips = [0, 1, 2, 3]
-      .map((i) => arrow(96, 96 + i * 22, 170, 96 + i * 22, { stroke: ACC, sw: 1.2 }))
-      .join("\n");
+    const side = (x) => [
+      box(x, 58, 46, 130, ["HBM"]),
+      box(x + 152, 58, 46, 130, ["SRAM"]),
+      say(x + 23, 204, "big, slow", { size: 10 }),
+      say(x + 175, 204, "small, fast", { size: 10 }),
+    ].join("\n");
+    const trip = (x, y, label, toChip) =>
+      [
+        say(x + 99, y - 6, label, { size: 10, acc: true }),
+        toChip
+          ? arrow(x + 50, y, x + 148, y, { stroke: ACC })
+          : arrow(x + 148, y, x + 50, y, { stroke: ACC }),
+      ].join("\n");
     return [
-      panel(
-        20,
-        "standard",
-        [
-          rect(40, 80, 56, 96, { dash: "3 3" }),
-          text(68, 134, "HBM", { size: 10 }),
-          rect(170, 80, 50, 96),
-          text(195, 134, "SRAM", { size: 10 }),
-          trips,
-          kick(130, 200, "n² grid, written twice", { fill: ACC }),
-        ].join("\n"),
-      ),
-      line(240, 60, 240, 210, { op: 0.25 }),
-      panel(
-        260,
-        "flashattention",
-        [
-          rect(280, 80, 56, 96, { dash: "3 3" }),
-          text(308, 134, "HBM", { size: 10 }),
-          rect(410, 80, 50, 96),
-          text(435, 134, "SRAM", { size: 10 }),
-          arrow(336, 128, 410, 128, { stroke: ACC, sw: 1.6 }),
-          kick(370, 200, "one pass, nothing stored", { fill: ACC }),
-        ].join("\n"),
-      ),
+      say(135, 34, "Normal attention", { size: 13, weight: 600 }),
+      say(345, 34, "FlashAttention", { size: 13, weight: 600 }),
+      side(36),
+      trip(36, 82, "write scores", false),
+      trip(36, 112, "read scores", true),
+      trip(36, 142, "write weights", false),
+      trip(36, 172, "read weights", true),
+      line(240, 50, 240, 210, { op: 0.35 }),
+      side(246),
+      trip(246, 88, "keys, values", true),
+      trip(246, 128, "queries + answers", true),
+      trip(246, 168, "running answers", false),
+      say(135, 228, "full table travels: 40.3 GB", { size: 11 }),
+      say(345, 228, "one block at a time: 4.4 GB", { size: 11 }),
+      say(240, 248, "Queries are read again for each block. Scores never go to HBM.", { acc: true, size: 11 }),
     ].join("\n");
   },
 
@@ -178,28 +191,23 @@ const DIAGRAMS = {
     ].join("\n");
   },
 
-  /** Four guesses checked in one pass; the last is rejected. */
+  /** Three guesses checked in one target run; the third is replaced. */
   "speculative-decoding": () => {
-    const g = [0, 1, 2, 3]
-      .map((i) => rect(120 + i * 68, 74, 56, 34, { stroke: ACC, op: 0.9 }))
-      .join("\n");
-    const marks = ["✓", "✓", "✓", "✕"]
-      .map((m, i) =>
-        text(148 + i * 68, 190, m, { size: 14, fill: i === 3 ? INK : ACC, op: i === 3 ? 0.7 : 1 }),
-      )
-      .join("\n");
+    const xs = [178, 268, 358];
+    const col = (y, h, values, accAt) =>
+      xs.map((x, i) => box(x, y, 78, h, values[i], { acc: i === accAt })).join("\n");
     return [
-      kick(66, 95, "draft", { fill: ACC, anchor: "middle" }),
-      arrow(92, 91, 116, 91, { stroke: ACC, sw: 1.2 }),
-      g,
-      [0, 1, 2, 3]
-        .map((i) => arrow(148 + i * 68, 112, 148 + i * 68, 138, { sw: 1.2, op: 0.8 }))
-        .join("\n"),
-      rect(120, 140, 260, 30),
-      text(250, 160, "target model — one pass", { size: 10.5 }),
-      marks,
-      kick(250, 216, "3 words for the price of 1", { fill: ACC }),
-      kick(250, 44, "guess ahead, then check", { op: 0.7 }),
+      say(240, 28, "Text so far: The cat sat on", { size: 13, weight: 600 }),
+      say(36, 65, "Draft guesses 3", { anchor: "start" }),
+      col(46, 30, [["the"], ["warm"], ["mat"]]),
+      xs.map((x) => arrow(x + 39, 79, x + 39, 93)).join("\n"),
+      say(36, 117, "Target checks", { anchor: "start" }),
+      box(178, 96, 258, 34, ["all 3 guesses in one run"], { acc: true }),
+      xs.map((x) => arrow(x + 39, 133, x + 39, 147)).join("\n"),
+      say(36, 171, "Result", { anchor: "start" }),
+      col(150, 34, [["✓ keep"], ["✓ keep"], ["✕ reject", "use rug"]], 2),
+      say(240, 214, "The cat sat on the warm rug", { acc: true, size: 14, weight: 600 }),
+      say(240, 238, "1 target run, 3 new tokens"),
     ].join("\n");
   },
 
@@ -265,43 +273,31 @@ const DIAGRAMS = {
     ].join("\n");
   },
 
-  /** One word, three pieces, three integers — and the letters are gone. */
+  /** The article's GPT-4 cuts of "strawberry", alone and after a space. */
   "tokenizers-and-byte-pair-encoding": () => {
     const parts = [
-      ["str", 96],
-      ["aw", 66],
-      ["berry", 118],
+      ["str", "496", 90],
+      ["aw", "675", 204],
+      ["berry", "15717", 318],
     ];
-    let x = 88;
-    const boxes = parts
-      .map(([label, w]) => {
-        const el = [
-          rect(x, 82, w, 38, { stroke: ACC }),
-          text(x + w / 2, 106, label, { size: 13, fill: ACC }),
-        ].join("\n");
-        x += w + 10;
-        return el;
-      })
-      .join("\n");
-    x = 88;
-    const nums = ["2536", "707", "15717"]
-      .map((n, i) => {
-        const w = parts[i][1];
-        const el = [
-          arrow(x + w / 2, 124, x + w / 2, 150, { sw: 1.2, op: 0.8 }),
-          text(x + w / 2, 172, n, { size: 12 }),
-        ].join("\n");
-        x += w + 10;
-        return el;
-      })
-      .join("\n");
     return [
-      text(240, 58, "s t r a w b e r r y", { size: 13, ls: 1, op: 0.75 }),
-      boxes,
-      nums,
-      line(80, 192, 400, 192, { op: 0.3 }),
-      kick(240, 212, "the model only ever sees these", { fill: ACC }),
-      kick(240, 232, "no letters, so no r's to count", { op: 0.85 }),
+      say(240, 28, "How GPT-4 cuts “strawberry”", { size: 13, weight: 600 }),
+      say(240, 54, "Typed alone: 3 tokens"),
+      parts
+        .map(([piece, num, x]) =>
+          [
+            box(x, 64, 72, 32, [piece], { size: 13 }),
+            arrow(x + 36, 99, x + 36, 113),
+            say(x + 36, 130, num, { acc: true, size: 13 }),
+          ].join("\n"),
+        )
+        .join("\n"),
+      line(60, 146, 420, 146, { op: 0.35 }),
+      say(240, 166, "In a sentence, with a space in front: 1 token"),
+      box(90, 176, 144, 32, ["␣strawberry"], { size: 13 }),
+      arrow(238, 192, 300, 192),
+      say(354, 197, "73700", { acc: true, size: 15, weight: 600 }),
+      say(240, 238, "The model gets the numbers, not the letters", { acc: true, size: 12 }),
     ].join("\n");
   },
 
@@ -342,7 +338,170 @@ const DIAGRAMS = {
     ].join("\n");
   },
 
+  /** Five columns of the KV cache are reused; only the Paris column is new. */
+  "kv-cache-from-first-principles": () => {
+    const cols = [
+      ["The", "0.1", "1"],
+      ["capital", "2.0", "5"],
+      ["of", "0.2", "2"],
+      ["France", "3.0", "9"],
+      ["is", "0.5", "3"],
+      ["Paris", "1.0", "4"],
+    ];
+    const x = (i) => 90 + i * 57 + (i === 5 ? 9 : 0);
+    return [
+      say(240, 24, "After “The capital of France is Paris”", { size: 13, weight: 600 }),
+      say(230, 50, "saved in the KV cache"),
+      line(90, 57, 369, 57),
+      say(410, 50, "new", { acc: true }),
+      line(384, 57, 436, 57, { stroke: ACC }),
+      say(36, 110, "key", { anchor: "start" }),
+      say(36, 142, "value", { anchor: "start" }),
+      cols
+        .map(([word, key, value], i) => {
+          const acc = i === 5;
+          return [
+            say(x(i) + 26, 82, word, { acc, size: 12, weight: 600 }),
+            box(x(i), 92, 52, 28, [key], { acc }),
+            box(x(i), 124, 52, 28, [value], { acc }),
+          ].join("\n");
+        })
+        .join("\n"),
+      pathEl("M90 158 V164 H436 V158"),
+      arrow(265, 164, 265, 178),
+      box(36, 180, 126, 32, ["Paris query 0.5"], { acc: true }),
+      arrow(166, 196, 188, 196, { stroke: ACC }),
+      box(192, 180, 146, 32, ["blend of all 6: 5.5"]),
+      arrow(342, 196, 372, 196),
+      box(376, 180, 66, 32, ["next: ,"], { acc: true, size: 12 }),
+      say(240, 238, "Only Paris is worked out. Old keys and values are reused.", { size: 11.5 }),
+    ].join("\n");
+  },
+
+  /** The "it" example: scores, weights, values and the final mix. */
+  "attention-is-all-you-need": () => {
+    const rows = [
+      ["dog", "6", 0.665, "0.665", "[10, 0]"],
+      ["road", "4", 0.245, "0.245", "[0, 10]"],
+      ["it", "2", 0.09, "0.090", "[1, 1]"],
+    ];
+    return [
+      say(240, 24, "“The dog didn't cross the road because it was tired.”", { size: 12.5, weight: 600 }),
+      say(240, 46, "“it” sends its query to each word's key", { acc: true }),
+      say(60, 74, "word"),
+      say(120, 74, "score"),
+      say(242, 74, "share (weight)"),
+      say(410, 74, "value"),
+      line(36, 81, 444, 81, { op: 0.35 }),
+      rows
+        .map(([word, score, w, label, value], i) => {
+          const y = 90 + i * 34;
+          const acc = i === 0;
+          return [
+            box(36, y, 48, 26, [word], { acc, size: 12 }),
+            say(120, y + 17, score, { acc, size: 13 }),
+            rect(154, y + 5, w * 200, 16, { fill: acc ? ACC : INK, stroke: acc ? ACC : INK }),
+            say(154 + w * 200 + 8, y + 17, label, { acc, anchor: "start", size: 12 }),
+            say(410, y + 17, value, { acc, size: 12 }),
+          ].join("\n");
+        })
+        .join("\n"),
+      line(36, 196, 444, 196, { op: 0.35 }),
+      say(240, 218, "Mix the values by their shares: [6.74, 2.54]", { size: 12 }),
+      say(240, 240, "So “it” now carries part of the meaning of “dog”", { acc: true, size: 12 }),
+    ].join("\n");
+  },
+
   // ---------- blog ----------
+
+  /** The article's 16 switches after adding priya and rahul. */
+  "bloom-filters": () => {
+    const on = [1, 5, 11, 14];
+    return [
+      say(240, 26, "16 switches. All start off.", { size: 13, weight: 600 }),
+      say(240, 52, "Add priya: turn on 1, 14, 11", { acc: true, size: 12 }),
+      say(240, 70, "Add rahul: turn on 1, 11, 5", { acc: true, size: 12 }),
+      Array.from({ length: 16 }, (_, i) => {
+        const x = 41 + i * 25;
+        const lit = on.includes(i + 1);
+        return [
+          rect(x, 84, 22, 30, { stroke: lit ? ACC : INK, fill: lit ? ACC : "none" }),
+          say(x + 11, 130, i + 1, { acc: lit, size: 11 }),
+        ].join("\n");
+      }).join("\n"),
+      say(240, 150, "filled = on, empty = off", { size: 10 }),
+      box(36, 162, 198, 62, ["Check neha: 13, 7, 3", "all three are off"]),
+      box(246, 162, 198, 62, ["Check priya: 1, 14, 11", "all three are on"], { acc: true }),
+      say(135, 244, "Definitely not", { size: 13, weight: 600 }),
+      say(345, 244, "Probably yes", { acc: true, size: 13, weight: 600 }),
+    ].join("\n");
+  },
+
+  /** Two commits that share one unchanged src tree. */
+  "how-git-stores-your-code": () => {
+    const obj = (x, y, a, b, acc) => box(x, y, 104, 36, [a, b], { acc });
+    return [
+      obj(36, 14, "commit 1", "38e7942"),
+      obj(340, 14, "commit 2", "8897dcb", true),
+      arrow(336, 32, 144, 32),
+      say(240, 24, "parent", { size: 10 }),
+      obj(36, 80, "top folder tree", "5c32e4d"),
+      obj(340, 80, "top folder tree", "290108d", true),
+      arrow(88, 52, 88, 77),
+      arrow(392, 52, 392, 77, { stroke: ACC }),
+      obj(36, 154, "README.md blob", "1b2f858"),
+      obj(188, 140, "src folder tree", "fd53ac7"),
+      obj(340, 154, "README.md blob", "105fcbb", true),
+      arrow(88, 118, 88, 151),
+      arrow(392, 118, 392, 151, { stroke: ACC }),
+      arrow(142, 108, 196, 137),
+      arrow(338, 108, 284, 137, { stroke: ACC }),
+      obj(188, 204, "app.js blob", "702f428"),
+      arrow(240, 178, 240, 201),
+      say(88, 222, "src is shared", { size: 11 }),
+      say(392, 214, "amber = new", { acc: true }),
+      say(392, 229, "3 new objects", { acc: true }),
+    ].join("\n");
+  },
+
+  /** One emoji split into code points, UTF-16 units and UTF-8 bytes. */
+  "why-text-is-secretly-hard": () => {
+    // name, UTF-8 bytes, UTF-16 units: the article's table, column by column.
+    const points = [
+      ["facepalm", 4, 2],
+      ["skin tone", 4, 2],
+      ["joiner", 3, 1],
+      ["male", 3, 1],
+      ["style", 3, 1],
+    ];
+    const row = (y, name, how, count) =>
+      [
+        say(36, y + 13, name, { anchor: "start", size: 11.5, weight: 600 }),
+        say(36, y + 27, how, { anchor: "start", size: 10 }),
+        say(146, y + 22, count, { acc: true, size: 18, weight: 600 }),
+      ].join("\n");
+    let x = 164;
+    const columns = points.map(([name, bytes, units]) => {
+      const w = bytes * 16;
+      const at = x;
+      x += w;
+      return [
+        box(at + 1, 92, w - 2, 34, [name], { size: 10.5 }),
+        Array.from({ length: units }, (_, i) => box(at + 1 + (i * w) / units, 138, w / units - 2, 34, [])).join("\n"),
+        Array.from({ length: bytes }, (_, i) => box(at + 1 + i * 16, 184, 14, 34, [])).join("\n"),
+      ].join("\n");
+    });
+    return [
+      say(240, 24, "One facepalm emoji, four lengths", { size: 13, weight: 600 }),
+      row(44, "You see", "picture", 1),
+      box(165, 44, 270, 34, ["one man with his hand on his face"], { acc: true }),
+      row(92, "Python len", "code points", 5),
+      row(138, "JavaScript", "UTF-16 units", 7),
+      row(184, "File", "UTF-8 bytes", 17),
+      columns.join("\n"),
+      say(240, 244, "All four are right. Each counts a different thing.", { size: 11.5 }),
+    ].join("\n");
+  },
 
   /** A wide vague target versus a narrow one a small model can hit. */
   "finetuning-a-05b-model-for-shell-commands": () =>
